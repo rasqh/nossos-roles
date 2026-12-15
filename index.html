@@ -50,7 +50,7 @@ h1,h2,h3{font-family:var(--display);font-weight:600;margin:0;text-wrap:balance}
 .who button{border:0;background:transparent;padding:6px 12px;font-weight:800;font-size:.8rem}
 .who button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
 .whol{font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:4px;text-align:right}
-.demo{background:var(--sky);color:var(--chip-ink);border:2px dashed var(--line);border-radius:12px;padding:8px 12px;font-size:.82rem;margin-bottom:12px}
+.demo{background:var(--sky);color:var(--ink);border:2px dashed var(--line);border-radius:12px;padding:8px 12px;font-size:.82rem;margin-bottom:12px}
 .rem{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
 .rem div{background:var(--c2);color:var(--chip-ink);border:2px solid var(--line);border-radius:12px;padding:8px 12px;font-weight:700;font-size:.88rem;display:flex;gap:8px;align-items:center}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
@@ -191,6 +191,9 @@ a.btn{text-decoration:none}a.btn:not(.primary){color:var(--ink)}
 .art img,.art video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:2px}
 .ver{border:0;background:transparent;color:var(--muted);font-size:.8rem;font-weight:800;text-decoration:underline;padding:8px 0}
 .todo{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px}
+.implist{border:2px solid var(--line);border-radius:14px;background:var(--surface);padding:10px 12px}
+.implist label{display:flex;gap:10px;align-items:flex-start;padding:7px 0;font-size:.9rem;cursor:pointer}
+.implist input{width:20px;height:20px;flex:none;margin:0;accent-color:var(--accent)}.implist span{min-width:0;overflow-wrap:anywhere}
 .promptbox{width:100%;min-width:0;font:inherit;font-size:.8rem;border:2px solid var(--line);border-radius:10px;padding:8px;background:var(--surface);color:var(--ink)}
 </style>
 
@@ -322,6 +325,398 @@ const THEMES={
  noite:{n:'Noite',sw:['#15131A','#34283A','#FF7AA2'],v:{'--bg':'#15131A','--surface':'#221F2B','--ink':'#F3EEF7','--muted':'#B5ACC0','--line':'#8A7F99','--accent':'#FF7AA2','--accent-ink':'#15131A','--soft':'#34283A','--sky':'#2A3F52'}},
  ceu:{n:'Céu',sw:['#F1F8FD','#BFE0F7','#2F7DD1'],v:{'--bg':'#F1F8FD','--surface':'#FFFFFF','--ink':'#1B2A3A','--muted':'#5A6B7C','--line':'#1B2A3A','--accent':'#2F7DD1','--accent-ink':'#FFFFFF','--soft':'#D9ECFA','--sky':'#C9E4F8','--c1':'#BFE0F7','--c2':'#FFE9A8','--c3':'#CDE7FA','--c4':'#CDEBC5','--c5':'#DCD3F5','--c6':'#FFD9BC'}}
 };
+/* Paletas do projeto tinted-theming (https://github.com/tinted-theming/schemes)
+Copyright (c) 2022 Tinted Theming (https://github.com/tinted-theming)
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of this software and associated documentation files (the
+"Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject to
+the following conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+*/
+const PALETAS=`0x96f|d262427fcfcfcff7272fc9d6fffca58bcdf59aee8f449cae4a093e2
+3024|d090300a5a2a2db2d20e8bbd0fded0201a252b5e4f401a0e4a16a94
+Apathy|d031a1681b5ac3e96883e79963e4c96883e96963e4c96883e4c963e
+Apprentice|d262626bcbcbcaf5f5fff870087875f5f875f5f87875f87af5f5f87
+Arroz con Dulce Dark|d21140ff2dfc0e07a8ae68a4ad9a441d47a50d98276b99ac8d58ab4
+Arroz con Dulce|lfff8e74a2c20a11d48a3470a855500a2380c98263e5940a08c1f68
+Ascendancy|d282828d5c7a1d05000fe8019ffcc1bb8bb268f3f71458588fabd2f
+Ashes|d1c2023c7ccd1c7ae95c7c795aec79595c7ae95aec7ae95c7c795ae
+Aftertaerm|d26282af0f0f0ff8878ffb88afffcb7b4fb73a2e1f88bbce5ffb2fe
+Atelier Cave Light|lefecf4585260be4678aa573ca06e3b2a9292398bc6576ddb955ae7
+Atelier Cave|d19171c8b8792be4678aa573ca06e3b2a9292398bc6576ddb955ae7
+Atelier Dune Light|lfefbec6e6b5ed73737b65611ae951360ac391fad836684e1b854d4
+Atelier Dune|d20201da6a28cd73737b65611ae951360ac391fad836684e1b854d4
+Atelier Estuary Light|lf4f3ec5f5e4eba6236ae7313a5980d7d97265b9d4836a1665f9182
+Atelier Estuary|d22221b929181ba6236ae7313a5980d7d97265b9d4836a1665f9182
+Atelier Forest Light|lf1efee68615ef22c40df5320c384187b97263d97b8407ee76666ea
+Atelier Forest|d1b1918a8a19ff22c40df5320c384187b97263d97b8407ee76666ea
+Atelier Heath Light|lf7f3f7695d69ca402ba65926bb8a35918b3b159393516aec7b59c0
+Atelier Heath|d1b181bab9babca402ba65926bb8a35918b3b159393516aec7b59c0
+Atelier Lakeside Light|lebf8ff516d7bd22d72935c258a8a0f568c3b2d8f6f257fad6b6bb8
+Atelier Lakeside|d161b1d7ea2b4d22d72935c258a8a0f568c3b2d8f6f257fad6b6bb8
+Atelier Plateau Light|lf4ecec585050ca4949b45a3ca06e3b4b8b8b5485b67272ca8464c4
+Atelier Plateau|d1b18188a8585ca4949b45a3ca06e3b4b8b8b5485b67272ca8464c4
+Atelier Savanna Light|lecf4ee526057b161399f713ca07e3b4899631c9aa0478c9055859b
+Atelier Savanna|d171c1987928ab161399f713ca07e3b4899631c9aa0478c9055859b
+Atelier Seaside Light|lf4fbf45e6e5ee6193c87711d98981b29a3291999b33d62f5ad2bee
+Atelier Seaside|d1315138ca68ce6193c87711d98981b29a3291999b33d62f5ad2bee
+Atelier Sulphurpool Light|lf5f7ff5e6687c94922c76b29c08b30ac973922a2c93d8fd16679cc
+Atelier Sulphurpool|d202746979db4c94922c76b29c08b30ac973922a2c93d8fd16679cc
+Atlas|d002635a1a19aff5a67f08e48ffcc1b7fc06e5dd7b914747e9a70a4
+Ayu Dark|d0b0e14e6e1cff07178ff8f40ffb454aad94c95e6cb59c2ffd2a6ff
+Ayu Light|lf8f9fa5c6166f07171fa8d3ef2ae496cbf494cbf99399ee6a37acc
+Ayu Mirage|d1f2430cccac2f28779ffad66ffd173d5ff8095e6cb73d0ffd4bfff
+Aztec|d101600ffda51ee2e00ee8800eebb0063d9323d94a55b4a9f883e9f
+Berlin|d000000cccccc999999bbbbbbddddddbbbbbbcccccc888888aaaaaa
+Bespin|d28211c8a8986cf6a4ccf7d34f9ee9854be0dafc4db5ea6ea9b859d
+Black Metal (Bathory)|d000000c1c1c15f8787aaaaaae78a53fbcb97aaaaaa888888999999
+Black Metal (Burzum)|d000000c1c1c15f8787aaaaaa99bbaaddeeccaaaaaa888888999999
+Black Metal (Dark Funeral)|d000000c1c1c15f8787aaaaaa5f81a5d0dfeeaaaaaa888888999999
+Black Metal (Gorgoroth)|d000000c1c1c15f8787aaaaaa8c7f709b8d7faaaaaa888888999999
+Black Metal (Immortal)|d000000c1c1c15f8787aaaaaa5566777799bbaaaaaa888888999999
+Black Metal (Khold)|d000000c1c1c15f8787aaaaaa974b46eceee3aaaaaa888888999999
+Black Metal (Marduk)|d000000c1c1c15f8787aaaaaa626b67a5aaa7aaaaaa888888999999
+Black Metal (Mayhem)|d000000c1c1c15f8787aaaaaaeecc6cf3ecd4aaaaaa888888999999
+Black Metal (Nile)|d000000c1c1c15f8787aaaaaa777755aa9988aaaaaa888888999999
+Black Metal (Venom)|d000000c1c1c15f8787aaaaaa79241ff8f7f2aaaaaa888888999999
+Black Metal|d000000c1c1c15f8787aaaaaaa06666dd9999aaaaaa888888999999
+Blue Forest|d141f2effcc33fffab1ff808091ccff80ff8080ff80a2cff50099ff
+Blueish|d182430c8e1f84ce587f6a85cf6cd5cc3e88d5fd1ff82aaffff84dd
+Bogota|d200b0af7f1fffc618dfea78bffed897bd88f47e6ff47e6ffff9999
+boo-shnickle|d191914bdbd97ffbfa5ffdc99fff299e7ff99bfffc5bfbfd9f2bfd9
+boo-shnickle-light|lffffcc5b5b49ffbfa5ffdc99fff299e7ff99bfffc5bfbfd9f2bfd9
+Bosque|d0e1410cfe5d2e2706a7dc97ac8b84a6fc56e5fd0b86dae9eb894d0
+Brasa|d1a0f0af0d8c0f2685aff7a4df0b23ab8c24a6bc8b89aa6e0e68aa2
+Brewer|d0c0d0eb7b8b9e31a1ce6550ddca06031a35480b1d33182bd756bb1
+Brogrammer|d1f1f1f4e5ab7d6dbe5de352e1dd361f3bd091081d65350b90f7ddb
+Brush Trees|le3efef6d828eb38686d8bba2aab38687b38686b3b3868cb3b386b2
+Cacao|d160f0ce8d6c4e0705cc77b4ae8a84a9ac97a74c8b0a89ad0ce8ab0
+carbonfox|d161616f2f4f8ee53963ddbd908bdba25be6a33b1ff78a9ffbe95ff
+caroline|d1c1213a87569c24f57a63650f28171806c616b6566684c59a63650
+Catppuccin Frappe|d303446c6d0f5e78284ef9f76e5c890a6d18981c8be8caaeeca9ee6
+Catppuccin Latte|leff1f54c4f69d20f39fe640bdf8e1d40a02b1792991e66f58839ef
+Catppuccin Macchiato|d24273acad3f5ed8796f5a97feed49fa6da958bd5ca8aadf4c6a0f6
+Catppuccin Mocha|d1e1e2ecdd6f4f38ba8fab387f9e2afa6e3a194e2d589b4facba6f7
+Cerulean Signal Dark|d101722dce6f2ff8a9af5a35ce2c85f70e1b058d9df7dd3ffff74d4
+Cerulean Signal Light|lf7f9fc232b38b4233d9a4f006f630017795e00727e006fa8a0007d
+Chalk|d151515d0d0d0fb9fb1eda987ddb26facc26712cfc06fc2efe1a3ee
+Charcoal Dark|d0f0b05c3a983a88c62dec8a7dec8a7dec8a7dec8a7c3a983a88c62
+Charcoal Light|lcabda0382e1b382e1b110e06110e06110e06110e06251e0f382e1b
+Chicago Day|le8f0ea364c40c60c30f9461c968400009b3a00a1de522398e27ea6
+Chicago Night|d1e2a24a7b8afc60c30f9461cf9e300009b3a00a1de522398e27ea6
+Chinoiserie Midnight|d1d1d1dc4cbcfed5a56fc8c23fbb957aeb83188b68d81a2a2cf8997
+Chinoiserie Morandi|d1d1d1dc4cbcfc06061ff937fe5bc848ca07b5e8c9b839ec998a1d8
+Chinoiserie Night|d1d1d1dc4cbcff07c82f4a83af4ce69b2cf87b0d5df8fb2c9be9db9
+Chinoiserie|lffffff4a4035c04851fb8b05d6a01d4286752b73af815c94c08eaf
+Circus|d191919a7a7a7dc657d4bb1a7c3ba6384b97c4bb1a7639ee4b888e2
+Classic Dark|d151515d0d0d0ac4142d28445f4bf7590a95975b5aa6a9fb5aa759f
+Classic Light|lf5f5f5303030ac4142d28445f4bf7590a95975b5aa6a9fb5aa759f
+Codeschool|d232c319ea7a62a549143820da03b1e237986b02f30484d79c59820
+Colors|d111111bbbbbbff4136ff851bffdc002ecc407fdbff0074d9b10dc9
+Corduroy Dark|d141016ddd8dfe8758af0a89bf0bd9c55a0a0f0a89bdc92a3cf98c4
+Corduroy|d1d1920cdc8d0e06278e99d90edb3924b8686e99d90d27f91c285b2
+Cupcake|lfbf1f28b8198d57e85ebb790dcb16ca3b36769a9a77297b9bb99b4
+Cupertino|lffffff404040c41a15eb8500826b280074003184950000ffa90d91
+Da One Black|d000000fffffffa7883ffc387ff947098c3798af5ff6bb8ffe799ff
+Da One Gray|d181818fffffffa7883ffc387ff947098c3798af5ff6bb8ffe799ff
+Da One Ocean|d171726fffffffa7883ffc387ff947098c3798af5ff6bb8ffe799ff
+Da One Paper|lfaf0dc181818de5d6eff9470b3684f76a85d64b5a75890f8c173d1
+Da One Sea|d22273dfffffffa7883ffc387ff947098c3798af5ff6bb8ffe799ff
+Da One White|lffffff181818de5d6eff9470b3684f76a85d64b5a75890f8c173d1
+DanQing Light|lfcfefd5a605df9906fb38a61f0c2398ab36130dff3b0a4e3cca4e3
+DanQing|d2d302fe0f0eff9906fb38a61f0c2398ab36130dff3b0a4e3cca4e3
+Darcula|d2b2b2ba9b7c64eade5689757bbb5296a87596297559876aacc7832
+darkmoss|d171e1fc7c7a5ff4658e6db74fdb11f49918066d9ef4980919bc0c8
+Darktooth|d1d2021a89984fb543ffe8625fac03b95c0858ba59b0d66788f4673
+Dark Violet|d000000b08ae6a82ee6bb66ccf29df24595e640dfff4136d97e5ce6
+dawnfox|lfaf4ed575279b4637ad7827eea9d3461877456949f286983907aa9
+dayfox|lf6f2ee3d2b5aa5222f955f61ac54023968472879802848a96e33ce
+Decaf|d2d2d2dccccccff7f7bffbf70ffd67cbeda78bed6ff90bee1efb3f7
+Deep Oceanic Next|d001c1fd4e1e8d3464de37552f3b86363b7844fb7ae568ccf8b66d6
+Default Dark|d181818d8d8d8ab4642dc9656f7ca88a1b56c86c1b97cafc2ba8baf
+Default Light|lf8f8f8383838ab4642dc9656f7ca88a1b56c86c1b97cafc2ba8baf
+Digital Rain|d00000000ff00c85a46c86428a67a5064c83c468c785482af9472b4
+dirtysea|le0e0e0000000840000006565755b00730073755b00007300000090
+Dracula|d282a36f8f8f2ff5555ffb86cf1fa8c50fa7b8be9fdbd93f9ff79c6
+duskfox|d232136e0def4eb6f92ea9a97f6c177a3be8c9ccfd8569fbac4a7e7
+Edge Dark|d262729afb2b5e77171eba31adbb774a1bf785ebaa573b3e7d390e7
+Edge Light|lfafafa474752db7070eba31aebcc1a7c9f4b509c936587bfb870ce
+Eighties|d2d2d2dd3d0c8f2777af99157ffcc6699cc9966cccc6699cccc99cc
+Eldritch|d212337ebfafaf16c75f7c67ff1fc7937f49904d1f939ddfda48cf2
+Embers Light|ldbd6d1433b32826d578282576d825757826d576d826d578282576d
+Embers|d16130fa39a90826d578282576d825757826d576d826d578282576d
+emil|lefefef313145f43979d22a8bff669b0073a82155d64713976916b6
+Equilibrium Dark|d0c1118afaba2f04339df5923bb88017f8b0000948b008dd16a7fd2
+Equilibrium Gray Dark|d111111abababf04339df5923bb88017f8b0000948b008dd16a7fd2
+Equilibrium Gray Light|lf1f1f1474747d02023bf3e059d6f00637200007a720073b54e66b6
+Equilibrium Light|lf5f0e743474ed02023bf3e059d6f00637200007a720073b54e66b6
+eris|d0a0920606bacf768a3f78968f7d668a2faa8a2faf0258fc4c368f7
+Espresso|d2d2d2dccccccd25252f9a959ffc66da5c261bed6ff6c99bbd197d9
+Eva Dim|d2a3b4d9fa2a6c4676cff9966cfd05d5de5614b8f771ae1dc9c6cd3
+Eva|d2a3b4d9fa2a6c4676cff9966ffff6666ff664b8f7715f4ee9c6cd3
+Evenok Dark|d000000d0d0d0f5708aee8122b8a30054bc5c00bab300aff29095ff
+Everforest Dark Hard|d272e33d3c6aae67e80e69875dbbc7fa7c08083c0927fbbb3d699b6
+Everforest Dark Medium|d2d353b859289e67e80e69875dbbc7fa7c08083c0927fbbb3d699b6
+Everforest Dark Soft|d333c43d3c6aae67e80e69875dbbc7fa7c08083c0927fbbb3d699b6
+Everforest Light (Hard)|lfffbef5c6a72f85552f57d26dfa0008da10135a77c3a94c5df69ba
+Everforest Light (Medium)|lfdf6e35c6a72f85552f57d26dfa0008da10135a77c3a94c5df69ba
+Everforest Light (Soft)|lf3ead35c6a72f85552f57d26dfa0008da10135a77c3a94c5df69ba
+Everforest|d2d353bd3c6aae67e80e69875dbbc7fa7c08083c0927fbbb3d699b6
+Flat|d2c3e50e0e0e0e74c3ce67e22f1c40f2ecc711abc9c3498db9b59b6
+Flexoki Dark|d100f0fcecdc3d14d41da702cd0a215879a393aa99f4385be8b7ec8
+Flexoki Light|lfffcf0403e3caf3029bc5215ad830166800b24837b205ea65e409d
+Framer|d181818d0d0d0fd886bfc4769fecb6e32ccdcacddfd20bcfcba8cfc
+Fruit Soda|lf1ecf1515151fe3e31fe6d08f7e20347f74c0f9cfd2931df611fce
+Gigavolt|d202126e9e7e1ff661a19f988ffdc2df2e6a9fb6acb40bfffae94f9
+Github Dark Colorblind|d0d1117d1d7e0f0883effa657d2992258a6ff39c5cf58a6ffbe8fff
+Github Dark Dimmed|d0d1117d1d7e0f47067f69d50c6902657ab5a39c5cf539bf5b083f0
+Github Dark High Contrast|d0d1117d1d7e0ff9492ffb757f0b72f28d75139c5cf71b7ffcb9eff
+Github Dark|d0d1117d1d7e0ff7b72ffa657d299223fb95039c5cf58a6ffbe8fff
+Github Light Colorblind|lffffff454c54bc4c009538009a67000550ae1b7c830969da8250df
+Github Light High Contrast|lffffff454c54a0111f702c00603700024c1a1b7c830349b4622cbc
+Github|lffffff454c54cf222e9538009a67001163291b7c830969da8250df
+Google Dark|d1d1f21c5c8c6cc342bf96a38fba9221988443971ed3971eda36ac7
+Google Light|lffffff373b41cc342bf96a38fba9221988443971ed3971eda36ac7
+Gotham|d0c1014599cabc23127d26937edb44333859e2aa889195466888ca6
+Grayscale Dark|d101010b9b9b97c7c7c999999a0a0a08e8e8e868686686868747474
+Grayscale Light|lf7f7f74646467c7c7c999999a0a0a08e8e8e868686686868747474
+Green Screen|d00110000bb0000770000990000770000bb0000550000990000bb00
+Gruber|d181818f4f4fff43841c73c3fffdd3373c93695a99f96a6c89e95c7
+Gruvbox dark, hard|d1d2021d5c4a1fb4934fe8019fabd2fb8bb268ec07c83a598d3869b
+Gruvbox Dark Medium (Forest)|d282828d5c4a1fb4934fe8019fabd2fb8bb265f6c1fb8bb2696bda2
+Gruvbox dark, medium|d282828d5c4a1fb4934fe8019fabd2fb8bb268ec07c83a598d3869b
+Gruvbox dark, pale|d262626dab997d75f5fff8700ffaf00afaf0085ad8583adadd485ad
+Gruvbox dark, soft|d32302fd5c4a1fb4934fe8019fabd2fb8bb268ec07c83a598d3869b
+Gruvbox dark|d282828ebdbb2cc241dd65d0ed7992198971a689d6a458588b16286
+Gruvbox light, hard|lf9f5d75049459d0006af3a03b5761479740e427b580766788f3f71
+Gruvbox light, medium|lfbf1c75049459d0006af3a03b5761479740e427b580766788f3f71
+Gruvbox light, soft|lf2e5bc5049459d0006af3a03b5761479740e427b580766788f3f71
+Gruvbox Light|lfbf1c73c3836cc241dd65d0ed7992198971a689d6a458588b16286
+Gruvbox Material Dark, Hard|d202020ddc7a1ea6962e78a4ed8a657a9b66589b4827daea3d3869b
+Gruvbox Material Dark, Medium|d292828ddc7a1ea6962e78a4ed8a657a9b66589b4827daea3d3869b
+Gruvbox Material Dark, Soft|d32302fddc7a1ea6962e78a4ed8a657a9b66589b4827daea3d3869b
+Gruvbox Material Light, Hard|lf9f5d7654735c14a4ac35e0ab471096c782e4c7a5d45707a945e80
+Gruvbox Material Light, Medium|lfbf1c7654735c14a4ac35e0ab471096c782e4c7a5d45707a945e80
+Gruvbox Material Light, Soft|lf2e5bc654735c14a4ac35e0ab471096c782e4c7a5d45707a945e80
+Hardcore|d212121cdcdcdf92672fd971fe6db74a6e22e70838766d9ef9e6ffe
+Hardhacker|d211e2ae4dee9e965a5f4b870ebde76b1f2a7b3f4f395a6f4ff79c6
+Harmonic16 Dark|d0b1c2ccbd6e2bf8b56bfbf568bbf5656bf8b568bbf8b56bfbf568b
+Harmonic16 Light|lf7f9fb405c79bf8b56bfbf568bbf5656bf8b568bbf8b56bfbf568b
+Heetch Light|lfeffff5a496ef80059bd0152bd97015bb66a47f9f55ba2b68f6c97
+Heetch Dark|d190134bdb6c527d9d55ba2b68f6c97c33678f80059bd015282034c
+Helios|d1d2021d5d5d5d72638eb8413f19d1a88b92d1ba5951e8bacbe4264
+Helsinki|lf8fafe544d401faa9e268da62e70ad733d9abd4c3db55a0f3e9d21
+Hopscotch|d322931b9b5b8dd464cfd8b19fdcc598fc13e149b931290bfc85e7c
+Horizon Dark|d1c1e26cbced0e93c58e58d7defb993efaf8e24a8b4df5273b072d1
+Horizon Light|lfdf0ed403c3df7939bf6661efbe0d994e1b0dc3318da103f1d8991
+Horizon Terminal Dark|d1c1e26cbced0e95678fab795fac29a29d39859e1e326bbd9ee64ac
+Horizon Terminal Light|lfdf0ed403c3de95678f9cec3fadad129d39859e1e326bbd9ee64ac
+Humanoid dark|d232629f8f8f2f11235ff9505ffb62702d8490dd9d600a6fbf15ee3
+Humanoid light|lf8f8f2232629b0151aff3d00ffb627388e3c008e8e0082c9700f98
+iA Dark|d1a1a1accccccd88568d86868b9935383a4717c9cae8eccddb98eb2
+iA Light|lf6f6f61818189c5a02c43e18c4821838781c2d6bb148bac2a94598
+Icy Dark|d021012095b6716c1d9b3ebf280deea4dd0e126c6da00bcd400acc1
+IR Black|d000000b5b3aaff6c60e9c062ffffb6a8ff60c6c5fe96cbfeff73fd
+Isotope|d000000d0d0d0ff0000ff9900ff009933ff0000ffff0066ffcc00ff
+Jabuti|d292a37c0cbe3ec6a88efb993e1c6973fdaa4ff7eb63fc6debe95ff
+Jellybeans|d121212d5d5d5ffa1a1ffba7bffdca0bddeab1ab2a8b1d8f6fbdaff
+Kanagawa Dragon|d181616c5c9c5c4746eb6927bc4b28a8a9a7b8ea4a28ba4b0a292a3
+Kanagawa|d1f1f28dcd7bac34043ffa066c0a36e76946a6a95897e9cd8957fb8
+Katy|d292d3e959dcb6e98e1f78c6ce0a55778c06e83b7e582aaffc792ea
+Kimber|d222222dedee7c88c8c476c88d8b56d99c89978b4b4537c9c86cacd
+Kissa Latte|lf5f4f01f1c169e3e3e8f5d227d68203870502870703468a86438a0
+Kissa Macchiato|d1f1c16faf0e6e87777da9050eac67a8cb8706ab8b07fa8d4b094cc
+Lahabana|d19191af7f1fffc618df0b095e5ff9d7bd88f5ad4e6fd9353948ae3
+Lavense|d4c143ebca3b2f49ab6f3a286deb25080d16e54d1bca3b7f3d0a4f0
+Lichen Chartreuse Dark|d151613e0e5dae28b82d5ad73b2d08483bda59cc6c978adc4bfa6d4
+Lichen Chartreuse Light|lf5f7f22d302ba347408b5d27506b292f7462356569356e8a6e5689
+lime|d1a1a2f818175ff662aff773affd15e8cd97c4cad832b926f1b825f
+Linux VT|d000000aaaaaaaa0000ff5555ffff5500aa0000aaaa5555ffff55ff
+London|lffffff333333333333444444555555444444888888666666777777
+Macintosh|d000000c0c0c0dd0907ff6403fbf3051fb71402abea0000d34700a5
+Madrid|lfafafa1a1a1a9900269232178a6408007a28007a9e007a9e4d2699
+Marrakesh|d201602948e48c35359b36144a8833918974e75a738477ca18868b3
+Materia|d263238cdd3deec5f67ea9560ffcc008bd64980cbc489ddff82aaff
+Material Darker|d212121eefffff07178f78c6cffcb6bc3e88d89ddff82aaffc792ea
+Material Lighter|lfafafa80cbc4ff5370f76d47ffb62c91b85939adb56182b87c4dff
+Material Palenight|d292d3e959dcbf07178f78c6cffcb6bc3e88d89ddff82aaffc792ea
+Material Vivid|d20212480868bf44336ff9800ffeb3b00e67600bcd42196f3673ab7
+Material|d263238eefffff07178f78c6cffcb6bc3e88d89ddff82aaffc792ea
+Measured Dark|d00211fdcdcdcce7e8edca37cbfac4e56c16f62c0be88b0dab39be0
+Measured Light|lfdf9f5292929ac1f35ad5601645a000c680c01716f0158ad6645c2
+Mellow Purple|d1e0528ffeeff00d9e9aa00a3955ae705cb0db900b15500688991bb
+Mexico Light|lf8f8f8383838ab4642dc9656f79a0e5389474b80937cafc296609e
+Mezcal|d13110ee0d8c8da6e54d9a441d9a441a8b84a6fc8ae8aa6c0c28aa8
+Miami|d000000f7f1ffff4c8bff926cffd84c7fffd447cfff00ffa8d36cff
+Mocha|d3b3228d0c8c6cb6077d28b71f4bc87beb55b7bbda48ab3b5a89bb9
+Monokai|d272822f8f8f2f92672fd971ff4bf75a6e22ea1efe466d9efae81ff
+Moonlight|d212337a3ace1ff5370f67f81ffc7772df4c004d1f940ffffb994f1
+Mountain|d0f0f0fcacacaac8a8cceb188aca98a8aac8b8aabac8f8aacac8aac
+Nebula|d22273ba4a6a9777abc94929e4f90626562a8226f684d6bb6716cae
+Neovim Dark|d14161be0e2eaffc0b9ffa500fce094b3f6c08cf8f7a6dbffffcaff
+Neovim Light|le0e2ea14161b5900088b45136b5300005523007373004c73470045
+nightfox|d192330cdcecfc94f6df4a261dbc07481b29a63cdcf719cd69d79d6
+Noche|d0c0e16cbd4ece2727e82a6e0d8c0627cc5966dd8d07aa0e8b79ae0
+Nord Light|le5e9f02e344099324bac44269a75004f894c398eac3b6ea897365b
+Nord|d2e3440e5e9f0bf616ad08770ebcb8ba3be8c88c0d081a1c1b48ead
+nordfox|d2e3440cdcecfbf616ac9826bebcb8ba3be8c88c0d081a1c1b48ead
+Nova|d3c4c55c5d4dd83afe57fc1caa8ce937fc1caf2c38f83afe59a93e1
+Ocean|d2b303bc0c5cebf616ad08770ebcb8ba3be8c96b5b48fa1b3b48ead
+OceanicNext|d1b2b34c0c5ceec5f67f99157fac86399c7945fb3b36699ccc594c5
+Ocote|d14100ce7dcc6e8635ae8843ae8b43a7dc97a6dd8c882a6e0c58ae0
+One Light|lfafafa383a42ca1243d75f00c1840150a14f0184bc4078f2a626a4
+OneDark Dark|d000000abb2bfef596fd19a66e5c07b89ca782bbac561afefd55fde
+OneDark|d282c34abb2bfe06c75d19a66e5c07b98c37956b6c261afefc678dd
+Oslo|d3f4451abb2bfe05561d8725ad18f528cc26542b3c24aa5f0c162de
+Outrun Dark|d00002ad0d0faff4242fc8d28f3e87759f1760ef0f066b0fff10596
+Oxocarbon Dark|d161616f2f4f8ee5396ff7eb6ff6f0042be653ddbd933b1ffbe95ff
+Oxocarbon Light|lf2f4f8525f70ff7eb6ee5396ff6f0042be65673ab70f62febe95ff
+pandora|d131213f15c99b00b69ff9153ffcc009ddf69714ca6008080a24030
+Papel|lf5efe23a2e20c0392bc25c1fa8761a5e7a282a8a7a2c6ca09b4d8e
+PaperColor Dark|d1c1c1c9e9e9eff5fafd7af5fffaf005faf5f00afaf5fafd7af87d7
+PaperColor Light|leeeeee5e5e5ed70000d75f00d75f000087000087af005f878700af
+Paraiso|d2f1e2ea39e9bef6155f99b15fec41848b6855bc4bf06b6ef815ba4
+Paris|d1a0a30f7f1fffc618dfca37afce5667bd88fa3f3ffa3f3ffc4bdff
+Pasque|d271c3adedcdfa92258918889804eadc6914b7263aa8e7dc6953b9d
+Pastelón de Amarillos Dark|d180d18ffe0a3ff646af99a32ffc84a3ccb8335c4b65a9fe6d978cf
+Pastelón de Amarillos|lfff4d6432c3bbd3548ad570f9464001674510072701e5da88d3f89
+Penumbra Dark Contrast Plus Plus|d101317a9a9a9e17782d88f4cb4a72462b06c00a8a4009edb8a90d4
+Penumbra Dark Contrast Plus|d1d2024999999cd6b76c58145a3972058a061009894008fc67d82c0
+Penumbra Dark|d2c2e318b8b8bba616ab3763e948a1d4f91580089860081b47176ae
+Penumbra Light|lefe8dd8b8b8bbb626bb4763e958a1c509259008a870082b57177b0
+PhD|d061229b8bbc2d07346f0a000fbd46199bf5272b9bf5299bf9989cc
+Pico|d0000005f574fff004dffa300fff02400e75629adff83769cff77a8
+pinky|d171517f5f5f5ffa60000ff6620df6cff00666600ff00ffff007fff
+Pop|d000000d0d0d0eb008af29333f8ca1237b34900aabb0e5a94b31e8d
+Porple|d292c36d8d8d8f84547d28e5defa16b95c76f64878f8485ceb74989
+Praha|d1a1a1affffffff5555ff9c7cffe4a3b8e6a08be9fdbd93f9ff9aa2
+Precious Dark Eleven|d1c1e20b8b7b6ff8782ea9755d0a54395b65842bda768b0eeb799fe
+Precious Dark Fifteen|d23262bbab9b6ff8782e99857cfa54695b65942bda766b0efb799ff
+Precious Light Warm|lfff5e54e5359b14745a256008765005573000e7767246da57a50c6
+Precious Light White|lffffff555555af4947a0570d876500557301087767186daa7b4ecb
+Primer Dark Dimmed|d1c2128909dabf47067e0823dc6902657ab5a96d0ff539bf5e275ad
+Primer Dark|d010409b1bac4ff7b72f0883ed299223fb950a5d6ff58a6fff778ba
+Primer Light|lfafbfc2f363dd73a49f66a0affd33d28a74579b8ff0366d6ea4aaa
+Purpledream|d100510ddd0ddff1d0dccae14f000a014cc640075b000a0f0b000d0
+Qualia|d101010c0c0c0efa6a2a3b8efe6a3dc80c990c8c87450cacde0af85
+Railscasts|d2b2b2be6e1dcda4939cc7833ffc66da5c261519f506d9cbeb6b3eb
+Rebecca|d292a44f1eff8a0a0c5efe4a1ae81ff6dfedf8eaee02de0a77aa5ff
+Rosé Pine Dawn|lfaf4ed575279b4637aea9d34d7827e28698356949f907aa9ea9d34
+Rosé Pine Moon|d232136e0def4eb6f92f6c177ea9a973e8fb09ccfd8c4a7e7f6c177
+Rosé Pine|d191724e0def4eb6f92f6c177ebbcba31748f9ccfd8c4a7e7f6c177
+SAGA|d05080adce2f7ffd4e9fbcbaefbebc8f7ddffc5edc1c9fff7dcc3f9
+Sagelight|lf8f8f8383838fa8480ffaa61ffdc61a0d2c8a2d6f5a0a7d2c8a0d2
+Sakura|lfeedf3564448df2d52f6661ec294612e916d1d8991006e935e2180
+Sandcastle|d282c34a8998483a598a07e3ba07e3b528b8b83a59883a598d75f5f
+selenized-black|d181818b9b9b9ed4a46e67f43dbb32d70b4333fc5b7368aeba580e2
+selenized-dark|d103c48adbcbcfa5750ed8649dbb32d75b93841c7b94695f7af88eb
+selenized-light|lfbf3db53676dcc1729bc5819a78300428b0000978a006dce825dc0
+selenized-white|lffffff474747bf0000ba3700af8500008400009a8a0054cf6b40c3
+Sequoia Monochrome Dark|d0f1014868690999eb2999eb2d3d5de626983b6bac87c829dd3d5de
+Sequoia Monochrome Light|ledeef228293052566652566650535e2e30384547525f637050535e
+Sequoia Moonlight Dark|d0f1014868690f58ee0f58ee09898a68eb6f5ffbb88c58fff9898a6
+Sequoia Moonlight Light|ledeef2282930c94da8c94da86a6a784a85d4d9884a9a5fd96a6a78
+Sequoia Retro Dark|d0f1014868690829fa7829fa7da674b648f68a27e575c87a4da674b
+Sequoia Retro Light|ledeef22829305f79825f7982bf52384a704e8a6539456a82bf5238
+Serendipity Midnight|d151726dee0efee8679ee8679a78bfa5ba2d0f8d2c994b8ffa78bfa
+Serendipity Morning|lf6f7fb3f4363c25a4dc25a4d785fd02f7aabe586786288d8785fd0
+Serendipity Sunset|d202231dee0efd1918fd1918fa392dc709bbdd6b4b4a0b6e8a392dc
+Seti UI|d151718d6d6d6cd3f45db7b55e6cd699fca5655dbbe55b5dba074c4
+Shades of Purple|d1e1e3fc7c7c7d90429f92a1cffe7003ad90000c5c76943ffff2c70
+ShadeSmear Dark|d232323dbdbdbcc5450a6427030787871983bc57d42376388d7ab54
+ShadeSmear Light|ldbdbdb232323cc5450a6427030787871983bc57d42376388d7ab54
+Shapeshifter|lf9f9f9102015e92f2fe09448dddd130ed83923edda3b48e3f996e2
+Silk Dark|d0e3c46c7dbddfb6953fcab74fce38073d8ad3fb2b946bddd756b8a
+Silk Light|le9f1ef385156cf432ed27f46cfad256ca38c329ca239aac96e6582
+Snazzy|d282a36e2e4e5ff5c57ff9f43f3f99d5af78e9aedfe57c7ffff6ac1
+Solar Flare Light|lf5f7fa586875ef5253e66b2be4b51c7cc84452cbb033b5e1a363d5
+Solar Flare|d18262fa6afb8ef5253e66b2be4b51c7cc84452cbb033b5e1a363d5
+Solarized Dark|d002b3693a1a1dc322fcb4b16b589008599002aa198268bd26c71c4
+Solarized Light|lfdf6e3586e75dc322fcb4b16b589008599002aa198268bd26c71c4
+Spaceduck|d16172decf0c1e33400e39400f2ce005ccc9600a3cc7a5cccb3a1e6
+Spacemacs|d1f2022a3a3a3f2241fffa500b1951d67b11d2d95744f97d7a31db1
+Sparky|d072b31f4f5f0ff585dff8f1cfbdd4078d64b2dccd34698cbd59ed7
+standardized-dark|d222222c0c0c0e15d67fc804ee1b31a5db12921c99200a3f2b46ee0
+standardized-light|lffffff444444d03e3ed7691dad820031861f00998f3173c59e57c2
+Stella|d2b213c998badc799878865c6c7c691acc79b9bc7bfa5aad4c594ff
+Still Alive|lf0f0f04c383bd80000f0d848fff01830a86036d3ff365eff9036ff
+Stranger Theme Dimension X|d1e1a1ae8d5d5ff6b6bff6b6bd19a668fae7e7fb5b0c678ddff55aa
+Stranger Theme Hawkins|d2c2218e8dcc8bf616ad08770ebcb8ba3be8c88c0d081a1c1b48ead
+Stranger Theme Starcourt|d1a1a2eeaeaeaff6b6bffb347ffd70000fa9a00ced1ba55d3ff1493
+Stranger Theme The Lab|d1a1d26e0e5ecff4136ff851bffdc002ecc4039cccc7fdbffb10dc9
+Stranger Theme Tigers|d181e18f5f5f5cc6666de935ff0c674b5bd688abeb781a2beb294bb
+Stranger Theme Upside Down|d0d1117f8f8f2e06c75d19a66e5c07b98c37956b6c261afefc678dd
+summercamp|d1c1810736e55e35142fba11bf2ff275ceb5a5aebbc489bf0ff8080
+Summerfruit Dark|d151515d0d0d0ff0086fd8900aba80000c9181faaaa3777e6ad00a1
+Summerfruit Light|lffffff101010ff0086fd8900aba80000c9181faaaa3777e6ad00a1
+Swamp Dark|d242015d2c3a4db930debe0bba82d567a7653db930dc1666b91506c
+Swamp Light|lf1e3d164513ed0970064513e993333908d6ad09700bf79799e5581
+Synth Midnight Terminal Dark|d050608c1c3c4b53b50ea770dc9d36406ea6142fff903aeffea5ce2
+Synth Midnight Terminal Light|ldddfe028292ab53b50ea770dc9d36406ea6142fff903aeffea5ce2
+Tango|d2e3436d3d7cfcc0000ef2929c4a0004e9a0606989a3465a475507b
+tarot|d0e091daa556fc53253ea4d60ff6565a68e5a8c97856e6080a45782
+tender|d282828eeeeeef43753dc9656ffc24bc9d05c73cef4b3deefd3b987
+terafox|d152528e6eaeae85c51ff8349fda47f7aa4a1a1cdd85a93aaad5c7c
+Terracotta Dark|d241d1ab8a59df6998fffa888ffc37ab6c68ac0bcdbb0a4c3d8a2b0
+Terracotta|lefeae8473731a75045bd6942ce943e7a894a847f9e6255748d5968
+Tinta|d101012d8d6d0d0726ae8843ac8b86a9aa89080b8b48a9ab0b0a0b8
+Tokio|d1c1c1df7f1fffc618dfca37afce5667bd88f5ad4e6fd9353948ae3
+Tokyo City Dark|d171d23d8e2ecf7768eff9e64b7c5d39ece6a89ddff7aa2f7bb9af7
+Tokyo City Light|lfbfbfd343b598c43519650274c505e485e304c505e34548a5a4a78
+Tokyo City Terminal Dark|d171d23d8e2ecd95468ff9e64ebbf838bd49c70e1e8539afcb62d65
+Tokyo City Terminal Light|lfbfbfd28323a8c43519650278f5e1533635c0f4b6e34548a5a4a78
+Tokyo Night Dark|d1a1b26a9b1d6c0caf5a9b1d60db9d79ece6ab4f9f82ac3debb9af7
+Tokyo Night Light|ld5d6db343b59343b58965027166775485e303e696834548a5a4a78
+Tokyo Night Moon|d222436828bb8ff757fffc777ffdf77c3e88d86e1fc82aafffca7ea
+Tokyo Night Storm|d24283ba9b1d6c0caf5a9b1d60db9d79ece6ab4f9f82ac3debb9af7
+Tokyo Night Terminal Dark|d16161e787c99f7768eff9e64e0af6841a6b57dcfff7aa2f7bb9af7
+Tokyo Night Terminal Light|ld5d6db4c505e8c43519650278f5e1533635c0f4b6e34548a5a4a78
+Tokyo Night Terminal Storm|d24283b787c99f7768eff9e64e0af6841a6b57dcfff7aa2f7bb9af7
+Tokyodark Terminal|d11121da0a8cdee6d85f6955bd7a65f95c56138a89d7199eea485dd
+Tokyodark|d11121da0a8cdee6d85f6955bd7a65f95c5619fbbf37199eea485dd
+Tomorrow Night Eighties|d2d2d2dccccccf2777af99157ffcc6699cc9966cccc6699cccc99cc
+Tomorrow Night|d1d1f21c5c8c6cc6666de935ff0c674b5bd688abeb781a2beb294bb
+Tomorrow|lffffff373b41c82829f5871feab700718c003e999f4271ae8959a8
+London Tube|d231f20d9d8d8ee2e24f386a1ffd20400853e85cebc009ddc98005d
+Twilight|d1e1e1ea7a7a7cf6a4ccda869f9ee988f9d6aafc4db7587a69b859d
+Unikitty Dark|d2e2a31bcbabed8137fd65407dc8a0e17ad98149bda796af5bb60ea
+Unikitty Light|lffffff6c696ed8137fd65407dc8a0e17ad98149bda775dffaa17e6
+Unikitty Reversible|d2e2a31c3c2c4d8137fd65407dc8a0e17ad98149bda7864fab33ce8
+UwUnicorn|d241b26eed5d9877bb6de5b44a84a73c965bf9c5fce6a9eb578a38f
+Valua|d131f1f98c1a3d7586ee6b466dfe75459d67876dbd24ed2d2a874e0
+Vesper|d101010b7b7b7de6e6edab083ffc7995f878760a5928eaaaad69094
+vice|d17191e8b9cbeff29a885ffe0f0ffaa0badff8265ff00eaff00f6d9
+vulcan|d0415235b778c8185919198a3adb4b9977d7c977d7c977d7c9198a3
+Windows 10 Light|lf2f2f2767676c50f1ff9f1a5c19c0013a10e3a96dd0037da881798
+Windows 10|d0c0c0ccccccce74856c19c00f9f1a516c60c61d6d63b78ffb4009e
+Windows 95 Light|lfcfcfc545454a80000fcfc54a8540000a80000a8a80000a8a800a8
+Windows 95|d000000a8a8a8fc5454a85400fcfc5454fc5454fcfc5454fcfc54fc
+Windows High Contrast Light|lfcfcfc545454800000fcfc54808000008000008080000080800080
+Windows High Contrast|d000000c0c0c0fc5454808000fcfc5454fc5454fcfc5454fcfc54fc
+Windows NT Light|lffffff808080800000ffff00808000008000008080000080800080
+Windows NT|d000000c0c0c0ff0000808000ffff0000ff0000ffff0000ffff00ff
+Woodland|d231e18cabcb1d35c5cca7f32e0ac16b7ba536eb95888a4d3bb90e2
+X|d050505f7f1fffc618dfca37afce5667bd88f5ad4e6fd9353948ae3
+XCode Dusk|d282b35939599b21889786dc5438288df000200a0be790eadb21889
+Yesterday Bright|d343d46dfe1e8d54e53e78c45e7c547b9ca4a70c0b17aa6dac397d8
+Yesterday Night|d343d46dfe1e8cc6666de935ff0c674b5bd688abeb781a2beb294bb
+Yesterday|d1d1f21d6d6d6c82829f5871feab700718c003e999f4271ae8959a8
+Zenbones|d191919b279a73d3839e8838f8bae68d68c6761abdacf86c165b8c1
+Zenburn|d383838dcdcccdca3a3dfaf8fe0cf9f5f7f5f93e0e37cb8bbdc8cc3`.split('\n').map(l=>{const [n,r]=l.split('|');return {n,d:r[0]==='d',c:r.slice(1).match(/.{6}/g).map(x=>'#'+x)}});
 const hex2=h=>{h=h.replace('#','');return [0,2,4].map(i=>parseInt(h.substr(i,2),16))};
 const toHex=a=>'#'+a.map(x=>Math.max(0,Math.min(255,Math.round(x))).toString(16).padStart(2,'0')).join('');
 const mixHex=(a,b,t)=>{const x=hex2(a),y=hex2(b);return toHex(x.map((v,i)=>v*(1-t)+y[i]*t))};
@@ -330,11 +725,26 @@ function customVars(c){
   const dark=lum(c.bg)<.4,ink=dark?'#F3EEF7':'#2A2131';
   return {'--bg':c.bg,'--surface':dark?mixHex(c.bg,'#ffffff',.08):mixHex(c.bg,'#ffffff',.7),'--ink':ink,'--muted':mixHex(ink,c.bg,.4),'--line':dark?mixHex(ink,c.bg,.5):ink,'--accent':c.accent,'--accent-ink':lum(c.accent)>.45?'#1B1520':'#FFFFFF','--soft':mixHex(c.bg,c.accent,.2),'--sky':mixHex(c.bg,c.accent,.12)};
 }
+const lin=v=>{v/=255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)};
+const lumR=h=>{const [r,g,b]=hex2(h).map(lin);return .2126*r+.7152*g+.0722*b};
+const contr=(a,b)=>{const x=lumR(a),y=lumR(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+// empurra a cor para o claro ou o escuro até dar para ler sobre todos os fundos
+const legivel=(c,bgs,min)=>{const alvo=lumR(bgs[0])<.18?'#ffffff':'#000000';for(let k=0;k<=20;k++){const x=mixHex(c,alvo,k/20);if(bgs.every(b=>contr(x,b)>=min))return x}return alvo};
+const croma=h=>{const v=hex2(h);return Math.max(...v)-Math.min(...v)};
+function palVars(p){
+  const [bg,fg,...cs]=p.c,esc=lumR(bg)<.18,sup=esc?mixHex(bg,'#ffffff',.07):mixHex(bg,'#ffffff',.6),ink=legivel(fg,[bg,sup],7);
+  // o destaque é a cor mais viva da paleta
+  const viva=cs.slice().sort((a,b)=>croma(b)-croma(a))[0],soft=mixHex(bg,viva,.14),acc=legivel(viva,[bg,sup,soft],4.5);
+  const v={'--bg':bg,'--surface':sup,'--ink':ink,'--muted':legivel(mixHex(ink,bg,.35),[bg,sup],4.5),'--line':esc?mixHex(ink,bg,.45):ink,'--accent':acc,'--accent-ink':contr(acc,'#ffffff')>=contr(acc,'#15131a')?'#ffffff':'#15131a','--soft':soft,'--sky':mixHex(bg,cs[4],.12)};
+  [0,2,5,3,6,1].forEach((k,i)=>{v['--c'+(i+1)]=mixHex(cs[k],'#ffffff',.55)});
+  return v;
+}
+const palPor=n=>PALETAS.find(p=>p.n===n);
 function applyTheme(t){
-  const r=document.documentElement.style;TKEYS.forEach(k=>r.removeProperty(k));
+  const r=document.documentElement.style;TKEYS.forEach(k=>r.removeProperty(k));r.colorScheme='';
   if(!t)return;let v=null;
-  if(t.preset&&THEMES[t.preset])v=THEMES[t.preset].v;else if(t.custom&&/^#[0-9a-f]{6}$/i.test(t.custom.bg||'')&&/^#[0-9a-f]{6}$/i.test(t.custom.accent||''))v=customVars(t.custom);
-  if(v)for(const k in v)r.setProperty(k,v[k]);
+  if(t.preset&&THEMES[t.preset])v=THEMES[t.preset].v;else if(t.base&&palPor(t.base))v=palVars(palPor(t.base));else if(t.custom&&/^#[0-9a-f]{6}$/i.test(t.custom.bg||'')&&/^#[0-9a-f]{6}$/i.test(t.custom.accent||''))v=customVars(t.custom);
+  if(v){for(const k in v)r.setProperty(k,v[k]);r.colorScheme=lumR(v['--bg'])<.18?'dark':'light'}
 }
 function localTheme(){try{return JSON.parse(localStorage.getItem('nr-tema')||'null')}catch(e){return null}}
 function currentTheme(){const m=state.session&&state.session.user&&state.session.user.user_metadata;return (m&&m.tema)||localTheme()}
@@ -342,7 +752,15 @@ function openTheme(){
   const cur=currentTheme()||{preset:'pastel'},cc=cur.custom||{accent:'#E3334E',bg:'#FFF3F5'};
   $('#modal').innerHTML='<div class="ov" data-action="closeov"><div class="sheet" role="dialog" aria-modal="true" aria-label="Tema"><div class="row" style="margin:0;justify-content:space-between"><h2>Tema</h2><button class="btn" data-action="close">Fechar</button></div><div class="note">Cada um escolhe o seu. O tema fica salvo na sua conta.</div><div class="themes">'
   +Object.keys(THEMES).map(k=>'<button data-action="settheme" data-v="'+k+'" aria-pressed="'+(cur.preset===k)+'"><span class="sw">'+THEMES[k].sw.map(c=>'<i style="background:'+c+'"></i>').join('')+'</span>'+THEMES[k].n+'</button>').join('')
-  +'</div><h3 style="font-size:1.05rem">Cores livres</h3><div class="colors"><label class="field" for="t-acc">Destaque<input id="t-acc" type="color" value="'+cc.accent+'"></label><label class="field" for="t-bg">Fundo<input id="t-bg" type="color" value="'+cc.bg+'"></label></div><button class="btn primary" data-action="savecustom" style="justify-content:center;padding:10px">Aplicar minhas cores</button><div class="note">Dica: copie paletas de sites como Coolors ou Color Hunt e escolha as cores aqui.</div></div></div>';
+  +'</div><h3 style="font-size:1.05rem">Galeria</h3><label class="field" for="g-q">Procurar entre '+PALETAS.length+' paletas<input id="g-q" type="search" value="'+esc(gal.q)+'"></label><div class="chips" id="gfil"></div><div class="themes" id="gal"></div><h3 style="font-size:1.05rem">Cores livres</h3><div class="colors"><label class="field" for="t-acc">Destaque<input id="t-acc" type="color" value="'+cc.accent+'"></label><label class="field" for="t-bg">Fundo<input id="t-bg" type="color" value="'+cc.bg+'"></label></div><button class="btn primary" data-action="savecustom" style="justify-content:center;padding:10px">Aplicar minhas cores</button><div class="note">Paletas da galeria: projeto aberto tinted-theming, licença MIT.</div></div></div>';
+  drawGal();
+}
+let gal={q:'',v:'',n:24};
+function drawGal(){
+  const el=$('#gal');if(!el)return;const cur=currentTheme()||{},q=norm(gal.q);
+  const l=PALETAS.filter(p=>(!q||norm(p.n).includes(q))&&(!gal.v||(gal.v==='d')===p.d));
+  $('#gfil').innerHTML=[['','Todas'],['l','Claras'],['d','Escuras']].map(x=>'<button class="chip" data-action="gfil" data-v="'+x[0]+'" aria-pressed="'+(gal.v===x[0])+'">'+x[1]+'</button>').join('')+'<button class="chip" data-action="gsorte">'+ic('dice')+'Me surpreenda</button>';
+  el.innerHTML=l.slice(0,gal.n).map(p=>'<button data-action="setbase" data-v="'+esc(p.n)+'" aria-pressed="'+(cur.base===p.n)+'"><span class="sw">'+[p.c[0],...p.c.slice(2,8)].map(c=>'<i style="background:'+c+'"></i>').join('')+'</span><span style="overflow-wrap:anywhere">'+esc(p.n)+'</span></button>').join('')+(l.length>gal.n?'<button data-action="gmais">Ver mais '+Math.min(24,l.length-gal.n)+'</button>':'')||'<div class="note">Nenhuma paleta com esse nome.</div>';
 }
 async function saveTheme(t){
   applyTheme(t);
@@ -352,7 +770,7 @@ async function saveTheme(t){
     if(error){toast('Tema aplicado só neste aparelho.');return}
     state.session.user.user_metadata=Object.assign({},state.session.user.user_metadata,{tema:t});
   }
-  openTheme();
+  if($('#gal')){const y=$('.sheet').scrollTop;openTheme();$('.sheet').scrollTop=y}
 }
 
 // ---------- feed de fotos e vídeos
@@ -481,8 +899,9 @@ async function sendPost(){
   if(err){if(up.length)await box.remove(up.map(x=>x.path));if(go)go.disabled=false;say('Não consegui postar: '+err);return}
   clearComp();state.view='feed';closeModal();toast('Postado!');await load();
 }
-const TODO=['Sesc e casas de show nas sugestões do Descobrir','Comprimir os vídeos antes de subir, para caber mais','Importar os lugares salvos do Google Maps','Colar o link do TikTok ou Reels e transcrever o vídeo, no lugar da legenda copiada','Tempos de deslocamento reais, e não por distância','Ler data, lugar e preço com IA','Instalar no celular como aplicativo'];
-function openTodo(){$('#modal').innerHTML='<div class="ov" data-action="closeov"><div class="sheet" role="dialog" aria-modal="true" aria-label="O que ainda falta"><div class="row" style="margin:0;justify-content:space-between"><h2>* O que ainda falta</h2><button class="btn" data-action="close">Fechar</button></div><ul class="todo">'+TODO.map(t=>'<li>'+t+'</li>').join('')+'</ul></div></div>'}
+const TODO=['Sesc e casas de show nas sugestões do Descobrir','Comprimir os vídeos antes de subir, para caber mais','Tempos de deslocamento reais, e não por distância','Instalar no celular como aplicativo'];
+const FEITO=['Feed com fotos, vídeos, curtidas e comentários','Edição de rolês','Mural só com o que já foi','Descobrir com agendas lidas direto dos sites','Lista A gente segue, para feiras e festivais','Importação dos Salvos do Google Maps','Galeria com 370 temas','Preencher um rolê pelo link do TikTok ou Instagram'];
+function openTodo(){$('#modal').innerHTML='<div class="ov" data-action="closeov"><div class="sheet" role="dialog" aria-modal="true" aria-label="O que ainda falta"><div class="row" style="margin:0;justify-content:space-between"><h2>* O que ainda falta</h2><button class="btn" data-action="close">Fechar</button></div><ul class="todo">'+TODO.map(t=>'<li>'+t+'</li>').join('')+'</ul><h2>O que já entrou</h2><ul class="todo feito">'+FEITO.map(t=>'<li>'+t+'</li>').join('')+'</ul></div></div>'}
 
 // ---------- descobrir
 const hojeBR=()=>pad(today.getDate())+'/'+pad(today.getMonth()+1)+'/'+today.getFullYear();
@@ -573,6 +992,98 @@ function sugestoes(){
   const dist=f=>f.lat==null?999:worst(f);
   return l.sort((x,y)=>(state.dperto?dist(x)-dist(y):0)||((x.data||'9999')+(x.horario||'')).localeCompare((y.data||'9999')+(y.horario||'')));
 }
+// ---------- importar do Google Maps (Takeout). O arquivo é lido só neste aparelho
+let imp=null,impBusy=false;
+function lerCSV(t){
+  const rows=[];let r=[],c='',q=false;t=t.replace(/^﻿/,'');
+  for(let i=0;i<t.length;i++){const x=t[i];
+    if(q){if(x==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=x}
+    else if(x==='"')q=true;else if(x===','){r.push(c);c=''}
+    else if(x==='\n'||x==='\r'){if(x==='\r'&&t[i+1]==='\n')i++;r.push(c);rows.push(r);r=[];c=''}else c+=x}
+  if(c||r.length){r.push(c);rows.push(r)}
+  return rows;
+}
+const ehMaps=u=>{try{const x=new URL(u);return /^https?:$/.test(x.protocol)&&(/(^|\.)google\.[a-z.]+$/.test(x.hostname)&&(x.pathname.startsWith('/maps')||x.hostname.startsWith('maps.'))||x.hostname==='maps.app.goo.gl')}catch(e){return false}};
+const coordURL=u=>{const m=String(u).match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/)||String(u).match(/[?&\/@](?:q=|query=|search\/)?(-?\d{1,2}\.\d{3,}),\+?(-?\d{1,3}\.\d{3,})/);return m?{lat:+m[1],lng:+m[2]}:{}};
+function listaCSV(nome,t){
+  const rows=lerCSV(t),h=rows.findIndex(r=>r.some(c=>c.trim().toUpperCase()==='URL'));if(h<0)return null;
+  // as colunas mudam de nome com o idioma da conta, mas a ordem é sempre título, nota, URL
+  const iu=rows[h].findIndex(c=>c.trim().toUpperCase()==='URL'),its=[];
+  rows.slice(h+1).forEach(r=>{const u=(r[iu]||'').trim(),name=(r[0]||'').trim();if(name&&ehMaps(u))its.push(Object.assign({name,url:u,note:iu>1?(r[1]||'').trim():'',addr:''},coordURL(u)))});
+  return its.length?{n:nome.split('/').pop().replace(/\.csv$/i,''),its}:null;
+}
+function listaJSON(t){
+  let j;try{j=JSON.parse(t)}catch(e){return null}
+  if(!j||!Array.isArray(j.features))return null;const its=[];
+  j.features.forEach(f=>{
+    const p=f&&f.properties||{},l=p.location||p.Location||{},u=p.google_maps_url||p['Google Maps URL']||'';
+    if(!ehMaps(u)||p.five_star_rating_published!=null||p.review_text_published!=null)return;
+    const name=String(l.name||l['Business Name']||p.Title||p.name||'').trim();if(!name)return;
+    const c=f.geometry&&f.geometry.coordinates||[],g=c.length>1&&(+c[0]||+c[1])?{lat:+c[1],lng:+c[0]}:{};
+    its.push(Object.assign({name,url:u,note:'',addr:String(l.address||l.Address||'').trim()},g));
+  });
+  return its.length?{n:'Com estrela',its}:null;
+}
+async function abrirZip(f){
+  const b=await f.arrayBuffer(),d=new DataView(b),td=new TextDecoder(),out=[];let e=-1;
+  for(let i=b.byteLength-22;i>=0&&i>b.byteLength-66000;i--)if(d.getUint32(i,true)===0x06054b50){e=i;break}
+  if(e<0)throw new Error('zip inválido');
+  let p=d.getUint32(e+16,true);const n=d.getUint16(e+10,true);
+  for(let k=0;k<n;k++){
+    if(p+46>b.byteLength||d.getUint32(p,true)!==0x02014b50)throw new Error('zip inválido');
+    const m=d.getUint16(p+10,true),cs=d.getUint32(p+20,true),us=d.getUint32(p+24,true),nl=d.getUint16(p+28,true),lo=d.getUint32(p+42,true),nome=td.decode(new Uint8Array(b,p+46,nl));
+    p+=46+nl+d.getUint16(p+30,true)+d.getUint16(p+32,true);
+    if(!/\.(csv|json)$/i.test(nome)||us>2e7||(m!==0&&m!==8))continue;
+    const a=lo+30+d.getUint16(lo+26,true)+d.getUint16(lo+28,true),raw=new Blob([new Uint8Array(b,a,cs)]);
+    out.push([nome,await (m===8?new Response(raw.stream().pipeThrough(new DecompressionStream('deflate-raw'))):raw).text()]);
+  }
+  return out;
+}
+async function lerTakeout(files){
+  const n=$('#inote');n.textContent='Lendo…';const ls=[];let ruim='';
+  for(const f of files){
+    try{
+      const arqs=/\.zip$/i.test(f.name)||/zip/.test(f.type)?await abrirZip(f):[[f.name,await f.text()]];
+      arqs.forEach(([nome,t])=>{const l=/\.json$/i.test(nome)?listaJSON(t):listaCSV(nome,t);if(l)ls.push(l)});
+    }catch(e){ruim=f.name}
+  }
+  const tem=new Set(state.items.map(i=>norm(i.name))),vistos=new Set();
+  ls.forEach(l=>{l.its=l.its.filter(x=>{const k=norm(x.name)+'|'+x.url;if(vistos.has(k))return false;vistos.add(k);x.dup=tem.has(norm(x.name));x.longe=x.lat!=null&&(x.lat<-24.2||x.lat>-23.1||x.lng<-47.3||x.lng>-46.1);return true})});
+  imp={ls:ls.filter(l=>l.its.length),q:''};if(!$('#inote'))return;
+  n.textContent=imp.ls.length?'':ruim?'Não consegui abrir '+ruim+'. Baixe de novo no Takeout.':'Não achei lugares salvos nesse arquivo. No Takeout, marque a opção Salvos.';
+  drawImp();
+}
+const impSel=()=>imp?imp.ls.flatMap(l=>l.its.filter(x=>x.sel).map(x=>[l,x])):[];
+function drawImp(){
+  const el=$('#ibody');if(!el||!imp)return;const q=norm(imp.q);
+  $('#ibusca').hidden=$('#ifim').hidden=!imp.ls.length;
+  el.innerHTML=imp.ls.map((l,a)=>{
+    const v=l.its.map((x,b)=>[x,b]).filter(([x])=>!q||norm(x.name).includes(q));if(!v.length)return '';
+    return '<details class="implist"'+(imp.ls.length===1||q||l.ab?' open':'')+' data-l="'+a+'"><summary><b>'+esc(l.n)+'</b> <span class="note">'+l.its.length+(l.its.length===1?' lugar':' lugares')+'</span></summary><button class="linkb" data-action="imptodos" data-n="'+a+'">Marcar ou desmarcar todos</button>'
+    +v.map(([x,b])=>'<label><input type="checkbox" data-imp="'+a+'.'+b+'"'+(x.sel?' checked':'')+(x.dup?' disabled':'')+'><span>'+esc(x.name)+(x.dup?' <span class="note">já está no app</span>':x.longe?' <span class="note">fora da Grande SP</span>':'')+(x.note?'<br><span class="note">'+esc(x.note.slice(0,120))+'</span>':'')+'</span></label>').join('')+'</details>';
+  }).join('')||(imp.ls.length?'<div class="note">Nenhum lugar com esse nome.</div>':'');
+  impCount();
+}
+function impCount(){const n=impSel().length,b=$('#igo');if(b){b.disabled=!n||impBusy;b.textContent=n?'Importar '+n+(n===1?' lugar':' lugares'):'Marque os lugares que quer trazer'}}
+function openImp(){
+  imp=null;
+  $('#modal').innerHTML='<div class="ov"><div class="sheet" role="dialog" aria-modal="true" aria-label="Importar do Google Maps"><div class="row" style="margin:0;justify-content:space-between"><h2>Importar do Maps</h2><button class="btn" data-action="close">Fechar</button></div>'
+  +'<div class="note">1. Abra o <a href="https://takeout.google.com/" target="_blank" rel="noopener" style="color:var(--accent);font-weight:800">Google Takeout</a> e desmarque tudo. 2. Marque só Salvos e crie a exportação. 3. O Google manda um e-mail com o arquivo. Escolha ele aqui, do jeito que veio.</div>'
+  +'<label class="field" for="i-file">Arquivo do Takeout<input id="i-file" type="file" accept=".zip,.csv,.json" multiple></label><div class="note" id="inote" role="status"></div>'
+  +'<label class="field" for="i-q" id="ibusca" hidden>Procurar<input id="i-q" type="search"></label><div id="ibody" class="thumbs"></div>'
+  +'<div id="ifim" class="thumbs" hidden><label class="field" for="i-tipo">Tipo, quando o nome não deixar claro<select id="i-tipo">'+TYPES.map(t=>'<option value="'+t.id+'"'+(t.id==='bar'?' selected':'')+'>'+t.l+'</option>').join('')+'</select></label><button class="btn primary" id="igo" data-action="impgo" style="justify-content:center;padding:12px"></button></div></div></div>';
+}
+const tipoLugar=(x,d)=>{const k=[[/brech[oó]/i,'brecho'],[/sebo|livraria|livros/i,'sebo'],[/caf[eé]|coffee|cafeteria|padaria/i,'cafe'],[/museu|galeria|pinacoteca|exposi/i,'exposicao'],[/cine(ma|clube)?\b/i,'cinema'],[/teatro|theatro/i,'teatro'],[/trilha|mirante|cachoeira/i,'caminhada'],[/parque|jardim bot|horto|pra[çc]a/i,'parque'],[/feira|mercad[aã]o/i,'feira'],[/\bbar\b|boteco|restaurante|pizz|burg|sushi|cantina|cervejaria|choperia/i,'bar']].find(r=>r[0].test(x));return k?k[1]:d};
+async function impGo(){
+  const sel=impSel();if(!sel.length||impBusy)return;impBusy=true;impCount();
+  const def=$('#i-tipo').value,n=$('#inote');let ok=0,err='';
+  const rows=sel.map(([l,x])=>[x,{name:x.name.slice(0,200),type:tipoLugar(x.name,tipoLugar(l.n,def)),status:'quero',data:null,horario:null,place:x.addr||null,bairro:null,price:'?',price_val:null,link:x.url,lat:x.lat==null?null:x.lat,lng:x.lng==null?null:x.lng,tags:[l.n].concat(x.note?[x.note.slice(0,120)]:[]),autor:state.who}]);
+  for(let k=0;k<rows.length&&!err;k+=100){const p=rows.slice(k,k+100),{error}=await SB.from('rolezinhos').insert(p.map(r=>r[1]));if(error)err=error.message;else{ok+=p.length;p.forEach(r=>{r[0].sel=false;r[0].dup=true})}}
+  impBusy=false;
+  if(err){if(n)n.textContent=(ok?ok+' entraram, mas o resto falhou: ':'Não consegui importar: ')+err;drawImp();if(ok)load();return}
+  imp=null;state.view='lista';closeModal();toast(ok+(ok===1?' lugar importado':' lugares importados')+'. O mapa vai se ajustando aos poucos.');await load();
+}
+
 // ---------- a gente segue
 const instaURL=x=>{x=String(x||'').trim();if(/^https?:\/\//i.test(x))return x;x=x.replace(/^@/,'').replace(/^(www\.)?instagram\.com\//i,'').split(/[\/?#]/)[0];return /^[a-z0-9._]{1,30}$/i.test(x)?'https://www.instagram.com/'+x+'/':''};
 const radProx=r=>r.proxima&&r.proxima>=iso(today)?r.proxima:'';
@@ -723,8 +1234,8 @@ async function saveAdd(){
   const row={name,type:$('#f-type').value,status:$('#f-status').value,data:$('#f-date').value||null,horario:$('#f-time').value.trim()||null,place:$('#f-place').value.trim()||null,bairro:$('#f-bairro').value.trim()||null,price:$('#f-price').value,price_val:$('#f-pval').value.trim()||null,link:$('#f-link').value.trim()||null};
   const ed=state.editing?byId(state.editing):null;
   if(state.editing&&!ed){$('#anote').textContent='Esse rolê foi apagado.';return}
-  if(ed){if((row.place||'')!==ed.place||(row.bairro||'')!==ed.bairro){row.lat=null;row.lng=null;gtried.delete(ed.id)}}
-  else{row.tags=[];row.autor=state.who}
+  if(ed){if((row.place||'')!==ed.place||(row.bairro||'')!==ed.bairro){row.lat=null;row.lng=null;gtried.delete(ed.id);gsave()}}
+  else{row.tags=lkAte?['Até '+lkAte.split('-').reverse().join('/')]:[];row.autor=state.who}
   const {error}=ed?await SB.from('rolezinhos').update(row).eq('id',ed.id):await SB.from('rolezinhos').insert(row);
   if(error){$('#anote').textContent='Não consegui salvar: '+error.message;return}
   if(!ed)state.view='lista';closeModal();toast(ed?'Rolê atualizado':'Rolê salvo');await load();
@@ -744,7 +1255,7 @@ const effort=i=>{const t=trav(i);if(t.Henrique==null&&t['Verônica']==null)retur
 const tmin=m=>m==null?'?':m+' min';
 const timesText=i=>{const t=trav(i);return 'Henrique '+tmin(t.Henrique)+' · Verônica '+tmin(t['Verônica'])+(effort(i)?' · '+effort(i):'')};
 
-const gtried=new Set();let gbusy=false;
+const gtried=new Set((()=>{try{return JSON.parse(localStorage.getItem('nr-geo')||'[]')}catch(e){return []}})()),gsave=()=>{try{localStorage.setItem('nr-geo',JSON.stringify([...gtried].slice(-1000)))}catch(e){}};let gbusy=false;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function nominatim(q){
   try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=br&accept-language=pt-BR&q='+encodeURIComponent(q));
@@ -757,13 +1268,14 @@ async function geocodeMissing(){
   try{
     for(const i of state.items.filter(x=>!x.geo&&!gtried.has(x.id))){
       gtried.add(i.id);
-      const pl=(i.place||'').replace(/^perto (da|do|de)\s+/i,'').trim();
+      const pl=(i.place||(ehMaps(i.link)?i.name:'')).replace(/^perto (da|do|de)\s+/i,'').trim();
       const qs=[];
       if(pl)qs.push(pl+', '+(i.bairro?i.bairro+', ':'')+'São Paulo, Brasil');
       if(pl)qs.push(pl+', São Paulo, Brasil');
       let g=null;
       for(const q of qs){g=await nominatim(q);await sleep(1100);if(g)break}
       if(g){const {error}=await SB.from('rolezinhos').update({lat:g.lat,lng:g.lng}).eq('id',i.id);if(!error){i.lat=g.lat;i.lng=g.lng;i.geo=true}}
+      gsave();
       if(state.view==='mapa')renderResults();
     }
   }finally{gbusy=false}
@@ -786,7 +1298,7 @@ async function saveHome(){
 const gmapsView=i=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([i.name,i.place,i.bairro,'São Paulo'].filter(Boolean).join(' '));
 const gmapsGo=i=>'https://www.google.com/maps/dir/?api=1&travelmode=transit&destination='+(i.geo?i.lat+','+i.lng:encodeURIComponent([i.place||i.name,i.bairro,'São Paulo'].filter(Boolean).join(', ')));
 const linksHTML=i=>'<div class="mapbtns"><a class="btn primary" target="_blank" rel="noopener" href="'+gmapsGo(i)+'">Como chegar</a><a class="btn" target="_blank" rel="noopener" href="'+gmapsView(i)+'">Ver no Google Maps</a></div>';
-const whenText=i=>i.date?fmtDate(i.date)+(i.time?' · '+i.time:''):(i.status==='fui'?'Sem data registrada':'Sempre aberto');
+const whenText=i=>i.date?fmtDate(i.date)+(i.time?' · '+i.time:''):(i.status==='fui'?'Sem data registrada':i.time||'Sem data marcada');
 const priceText=i=>i.price==='gratis'?'Grátis':i.price==='pago'?(i.priceVal?'R$ '+i.priceVal:'Pago'):'Preço a confirmar';
 const byId=id=>state.items.find(i=>i.id===id);
 const pass=i=>(!state.status.length||state.status.includes(i.status))&&passM(i);
@@ -816,7 +1328,7 @@ function mlabel(){const el=$('#mlabel');if(el)el.textContent=state.maxMin>=120?'
 
 function cardHTML(i){
   const t=TY[i.type]||TY.workshop,tr=trav(i),s=STATUS[i.status];
-  return '<button class="role" data-action="open" data-id="'+i.id+'"><span class="tile" style="background:var(--c'+t.c+')">'+ic(t.i)+'</span><span style="min-width:0"><h3>'+esc(i.name)+'</h3><div class="meta">'+esc(whenText(i))+' · '+esc(i.bairro)+'</div><div class="row"><span class="tag" style="background:var(--c'+t.c+')">'+t.l+'</span><span class="tag" style="background:var(--surface);border:1.5px solid var(--line);color:var(--ink)"><span class="dot" style="background:'+s.c+'"></span>'+s.l+'</span><span class="tag" style="background:'+(i.price==='gratis'?'var(--c4)':'var(--surface)')+';border:1.5px solid var(--line);color:'+(i.price==='gratis'?'var(--chip-ink)':'var(--ink)')+'">'+priceText(i)+'</span></div><div class="row"><span class="times">'+timesText(i)+'</span></div></span></button>';
+  return '<button class="role" data-action="open" data-id="'+i.id+'"><span class="tile" style="background:var(--c'+t.c+')">'+ic(t.i)+'</span><span style="min-width:0"><h3>'+esc(i.name)+'</h3><div class="meta">'+esc([whenText(i),i.bairro].filter(Boolean).join(' · '))+'</div><div class="row"><span class="tag" style="background:var(--c'+t.c+')">'+t.l+'</span><span class="tag" style="background:var(--surface);border:1.5px solid var(--line);color:var(--ink)"><span class="dot" style="background:'+s.c+'"></span>'+s.l+'</span><span class="tag" style="background:'+(i.price==='gratis'?'var(--c4)':'var(--surface)')+';border:1.5px solid var(--line);color:'+(i.price==='gratis'?'var(--chip-ink)':'var(--ink)')+'">'+priceText(i)+'</span></div><div class="row"><span class="times">'+timesText(i)+'</span></div></span></button>';
 }
 
 function mapHTML(){
@@ -887,7 +1399,7 @@ function sorteioHTML(){
 
 function render(){
   destroyMap();renderNav();const v=state.view;let h='';
-  if(v==='lista'||v==='mapa'||v==='mural'){h=(v!=='mural'?homeBanner():'')+(v==='lista'?remindersHTML():'')+filterHTML()+'<div id="results"></div>'+(v==='lista'?'<div class="row" style="margin-top:18px"><button class="btn" data-action="export">Exportar dados</button></div>':'')}
+  if(v==='lista'||v==='mapa'||v==='mural'){h=(v!=='mural'?homeBanner():'')+(v==='lista'?remindersHTML():'')+filterHTML()+'<div id="results"></div>'+(v==='lista'?'<div class="row" style="margin-top:18px"><button class="btn" data-action="imp">Importar do Maps</button><button class="btn" data-action="export">Exportar dados</button></div>':'')}
   else if(v==='feed')h=feedHTML();else if(v==='agenda')h=agendaHTML();else if(v==='descobrir')h=descobrirHTML();else h=sorteioHTML();
   $('#main').innerHTML=h;
   if(v==='lista'||v==='mapa'||v==='mural'){mlabel();renderResults()}
@@ -908,9 +1420,9 @@ function openDetail(id){
   const i=byId(id);if(!i)return;const t=TY[i.type]||TY.workshop,tr=trav(i);
   let h='<div class="ov" data-action="closeov"><div class="sheet" role="dialog" aria-modal="true" aria-label="'+esc(i.name)+'"><div class="row" style="margin:0;justify-content:space-between"><span class="tag" style="background:var(--c'+t.c+')">'+ic(t.i)+t.l+'</span><button class="btn" data-action="close">Fechar</button></div><h2>'+esc(i.name)+'</h2>'
   +'<div class="seg" role="group" aria-label="Status">'+Object.keys(STATUS).map(k=>'<button data-action="setstatus" data-v="'+k+'" aria-pressed="'+(i.status===k)+'">'+STATUS[k].l+'</button>').join('')+'</div>'
-  +'<dl class="kv"><dt>Quando</dt><dd>'+esc(whenText(i))+'</dd><dt>Onde</dt><dd>'+esc(i.place||'')+' · '+esc(i.bairro)+'</dd><dt>Preço</dt><dd>'+priceText(i)+'</dd><dt>Tempo</dt><dd>'+timesText(i)+'</dd>'
+  +'<dl class="kv"><dt>Quando</dt><dd>'+esc(whenText(i))+'</dd><dt>Onde</dt><dd>'+esc([i.place,i.bairro].filter(Boolean).join(' · ')||'Veja no link')+'</dd><dt>Preço</dt><dd>'+priceText(i)+'</dd><dt>Tempo</dt><dd>'+timesText(i)+'</dd>'
   +(i.tags&&i.tags.length?'<dt>Tags</dt><dd>'+i.tags.map(esc).join(', ')+'</dd>':'')+'<dt>Salvo por</dt><dd>'+esc(i.added||'')+'</dd>'
-  +(/^https?:\/\//i.test(i.link||'')?'<dt>Post</dt><dd><a href="'+esc(i.link)+'" target="_blank" rel="noopener">Abrir link original</a></dd>':'')+'</dl>'+linksHTML(i);
+  +(/^https?:\/\//i.test(i.link||'')?'<dt>Link</dt><dd><a href="'+esc(i.link)+'" target="_blank" rel="noopener">Abrir link original</a></dd>':'')+'</dl>'+linksHTML(i);
   if(i.status==='fui'){
     h+='<div class="rate"><h3 style="font-size:1.05rem">Como foi</h3>';
     ['Henrique','Verônica'].forEach(w=>{const r=(i.ratings&&i.ratings[w])||{n:0,c:''};const me=state.who===w;
@@ -921,7 +1433,7 @@ function openDetail(id){
   h+='<div class="rate">'+(ph.length?'<div class="strip">'+ph.map(m=>mediaTag(m.path)).join('')+'</div>':'')+'<div class="acts" style="margin:0"><button class="btn" data-action="edit">Editar</button><button class="btn" data-action="postrole" data-id="'+i.id+'">'+ic('cam')+'Postar foto</button><button class="btn" data-action="del">'+(state.confirmDel===i.id?'Confirmar: apagar para os dois':'Apagar rolê')+'</button></div></div></div></div>';
   state.open=i.id;$('#modal').innerHTML=h;
 }
-function closeModal(){clearComp();state.editing=null;state.open=null;state.confirmDel=null;$('#modal').innerHTML='';render()}
+function closeModal(){clearComp();if(!impBusy)imp=null;state.editing=null;state.open=null;state.confirmDel=null;$('#modal').innerHTML='';render()}
 
 function openEdit(){
   const i=byId(state.open);if(!i)return;openAdd(i);
@@ -929,11 +1441,10 @@ function openEdit(){
   set('link',i.link);set('name',i.name);set('type',i.type);set('status',i.status);set('date',i.date);set('time',i.time);set('place',i.place);set('bairro',i.bairro);set('price',i.price||'?');set('pval',i.priceVal);
 }
 function openAdd(ed){
-  state.editing=ed?ed.id:null;
+  state.editing=ed?ed.id:null;lkAte='';
   $('#modal').innerHTML='<div class="ov"><div class="sheet" role="dialog" aria-modal="true" aria-label="'+(ed?'Editar':'Adicionar')+' rolê"><div class="row" style="margin:0;justify-content:space-between"><h2>'+(ed?'Editar rolê':'Novo achado')+'</h2><button class="btn" data-action="close">Fechar</button></div>'
-  +'<label class="field" for="f-link">Link do Instagram ou TikTok<input id="f-link" type="url" placeholder="https://www.instagram.com/reel/..."></label>'
-  +(ed?'<div class="note" id="anote" role="status"></div>':'<label class="field" for="f-cap">Legenda do post (cole aqui)<textarea id="f-cap" rows="4" placeholder="Ex.: Feira de artistas neste sábado, 19/12, a partir das 14h. Entrada grátis. Rua Fortunato, 121, Santa Cecília"></textarea></label>'
-  +'<button class="btn primary" data-action="analyze" style="justify-self:start">Analisar legenda</button><div class="note" id="anote">* Por enquanto a análise é simples, por palavras-chave. A ideia é colar só o link e o app transcrever o vídeo.</div>')
+  +'<label class="field" for="f-link">Link do Instagram ou TikTok<input id="f-link" type="url" placeholder="Cole o link do post"></label>'
+  +(ed?'<div class="note" id="anote" role="status"></div>':'<button class="btn primary" data-action="lerlink" id="f-ler" style="justify-content:center">Preencher pelo link</button><div class="note" id="anote" role="status">O app lê a legenda e, se faltar o lugar ou a data, assiste ao vídeo.*</div><div id="f-vid" hidden><button class="btn" data-action="lervideo">Completar com o vídeo</button></div><details><summary class="note">Prefiro colar a legenda</summary><label class="field" for="f-cap" style="margin-top:8px">Legenda do post<textarea id="f-cap" rows="4"></textarea></label><button class="btn" data-action="analyze" style="margin-top:8px">Analisar legenda</button></details>')
   +'<label class="field" for="f-name">Nome<input id="f-name" type="text"></label>'
   +'<div class="grid2"><label class="field" for="f-type">Tipo<select id="f-type">'+TYPES.map(t=>'<option value="'+t.id+'">'+t.l+'</option>').join('')+'</select></label><label class="field" for="f-status">Status<select id="f-status"><option value="quero">Quero ir</option><option value="combinado">Combinado</option><option value="fui">Já fui</option></select></label></div>'
   +'<div class="grid2"><label class="field" for="f-date">Data<input id="f-date" type="date"></label><label class="field" for="f-time">Horário<input id="f-time" type="text" placeholder="19h"></label></div>'
@@ -941,20 +1452,88 @@ function openAdd(ed){
   +'<div class="grid2"><label class="field" for="f-price">Preço<select id="f-price"><option value="?">A confirmar</option><option value="gratis">Grátis</option><option value="pago">Pago</option></select></label><label class="field" for="f-pval">Valor (R$)<input id="f-pval" type="text" inputmode="decimal"></label></div>'
   +'<button class="btn primary" data-action="saveadd" style="justify-content:center;padding:12px">'+(ed?'Salvar mudanças':'Salvar no caderno')+'</button></div></div>';
 }
-function analyze(){
-  const c=($('#f-cap').value||'').trim();if(!c){$('#anote').textContent='Cole a legenda do post para eu analisar.';return}
-  const set=(id,v)=>{if(v)$(id).value=v};
-  set('#f-name',c.split('\n')[0].slice(0,60));
-  const kw=[['show|banda|música ao vivo|musica ao vivo','show'],['feira','feira'],['exposição|exposicao|expo ','exposicao'],['cinema|filme|sessão','cinema'],['peça|teatro','teatro'],['café|cafe ','cafe'],['sebo|livraria','sebo'],['brechó|brecho','brecho'],['oficina|workshop','workshop'],['parque','parque'],['caminhada|trilha','caminhada'],['bar |vinho|restaurante','bar']];
-  for(const k of kw){if(new RegExp(k[0],'i').test(c)){set('#f-type',k[1]);break}}
-  const d=c.match(/(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?/);
-  if(d){let y=d[3]?+d[3]:today.getFullYear();if(y<100)y+=2000;$('#f-date').value=y+'-'+pad(+d[2])+'-'+pad(+d[1])}
-  const t=c.match(/\b([01]?\d|2[0-3])(?:h|:)([0-5]\d)?/);if(t)set('#f-time',t[1]+'h'+(t[2]&&t[2]!=='00'?t[2]:''));
-  if(/gr[aá]tis|gratuit|entrada franca/i.test(c))$('#f-price').value='gratis';
-  else{const p=c.match(/R\$\s?(\d+(?:[.,]\d{1,2})?)/);if(p){$('#f-price').value='pago';set('#f-pval',p[1])}}
-  const a=c.match(/(?:\bR\.|Rua|Av\.|Avenida)[^,\n]{3,45}(?:,\s*\d+)?/);if(a)set('#f-place',a[0].trim());
-  const low=c.toLowerCase();for(const b in BAIRROS){if(low.includes(b)){set('#f-bairro',b.replace(/\b\w/g,x=>x.toUpperCase()));break}}
-  $('#anote').textContent='Campos preenchidos. Confira antes de salvar.';
+// ---------- ler a legenda
+const MES={jan:1,fev:2,mar:3,abr:4,mai:5,jun:6,jul:7,ago:8,set:9,out:10,nov:11,dez:12};
+function dataBR(d,m,a){
+  d=+d;m=+m;if(m<1||m>12||d<1||d>31)return '';let y=a?+a:today.getFullYear();if(y<100)y+=2000;
+  // sem ano no texto: se já passou faz tempo, é do ano que vem
+  if(!a&&(today-new Date(y,m-1,d))/864e5>60)y++;
+  const x=new Date(y,m-1,d);return x.getMonth()===m-1?iso(x):'';
+}
+function lerLegenda(c){
+  const o={},M='(janeiro|fevereiro|março|marco|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro|jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)\\b';
+  const mes=x=>MES[x.toLowerCase().slice(0,3)];
+  let t=c,m=t.match(new RegExp('at[eé]\\s+(?:o\\s+dia\\s+)?(\\d{1,2})\\s*(?:º|°)?\\s*(?:de\\s+)?'+M+'(?:\\s*(?:de|/)\\s*(\\d{4}))?','i'));
+  if(m)o.ate=dataBR(m[1],mes(m[2]),m[3]);else if(m=t.match(/at[eé]\s+(?:o\s+dia\s+)?(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?/i))o.ate=dataBR(m[1],m[2],m[3]);
+  if(m)t=t.replace(m[0],' ');
+  if(m=t.match(new RegExp('(\\d{1,2})\\s*(?:º|°)?(?:\\s*(?:,|e|a|ao|-|–)\\s*\\d{1,2})*\\s*(?:de\\s+)?'+M+'(?:\\s*(?:de|/)\\s*(\\d{4}))?','i')))o.data=dataBR(m[1],mes(m[2]),m[3]);
+  else if(m=t.match(/(?:^|[^\d\/])(\d{1,2})(?:\s*(?:,|e|a)\s*\d{1,2})*\/(\d{1,2})(?:\/(\d{2,4}))?(?![\d\/])/))o.data=dataBR(m[1],m[2],m[3]);
+  const D='(?:segunda|ter[çc]a|quarta|quinta|sexta|s[aá]bado|domingo)(?:-feira)?',H='(\\d{1,2}\\s*(?:h(?:\\d{2})?|:\\d{2}))',hh=x=>x.replace(/\s/g,'').toLowerCase();
+  const dias=c.match(new RegExp(D+'\\s+(?:a|à|e)\\s+'+D,'i')),hs=c.match(new RegExp('(?:das\\s+)?'+H+'\\s*(?:às|as|a|-|–|até|ate)\\s*(?:as\\s+|às\\s+)?'+H,'i'))||c.match(new RegExp('\\b'+H+'(?!\\d)','i'));
+  o.horario=[!o.data&&dias?dias[0].toLowerCase():'',hs?(hs[2]?hh(hs[1])+' às '+hh(hs[2]):hh(hs[1])):''].filter(Boolean).join(', ');
+  if(/gr[aá]tis|gratuit[ao]s?|entrada (?:franca|livre)|0800/i.test(c))o.preco='gratis';
+  else if(m=c.match(/R\$\s?(\d+(?:[.,]\d{1,2})?)/)){o.preco='pago';o.preco_val=m[1]}
+  if(m=c.match(/(?:\bR\.|\bRua|\bAv\.|\bAvenida|\bPraça|\bPça\.?|\bAlameda|\bAl\.|\bLargo|\bEstrada|\bTravessa|\bRodovia)\s+[^,\n]{3,50}?(?:,?\s*(?:n[ºo°.]*\s*)?\d{1,5}\b|(?=[,\n]|\s[-–—]\s|$))/)){
+    o.endereco=m[0].trim();
+    const r=c.slice(m.index+m[0].length).match(/^\s*[,\-–—]\s*([A-ZÀ-Ú][^\n,\-–—🕒⏰🎟📅🍔💰🗓|(]{2,40})/u);if(r&&!/^São Paulo/i.test(r[1]))o.bairro=r[1].replace(/\s+de São Paulo$/i,'').trim();
+  }
+  const low=c.toLowerCase();if(!o.bairro)for(const b of Object.keys(GEO)){if(b.length>4&&(b==='paulista'?/(av\.|avenida|na|da) paulista/.test(low):new RegExp('(^|[^\\p{L}])'+b+'($|[^\\p{L}])','u').test(low))){o.bairro=b.replace(/(^|\s)\S/g,x=>x.toUpperCase());break}}
+  // nome: depois do 📍, depois um lugar conhecido pelo tipo, depois dois ou mais nomes próprios seguidos, depois a primeira linha
+  const lim=x=>x.replace(/[\p{Extended_Pictographic}️‍]/gu,'').replace(/\s+/g,' ').replace(/^[\s\-–—:•"“”]+|[\s\-–—:•"“”.!,]+$/g,'').trim(),P="[A-ZÀ-Ú][\\p{L}\\d'’]*";
+  const l1=lim(c.split('\n').find(x=>lim(x))||''),pin=c.match(/📍\s*([^\n]{3,80})/u),gritado=l1.length>8&&l1===l1.toUpperCase()&&/\p{L}/u.test(l1);
+  const rua=/^(R\.|Rua|Av|Pra[çc]a|P[çc]a|Alameda|Al\.|Largo|Estrada|Travessa|Rodovia)/i,prop=[...c.matchAll(new RegExp('(?:\\b[OoAa]s?|\\b[Nn][oa]s?|\\b[Dd][oa]s?|@)\\s+('+P+'(?:\\s+(?:d[aeo]s?\\s+)?'+P+'){1,5})','gu'))].map(x=>x[1]).filter(x=>!/^(São Paulo|Centro Hist|Brasil)/i.test(x)&&!rua.test(x));
+  if(pin&&!rua.test(pin[1].trim())&&!/^São Paulo/i.test(pin[1]))o.lugar=lim(pin[1].split(/\s[-–—|]\s|,/)[0]);
+  if(!o.endereco){const s=c.match(new RegExp('\\b((?:Sesc|SESC|Teatro|Museu|Parque|Casa|Espaço|Centro Cultural|Galeria|Memorial|Biblioteca|Cine)\\s+'+P+'(?:\\s+(?:d[aeo]s?\\s+)?'+P+'){0,4})','u'));if(s)o.lugar=o.lugar||s[1]}
+  const curta=lim(l1.split(/[.!?|]|,|\s(?:neste|nesta|nos dias|no dia|dia)\s|\s\d{1,2}\/\d/i)[0]).slice(0,70);
+  o.nome=gritado&&l1.length<=70?l1.toLowerCase().replace(/(^|\s)(\p{L}+)/gu,(x,a,w)=>a+(a&&/^(d[aeo]s?|e|n[oa]s?|em|com|para|por|a|o)$/.test(w)?w:w[0].toUpperCase()+w.slice(1))):(o.lugar||prop[0]||curta);
+  const kw=[[/exposi[çc]/i,'exposicao'],[/\bfeira|feirinha/i,'feira'],[/brech[oó]/i,'brecho'],[/\bsebo\b|livraria/i,'sebo'],[/\bshows?\b|\bbanda\b|m[uú]sica ao vivo|festival de m/i,'show'],[/\bpe[çc]a\b|teatro|espet[aá]culo|stand.?up/i,'teatro'],[/cinema|\bfilme/i,'cinema'],[/\bcaf[eé]s?\b|cafeteria|brunch|padaria/i,'cafe'],[/\bbar\b|restaurante|drinks|rod[ií]zio|hamb[uú]rg|pizza|luderia|comidinhas/i,'bar'],[/oficina|workshop/i,'workshop'],[/trilha|caminhada|mirante/i,'caminhada'],[/\bparque\b/i,'parque']].find(k=>k[0].test(c));
+  if(kw)o.tipo=kw[1]==='parque'&&/\bsesc\b/i.test(o.nome)?'show':kw[1];
+  return o;
+}
+let lkAte='',lkBusy=false;
+const val=id=>{const e=$(id);return e?e.value.trim():''};
+function preencher(o,forte){
+  // forte = pode trocar o que a legenda sugeriu; o que a pessoa digitou nunca é trocado
+  const p=(id,v)=>{const e=$(id);if(!e||v==null||v==='')return;v=String(v);if(e.dataset.mao)return;if(e.tagName==='SELECT'){if([...e.options].some(x=>x.value===v)&&(forte||!e.dataset.auto)){e.value=v;e.dataset.auto=1}return}if(forte||!e.value.trim())e.value=v.slice(0,200)};
+  const dia=x=>/^\d{4}-\d{2}-\d{2}$/.test(x||'')?x:'';
+  p('#f-name',o.nome);p('#f-type',o.tipo);p('#f-date',dia(o.data));p('#f-time',o.horario);p('#f-place',o.endereco||o.lugar);p('#f-bairro',o.bairro);
+  if(o.preco&&o.preco!=='?')p('#f-price',o.preco);if(o.preco==='pago')p('#f-pval',String(o.preco_val||'').replace(/[^\d.,]/g,''));
+  if(dia(o.ate))lkAte=o.ate;
+}
+const falta=()=>[!val('#f-place')&&'o lugar',!val('#f-date')&&!val('#f-time')&&!lkAte&&'a data'].filter(Boolean);
+const resumo=x=>{const n=$('#anote');if(n)n.textContent=x+(lkAte?' Em cartaz até '+fmtDate(lkAte)+'.':'')+(falta().length?' Não achei '+falta().join(' nem ')+'.':'')+' Confira antes de salvar.'};
+function analyze(){const c=val('#f-cap');if(!c){$('#anote').textContent='Cole a legenda do post para eu analisar.';return}preencher(lerLegenda(c));resumo('Campos preenchidos.')}
+const LKERR={chave:'Falta configurar a chave do Supadata no Supabase.',creditos:'Os créditos grátis deste mês acabaram. Dá para colar a legenda.',espera:'Muitos pedidos seguidos. Tente de novo em um minuto.',privado:'Esse post é privado ou foi apagado.',link:'Esse link não parece ser um post do TikTok ou do Instagram.',login:'Saia e entre de novo no app.',falha:'Não consegui ler esse post. Dá para colar a legenda.'};
+async function pedeLink(body,n=0){
+  const {data,error}=await SB.functions.invoke('ler-link',{body});
+  if(error){const st=error.context&&error.context.status;throw new Error(st===401?LKERR.login:st===404?'A função ler-link ainda não existe no Supabase.':'Não consegui falar com o leitor de links. Dá para colar a legenda.')}
+  if(data.erro==='espera'&&n<3){await sleep(4000*(n+1));return pedeLink(body,n+1)}
+  if(data.erro)throw new Error(LKERR[data.erro]||LKERR.falha);return data;
+}
+async function assistir(url,vivo){
+  const n=x=>{if(vivo())$('#anote').textContent=x};n('Assistindo ao vídeo… pode levar uns dois minutos.');
+  await sleep(1500); // o plano grátis recusa pedidos muito seguidos
+  const {job}=await pedeLink({url,video:true});
+  for(let k=0;k<80&&vivo();k++){await sleep(3000);const r=await pedeLink({job});if(r.pronto)return r.dados}
+  if(vivo())throw new Error('O vídeo demorou demais. Tente de novo mais tarde.');
+}
+async function lerLink(soVideo){
+  if(lkBusy)return;const url=val('#f-link'),form=$('#f-ler');if(!form)return;
+  if(!/^https:\/\/([a-z]+\.)?(tiktok|instagram)\.com\//i.test(url)){$('#anote').textContent='Cole o link do post do TikTok ou do Instagram.';return}
+  // se a pessoa fechar ou trocar de formulário, nada é escrito no novo
+  const vivo=()=>$('#f-ler')===form;
+  lkBusy=true;form.disabled=true;$('#f-vid').hidden=true;let video=true;
+  try{
+    if(!soVideo){
+      lkAte='';$('#anote').textContent='Lendo a legenda…';
+      const r=await pedeLink({url});if(!vivo())return;
+      video=!r.tipo||r.tipo==='video';if(r.legenda)preencher(lerLegenda(r.legenda));
+      if(!falta().length||!video){resumo(video?'Preenchi pela legenda.':'Preenchi pela legenda. É um post de fotos, então veja se há mais detalhes nas imagens.');$('#f-vid').hidden=!video;return}
+    }
+    const d=await assistir(url,vivo);if(!vivo()||!d)return;
+    preencher(d,true);resumo('Preenchi com a ajuda do vídeo.');
+  }catch(e){if(vivo()){$('#anote').textContent=e.message+(val('#f-name')?' O que achei até agora ficou preenchido.':'');$('#f-vid').hidden=!val('#f-name')||!video}}
+  finally{lkBusy=false;form.disabled=false}
 }
 
 function spin(){
@@ -991,6 +1570,10 @@ document.addEventListener('click',e=>{
     case 'savehome':saveHome();break;
     case 'theme':openTheme();break;
     case 'settheme':saveTheme({preset:v});break;
+    case 'setbase':saveTheme({base:v});break;
+    case 'gfil':gal.v=v;gal.n=24;drawGal();break;
+    case 'gmais':gal.n+=24;drawGal();break;
+    case 'gsorte':{const l=PALETAS.filter(p=>!gal.v||(gal.v==='d')===p.d);saveTheme({base:l[Math.floor(Math.random()*l.length)].n}).then(()=>{const c=currentTheme();if(c&&c.base)toast(c.base)});break}
     case 'savecustom':saveTheme({custom:{accent:$('#t-acc').value,bg:$('#t-bg').value}});break;
     case 'askfeed':openAsk();break;
     case 'copyfeed':copyFeed();break;
@@ -1001,6 +1584,9 @@ document.addEventListener('click',e=>{
     case 'dperto':state.dperto=!state.dperto;render();break;
     case 'dmais':state.dn+=12;render();break;
     case 'agora':loadAgenda();render();break;
+    case 'imp':openImp();break;
+    case 'impgo':impGo();break;
+    case 'imptodos':{const l=imp.ls[+el.dataset.n],q=norm(imp.q),v=l.its.filter(x=>!x.dup&&(!q||norm(x.name).includes(q))),on=!v.every(x=>x.sel);v.forEach(x=>{x.sel=on});l.ab=true;drawImp();break}
     case 'aba':state.aba=v;render();break;
     case 'radnew':openRadar();break;
     case 'radedit':openRadar(id,el.dataset.foco);break;
@@ -1031,6 +1617,8 @@ document.addEventListener('click',e=>{
     case 'delpost':delPost(id,el);break;
     case 'todo':openTodo();break;
     case 'analyze':analyze();break;
+    case 'lerlink':lerLink();break;
+    case 'lervideo':lerLink(true);break;
     case 'saveadd':saveAdd();break;
   }
 });
@@ -1041,8 +1629,11 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&$('#modal').innerHTML)closeModal();
   if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('g[data-action]')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}
 });
-document.addEventListener('input',e=>{if(e.target.dataset&&e.target.dataset.draft)state.drafts[e.target.dataset.draft]=e.target.value;if(e.target.id==='maxmin'){state.maxMin=+e.target.value;mlabel();renderResults()}});
+document.addEventListener('input',e=>{if(/^f-(name|type|date|time|place|bairro|price|pval)$/.test(e.target.id))e.target.dataset.mao=1;if(e.target.id==='g-q'){gal.q=e.target.value;gal.n=24;drawGal();return}if(e.target.id==='i-q'&&imp){imp.q=e.target.value;drawImp();return}if(e.target.dataset&&e.target.dataset.draft)state.drafts[e.target.dataset.draft]=e.target.value;if(e.target.id==='maxmin'){state.maxMin=+e.target.value;mlabel();renderResults()}});
+document.addEventListener('toggle',e=>{const d=e.target;if(imp&&!imp.q&&d.dataset&&d.dataset.l&&imp.ls[d.dataset.l])imp.ls[d.dataset.l].ab=d.open},true);
 document.addEventListener('change',async e=>{
+  if(e.target.id==='i-file'){lerTakeout([...e.target.files]);return}
+  if(e.target.dataset&&e.target.dataset.imp){const [a,b]=e.target.dataset.imp.split('.');imp.ls[a].its[b].sel=e.target.checked;imp.ls[a].ab=true;impCount();return}
   if(e.target.id==='p-file'){pickFiles(e.target.files);e.target.value='';return}
   if(e.target.dataset&&e.target.dataset.comp!=null){comp[+e.target.dataset.comp].role=e.target.value;return}
   if(e.target.dataset&&e.target.dataset.comment){const i=byId(state.open);if(!i)return;const cur=(i.ratings&&i.ratings[state.who])||{n:0,c:''};if(await saveRating(i,cur.n,e.target.value))toast('Comentário salvo')}

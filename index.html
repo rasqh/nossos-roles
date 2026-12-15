@@ -115,7 +115,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .result .tile .ic{width:44px;height:44px}
 .result h2{font-size:1.5rem}
 /* nav e modal */
-.nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:2px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:2px solid var(--line);display:grid;grid-template-columns:repeat(6,1fr);padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
 .nav button{border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.7rem;font-weight:800;padding:6px 2px;border-radius:12px;color:var(--muted)}
 .nav button .ic{width:22px;height:22px}
 .nav button[aria-current="page"]{background:var(--soft);color:var(--accent)}
@@ -157,6 +157,17 @@ body.out .nav,body.out .fab{display:none}
 .leaflet-container{font-family:var(--text)}
 .hm{width:28px;height:28px;border-radius:50%;background:var(--c3);color:var(--chip-ink);border:2px solid var(--line);display:grid;place-items:center;font-weight:800;font-size:.85rem;box-shadow:2px 2px 0 var(--line)}
 .mapbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}
+.fdesc{font-size:.85rem;color:var(--muted);margin-top:6px}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.acts .btn{padding:5px 12px;font-size:.85rem}
+.themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.themes button{border:2px solid var(--line);background:var(--surface);border-radius:14px;padding:8px;text-align:left;font-weight:800;display:flex;flex-direction:column;gap:6px}
+.themes button[aria-pressed="true"]{outline:3px solid var(--accent)}
+.sw{display:flex;height:22px;border-radius:8px;overflow:hidden;border:2px solid var(--line)}
+.sw i{flex:1}
+.colors{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.colors input[type=color]{width:100%;height:42px;padding:2px;border:2px solid var(--line);border-radius:10px;background:var(--surface)}
+.promptbox{width:100%;min-width:0;font:inherit;font-size:.8rem;border:2px solid var(--line);border-radius:10px;padding:8px;background:var(--surface);color:var(--ink)}
 </style>
 
 </head>
@@ -225,21 +236,21 @@ const BAIRROS={'pinheiros':[36,54],'vila madalena':[32,52],'consolação':[50,49
 
 const SB=supabase.createClient('https://oqdirzumtwisqmvlaare.supabase.co','sb_publishable_uPHjYFqHPkKUEGqLIib3vA_BnKYElkq');
 const PEOPLE=['Henrique','Verônica'];
-let state={homes:{},editHome:false,mapView:null,items:[],loaded:false,session:null,who:'',view:'lista',fopen:false,types:[],status:[],price:'',maxMin:120,sel:null,month:{y:today.getFullYear(),m:today.getMonth()},day:null,pick:null,open:null,confirmDel:null};
+let state={feed:[],show18:false,homes:{},editHome:false,mapView:null,items:[],loaded:false,session:null,who:'',view:'lista',fopen:false,types:[],status:[],price:'',maxMin:120,sel:null,month:{y:today.getFullYear(),m:today.getMonth()},day:null,pick:null,open:null,confirmDel:null};
 let tt;function toast(m){let el=$('#toast');if(!el){el=document.createElement('div');el.id='toast';el.className='toast';document.body.appendChild(el)}el.textContent=m;el.hidden=false;clearTimeout(tt);tt=setTimeout(()=>{el.hidden=true},3800)}
 const GEO={'pinheiros':[-23.5667,-46.6917],'vila madalena':[-23.5528,-46.6914],'consolação':[-23.5534,-46.6563],'consolacao':[-23.5534,-46.6563],'santa cecília':[-23.5393,-46.6522],'santa cecilia':[-23.5393,-46.6522],'barra funda':[-23.5266,-46.6665],'perdizes':[-23.5336,-46.6783],'morumbi':[-23.6,-46.723],'paulista':[-23.5614,-46.6559],'centro':[-23.5505,-46.6333],'bixiga':[-23.5565,-46.6469],'liberdade':[-23.5586,-46.635],'ibirapuera':[-23.5874,-46.6576],'vila mariana':[-23.589,-46.634],'cidade universitária':[-23.5614,-46.7316],'usp':[-23.5614,-46.7316],'guarulhos':[-23.4543,-46.5333],'santo andré':[-23.6639,-46.5383],'são bernardo':[-23.6914,-46.5646],'são caetano':[-23.6229,-46.5548]};
 function approx(row){const low=((row.bairro||'')+' '+(row.place||'')).toLowerCase();for(const b in GEO){if(low.includes(b))return GEO[b]}return [-23.5505,-46.6333]}
 async function load(){
-  const [r,a,c]=await Promise.all([SB.from('rolezinhos').select('*').order('created_at',{ascending:false}),SB.from('avaliacoes').select('*'),SB.from('casas').select('*')]);
+  const [r,a,c,fd]=await Promise.all([SB.from('rolezinhos').select('*').order('created_at',{ascending:false}),SB.from('avaliacoes').select('*'),SB.from('casas').select('*'),SB.from('feed').select('*').order('data',{ascending:true,nullsFirst:false})]);
   if(r.error||a.error){toast('Não consegui carregar: '+(r.error||a.error).message);return}
   const rat={};a.data.forEach(x=>{(rat[x.rolezinho_id]=rat[x.rolezinho_id]||{})[x.autor||'?']={n:x.nota||0,c:x.comentario||''}});
   state.items=r.data.map(row=>{const ap=approx(row),gok=row.lat!=null&&row.lng!=null;return {id:row.id,name:row.name,type:row.type,status:row.status,date:row.data||undefined,time:row.horario||undefined,place:row.place||'',bairro:row.bairro||'',price:row.price,priceVal:row.price_val||'',link:row.link||'',tags:row.tags||[],lat:gok?+row.lat:ap[0],lng:gok?+row.lng:ap[1],geo:gok,added:row.autor||'',ratings:rat[row.id]||{}}});
   state.homes={};((c&&c.data)||[]).forEach(x=>{if(x.lat!=null&&x.autor)state.homes[x.autor]={lat:+x.lat,lng:+x.lng,bairro:x.bairro||''}});
-  state.loaded=true;render();geocodeMissing();
+  state.feed=((fd&&fd.data)||[]);state.loaded=true;render();geocodeMissing();
 }
 let chan=null,dt;
 const debLoad=()=>{clearTimeout(dt);dt=setTimeout(load,300)};
-function subscribe(){if(chan)return;chan=SB.channel('sync').on('postgres_changes',{event:'*',schema:'public',table:'rolezinhos'},debLoad).on('postgres_changes',{event:'*',schema:'public',table:'avaliacoes'},debLoad).on('postgres_changes',{event:'*',schema:'public',table:'casas'},debLoad).subscribe()}
+function subscribe(){if(chan)return;chan=SB.channel('sync').on('postgres_changes',{event:'*',schema:'public',table:'rolezinhos'},debLoad).on('postgres_changes',{event:'*',schema:'public',table:'avaliacoes'},debLoad).on('postgres_changes',{event:'*',schema:'public',table:'casas'},debLoad).on('postgres_changes',{event:'*',schema:'public',table:'feed'},debLoad).subscribe()}
 function renderLogin(){
   $('#userbox').innerHTML='';
   $('#main').innerHTML='<div class="login"><h2>Nossos Rolês</h2><div class="note">Só vocês dois entram aqui.</div><label class="field" for="l-email">E-mail<input id="l-email" type="email" autocomplete="username" inputmode="email"></label><label class="field" for="l-pass">Senha<input id="l-pass" type="password" autocomplete="current-password"></label><button class="btn primary" data-action="login" style="justify-content:center;padding:12px">Entrar</button><div class="note" id="lmsg" role="status"></div></div>';
@@ -257,17 +268,130 @@ function renderWho(){
 }
 async function iam(n){const {error}=await SB.auth.updateUser({data:{nome:n}});if(error){toast('Não consegui salvar seu nome.');return}enter(n)}
 function enter(n){
-  state.who=n;
-  $('#userbox').innerHTML='Oi, '+esc(n)+' <button class="btn" data-action="logout">Sair</button>';
+  state.who=n;applyTheme(currentTheme());
+  $('#userbox').innerHTML='Oi, '+esc(n)+' <button class="btn" data-action="theme">Tema</button> <button class="btn" data-action="logout">Sair</button>';
   subscribe();render();load();
 }
 async function onSession(s){
   state.session=s;document.body.classList.toggle('out',!s);
-  if(!s){state.who='';state.loaded=false;state.items=[];state.homes={};if(chan){SB.removeChannel(chan);chan=null}renderLogin();return}
+  if(!s){state.who='';state.loaded=false;state.items=[];state.feed=[];state.homes={};if(chan){SB.removeChannel(chan);chan=null}renderLogin();return}
   const nome=s.user.user_metadata&&s.user.user_metadata.nome;
   if(!nome){renderWho();return}
   enter(nome);
 }
+// ---------- temas
+const TKEYS=['--bg','--surface','--ink','--muted','--line','--accent','--accent-ink','--soft','--sky','--c1','--c2','--c3','--c4','--c5','--c6'];
+const THEMES={
+ pastel:{n:'Pastel',v:null,sw:['#FFF3F5','#FFC6D3','#E3334E']},
+ tricolor:{n:'Tricolor',sw:['#FFF7F5','#1A1A1A','#D4202C'],v:{'--bg':'#FFF7F5','--surface':'#FFFFFF','--ink':'#1A1A1A','--muted':'#5E5E5E','--line':'#1A1A1A','--accent':'#D4202C','--accent-ink':'#FFFFFF','--soft':'#FFE0DE','--sky':'#E4E4E4','--c1':'#FFC4C4','--c2':'#EDEDED','--c3':'#D6D6D6','--c4':'#FFB0B0','--c5':'#CFCFCF','--c6':'#FFD6CC'}},
+ pb:{n:'Preto e branco',sw:['#F4F4F4','#BDBDBD','#111111'],v:{'--bg':'#F4F4F4','--surface':'#FFFFFF','--ink':'#111111','--muted':'#5A5A5A','--line':'#111111','--accent':'#111111','--accent-ink':'#FFFFFF','--soft':'#E2E2E2','--sky':'#DADADA','--c1':'#D9D9D9','--c2':'#EDEDED','--c3':'#C9C9C9','--c4':'#E3E3E3','--c5':'#BDBDBD','--c6':'#D1D1D1'}},
+ noite:{n:'Noite',sw:['#15131A','#34283A','#FF7AA2'],v:{'--bg':'#15131A','--surface':'#221F2B','--ink':'#F3EEF7','--muted':'#B5ACC0','--line':'#8A7F99','--accent':'#FF7AA2','--accent-ink':'#15131A','--soft':'#34283A','--sky':'#2A3F52'}},
+ ceu:{n:'Céu',sw:['#F1F8FD','#BFE0F7','#2F7DD1'],v:{'--bg':'#F1F8FD','--surface':'#FFFFFF','--ink':'#1B2A3A','--muted':'#5A6B7C','--line':'#1B2A3A','--accent':'#2F7DD1','--accent-ink':'#FFFFFF','--soft':'#D9ECFA','--sky':'#C9E4F8','--c1':'#BFE0F7','--c2':'#FFE9A8','--c3':'#CDE7FA','--c4':'#CDEBC5','--c5':'#DCD3F5','--c6':'#FFD9BC'}}
+};
+const hex2=h=>{h=h.replace('#','');return [0,2,4].map(i=>parseInt(h.substr(i,2),16))};
+const toHex=a=>'#'+a.map(x=>Math.max(0,Math.min(255,Math.round(x))).toString(16).padStart(2,'0')).join('');
+const mixHex=(a,b,t)=>{const x=hex2(a),y=hex2(b);return toHex(x.map((v,i)=>v*(1-t)+y[i]*t))};
+const lum=h=>{const [r,g,b]=hex2(h).map(v=>v/255);return .2126*r+.7152*g+.0722*b};
+function customVars(c){
+  const dark=lum(c.bg)<.4,ink=dark?'#F3EEF7':'#2A2131';
+  return {'--bg':c.bg,'--surface':dark?mixHex(c.bg,'#ffffff',.08):mixHex(c.bg,'#ffffff',.7),'--ink':ink,'--muted':mixHex(ink,c.bg,.4),'--line':dark?mixHex(ink,c.bg,.5):ink,'--accent':c.accent,'--accent-ink':lum(c.accent)>.45?'#1B1520':'#FFFFFF','--soft':mixHex(c.bg,c.accent,.2),'--sky':mixHex(c.bg,c.accent,.12)};
+}
+function applyTheme(t){
+  const r=document.documentElement.style;TKEYS.forEach(k=>r.removeProperty(k));
+  if(!t)return;let v=null;
+  if(t.preset&&THEMES[t.preset])v=THEMES[t.preset].v;else if(t.custom&&/^#[0-9a-f]{6}$/i.test(t.custom.bg||'')&&/^#[0-9a-f]{6}$/i.test(t.custom.accent||''))v=customVars(t.custom);
+  if(v)for(const k in v)r.setProperty(k,v[k]);
+}
+function localTheme(){try{return JSON.parse(localStorage.getItem('nr-tema')||'null')}catch(e){return null}}
+function currentTheme(){const m=state.session&&state.session.user&&state.session.user.user_metadata;return (m&&m.tema)||localTheme()}
+function openTheme(){
+  const cur=currentTheme()||{preset:'pastel'},cc=cur.custom||{accent:'#E3334E',bg:'#FFF3F5'};
+  $('#modal').innerHTML='<div class="ov" data-action="closeov"><div class="sheet" role="dialog" aria-modal="true" aria-label="Tema"><div class="row" style="margin:0;justify-content:space-between"><h2>Tema</h2><button class="btn" data-action="close">Fechar</button></div><div class="note">Cada um escolhe o seu. O tema fica salvo na sua conta.</div><div class="themes">'
+  +Object.keys(THEMES).map(k=>'<button data-action="settheme" data-v="'+k+'" aria-pressed="'+(cur.preset===k)+'"><span class="sw">'+THEMES[k].sw.map(c=>'<i style="background:'+c+'"></i>').join('')+'</span>'+THEMES[k].n+'</button>').join('')
+  +'</div><h3 style="font-size:1.05rem">Cores livres</h3><div class="colors"><label class="field" for="t-acc">Destaque<input id="t-acc" type="color" value="'+cc.accent+'"></label><label class="field" for="t-bg">Fundo<input id="t-bg" type="color" value="'+cc.bg+'"></label></div><button class="btn primary" data-action="savecustom" style="justify-content:center;padding:10px">Aplicar minhas cores</button><div class="note">Dica: copie paletas de sites como Coolors ou Color Hunt e escolha as cores aqui.</div></div></div>';
+}
+async function saveTheme(t){
+  applyTheme(t);
+  try{localStorage.setItem('nr-tema',JSON.stringify(t))}catch(e){}
+  if(state.session){
+    const {error}=await SB.auth.updateUser({data:{tema:t}});
+    if(error){toast('Tema aplicado só neste aparelho.');return}
+    state.session.user.user_metadata=Object.assign({},state.session.user.user_metadata,{tema:t});
+  }
+  openTheme();
+}
+
+// ---------- descobrir
+const hojeBR=()=>pad(today.getDate())+'/'+pad(today.getMonth()+1)+'/'+today.getFullYear();
+function feedPrompt(){
+  const fui=state.items.filter(i=>i.status==='fui').map(i=>{const nn=Object.values(i.ratings||{}).map(r=>r.n).filter(Boolean);return i.name+' ('+((TY[i.type]||{}).l||i.type)+(nn.length?', nota média '+(nn.reduce((a,b)=>a+b,0)/nn.length).toFixed(1):'')+')'}).join('; ')||'ainda sem rolês marcados como já fui';
+  const quero=state.items.filter(i=>i.status==='quero').map(i=>i.name).join('; ')||'nenhum';
+  const mor=Object.keys(state.homes).map(n=>n+': '+state.homes[n].bairro).join('; ')||'Grande São Paulo';
+  return 'Faz o feed de rolês pra gente na Grande São Paulo para os próximos 14 dias, a partir de hoje ('+hojeBR()+'). Pesquise as agendas abertas (Sesc SP, Agenda SP da Prefeitura, SP Mais Cultura, Catraca Livre, Rolezero, Sympla, Itaú Cultural, IMS, MIS, MAC, museus da USP, cinemas de rua) e traga só o que tem endereço, dia, horário e valor confirmados na fonte. Cite o link de cada um.\nO que a gente já fez: '+fui+'.\nO que a gente já quer ir (não repita): '+quero+'.\nOnde a gente mora: '+mor+'.\nPode incluir 2 ou 3 opções +18, marcadas.\nResponda SÓ com um bloco JSON (uma lista) com objetos nestes campos: titulo, tipo (show, feira, exposicao, cinema, teatro, cafe, bar, parque, caminhada, sebo, brecho ou workshop), data (AAAA-MM-DD), horario, lugar, bairro, endereco, preco (gratis, pago ou ?), preco_val, ingresso (ingresso, chegar ou ?), link, fonte, adulto (true ou false), descricao (uma frase).';
+}
+function descobrirHTML(){
+  let l=state.feed.filter(f=>f.status==='novo'&&(state.show18||!f.adulto));
+  l=l.slice().sort((a,b)=>(a.data||'9999')<(b.data||'9999')?-1:1);
+  let h='<div class="bar"><button class="btn primary" data-action="askfeed">'+ic('compass')+'Pedir nova busca</button><button class="chip" data-action="toggle18" aria-pressed="'+state.show18+'">Mostrar +18</button></div>';
+  h+=l.length?'<div class="list">'+l.map(feedCard).join('')+'</div>':'<div class="empty">Nada por aqui ainda. Toque em Pedir nova busca, cole o pedido no chat com o Claude e traga o resultado de volta.</div>';
+  return h+'<p class="note" style="margin-top:10px">As sugestões vêm de pesquisa na web. Confira data, horário e valor na fonte antes de ir.</p>';
+}
+function feedCard(f){
+  const t=TY[f.tipo]||TY.workshop;
+  const when=f.data?fmtDate(f.data)+(f.horario?' · '+esc(f.horario):''):(f.horario?esc(f.horario):'Data a confirmar');
+  const ing=f.ingresso==='ingresso'?'Precisa de ingresso':f.ingresso==='chegar'?'É só chegar':'Ingresso a confirmar';
+  const pr=f.preco==='gratis'?'Grátis':f.preco==='pago'?(f.preco_val?'R$ '+esc(f.preco_val):'Pago'):'Preço a confirmar';
+  const gl={name:f.titulo,place:f.endereco||f.lugar,bairro:f.bairro,geo:false};
+  const lnk=/^https?:\/\//i.test(f.link||'')?'<a class="btn" target="_blank" rel="noopener" href="'+esc(f.link)+'">Abrir fonte</a>':'';
+  const tg=x=>'<span class="tag" style="background:var(--surface);border:1.5px solid var(--line);color:var(--ink)">'+x+'</span>';
+  return '<div class="role" style="cursor:default"><span class="tile" style="background:var(--c'+t.c+')">'+ic(t.i)+'</span><span style="min-width:0"><h3>'+esc(f.titulo)+'</h3><div class="meta">'+when+' · '+esc(f.bairro||f.lugar||'')+'</div><div class="row"><span class="tag" style="background:var(--c'+t.c+')">'+t.l+'</span>'+tg(pr)+tg(ing)+(f.adulto?tg('+18'):'')+'</div>'+(f.descricao?'<div class="fdesc">'+esc(f.descricao)+'</div>':'')+(f.endereco?'<div class="fdesc">'+esc(f.endereco)+'</div>':'')+(f.fonte?'<div class="fdesc">Fonte: '+esc(f.fonte)+'</div>':'')+'<div class="acts"><button class="btn primary" data-action="feedyes" data-id="'+f.id+'">Quero ir</button><button class="btn" data-action="feedno" data-id="'+f.id+'">Não curto</button>'+lnk+'<a class="btn" target="_blank" rel="noopener" href="'+gmapsGo(gl)+'">Como chegar</a></div></span></div>';
+}
+function openAsk(){
+  $('#modal').innerHTML='<div class="ov" data-action="closeov"><div class="sheet" role="dialog" aria-modal="true" aria-label="Pedir nova busca"><div class="row" style="margin:0;justify-content:space-between"><h2>Pedir nova busca</h2><button class="btn" data-action="close">Fechar</button></div>'
+  +'<div class="note">1. Copie o pedido. 2. Cole no chat com o Claude. 3. Volte e cole aqui a resposta.</div>'
+  +'<textarea id="fp" class="promptbox" rows="7" readonly>'+esc(feedPrompt())+'</textarea><button class="btn primary" data-action="copyfeed" style="justify-self:start">Copiar pedido</button>'
+  +'<label class="field" for="fin">Resposta do Claude (cole aqui)<textarea id="fin" rows="6" placeholder="[ { &quot;titulo&quot;: ... } ]"></textarea></label><button class="btn primary" data-action="importfeed" style="justify-content:center;padding:12px">Importar sugestões</button><div class="note" id="fnote" role="status"></div></div></div>';
+}
+async function copyFeed(){
+  const ta=$('#fp');if(!ta)return;
+  try{await navigator.clipboard.writeText(ta.value);toast('Pedido copiado')}catch(e){ta.focus();ta.select();toast('Selecionei o texto, é só copiar.')}
+}
+const STR=(v,n)=>typeof v==='string'&&v.trim()?v.trim().slice(0,n):null;
+async function importFeed(){
+  const raw=($('#fin').value||''),n=$('#fnote');
+  const a=raw.indexOf('['),b=raw.lastIndexOf(']');
+  if(a<0||b<a){n.textContent='Não achei a lista. Cole a resposta inteira, começando em [ e terminando em ].';return}
+  let arr;try{arr=JSON.parse(raw.slice(a,b+1))}catch(e){n.textContent='O texto colado não é uma lista válida. Peça pro Claude mandar de novo só o bloco JSON.';return}
+  if(!Array.isArray(arr)||!arr.length){n.textContent='A lista veio vazia.';return}
+  const have=new Set(state.feed.map(f=>(f.titulo+'|'+(f.data||'')).toLowerCase()));
+  state.items.forEach(i=>have.add((i.name+'|'+(i.date||'')).toLowerCase()));
+  const rows=[];
+  arr.slice(0,60).forEach(o=>{
+    if(!o||typeof o!=='object')return;const titulo=STR(o.titulo,200);if(!titulo)return;
+    const data=/^\d{4}-\d{2}-\d{2}$/.test(o.data||'')?o.data:null;
+    if(have.has((titulo+'|'+(data||'')).toLowerCase()))return;have.add((titulo+'|'+(data||'')).toLowerCase());
+    rows.push({titulo,tipo:TY[o.tipo]?o.tipo:'workshop',data,horario:STR(o.horario,60),lugar:STR(o.lugar,200),bairro:STR(o.bairro,80),endereco:STR(o.endereco,240),preco:['gratis','pago','?'].includes(o.preco)?o.preco:'?',preco_val:STR(String(o.preco_val==null?'':o.preco_val),30),ingresso:['ingresso','chegar','?'].includes(o.ingresso)?o.ingresso:'?',link:/^https?:\/\//i.test(o.link||'')?String(o.link).slice(0,500):null,fonte:STR(o.fonte,120),adulto:o.adulto===true,descricao:STR(o.descricao,240),autor:state.who});
+  });
+  if(!rows.length){n.textContent='Nenhuma sugestão nova: todas já estavam no app.';return}
+  const {error}=await SB.from('feed').insert(rows);
+  if(error){n.textContent='Não consegui salvar: '+error.message;return}
+  state.view='descobrir';closeModal();toast(rows.length+' sugestões novas');await load();
+}
+async function feedYes(id){
+  const f=state.feed.find(x=>x.id===id);if(!f)return;
+  const row={name:f.titulo,type:TY[f.tipo]?f.tipo:'workshop',status:'quero',data:f.data||null,horario:f.horario||null,place:f.endereco||f.lugar||null,bairro:f.bairro||null,price:f.preco||'?',price_val:f.preco_val||null,link:f.link||null,tags:f.adulto?['+18']:[],autor:state.who};
+  const r1=await SB.from('rolezinhos').insert(row);
+  if(r1.error){toast('Não consegui salvar: '+r1.error.message);return}
+  await SB.from('feed').update({status:'salvo'}).eq('id',id);
+  toast('Salvo na lista');await load();
+}
+async function feedNo(id){
+  const {error}=await SB.from('feed').update({status:'descartado'}).eq('id',id);
+  if(error){toast('Não consegui salvar: '+error.message);return}
+  await load();
+}
+
+applyTheme(localTheme());
 async function init(){
   const {data}=await SB.auth.getSession();
   onSession(data.session);
@@ -361,7 +485,7 @@ const priceText=i=>i.price==='gratis'?'Grátis':i.price==='pago'?(i.priceVal?'R$
 const byId=id=>state.items.find(i=>i.id===id);
 const pass=i=>(!state.types.length||state.types.includes(i.type))&&(!state.status.length||state.status.includes(i.status))&&(!state.price||i.price===state.price)&&(state.maxMin>=120||worst(i)<=state.maxMin);
 
-const NAV=[['lista','list','Lista'],['mapa','map','Mapa'],['mural','pin','Mural'],['agenda','cal','Agenda'],['sorteio','dice','Sorteio']];
+const NAV=[['lista','list','Lista'],['mapa','map','Mapa'],['descobrir','compass','Descobrir'],['mural','pin','Mural'],['agenda','cal','Agenda'],['sorteio','dice','Sorteio']];
 function renderNav(){$('#nav').innerHTML=NAV.map(n=>'<button data-action="tab" data-v="'+n[0]+'"'+(state.view===n[0]?' aria-current="page"':'')+'>'+ic(n[1])+n[2]+'</button>').join('')}
 
 function remindersHTML(){
@@ -457,7 +581,7 @@ function sorteioHTML(){
 function render(){
   destroyMap();renderNav();const v=state.view;let h='';
   if(v==='lista'||v==='mapa'||v==='mural'){h=(v!=='mural'?homeBanner():'')+(v==='lista'?remindersHTML():'')+filterHTML()+'<div id="results"></div>'+(v==='lista'?'<div class="row" style="margin-top:18px"><button class="btn" data-action="export">Exportar dados</button></div>':'')}
-  else if(v==='agenda')h=agendaHTML();else h=sorteioHTML();
+  else if(v==='agenda')h=agendaHTML();else if(v==='descobrir')h=descobrirHTML();else h=sorteioHTML();
   $('#main').innerHTML=h;
   if(v==='lista'||v==='mapa'||v==='mural'){mlabel();renderResults()}
 }
@@ -551,6 +675,15 @@ document.addEventListener('click',e=>{
     case 'fprice':state.price=state.price===v?'':v;render();break;
     case 'fclear':state.types=[];state.status=[];state.price='';state.maxMin=120;render();break;
     case 'savehome':saveHome();break;
+    case 'theme':openTheme();break;
+    case 'settheme':saveTheme({preset:v});break;
+    case 'savecustom':saveTheme({custom:{accent:$('#t-acc').value,bg:$('#t-bg').value}});break;
+    case 'askfeed':openAsk();break;
+    case 'copyfeed':copyFeed();break;
+    case 'importfeed':importFeed();break;
+    case 'feedyes':feedYes(id);break;
+    case 'feedno':feedNo(id);break;
+    case 'toggle18':state.show18=!state.show18;render();break;
     case 'edithome':state.editHome=true;render();break;
     case 'pin':state.sel=state.sel===id?null:id;renderResults();break;
     case 'open':openDetail(id);break;

@@ -7,7 +7,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
 /* Layout: caderno de achados em coluna única, navegação fixa embaixo, mural de cortiça como peça central. Visual de tira de quadrinhos: contorno grosso, sombra deslocada, pastéis e vermelho. */
 :root{
@@ -149,6 +151,12 @@ body.out .nav,body.out .fab{display:none}
 .login{max-width:380px;margin:24px auto;display:flex;flex-direction:column;gap:12px;background:var(--surface);border:2px solid var(--line);border-radius:18px;padding:18px;box-shadow:3px 3px 0 var(--line)}
 .userbox{display:flex;align-items:center;gap:8px;font-weight:800;font-size:.85rem;flex-wrap:wrap;justify-content:flex-end}
 .pick2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+.mapwrap{border:2px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:3px 3px 0 var(--line);background:var(--map-land)}
+#lmap{position:relative;z-index:0;height:min(62vh,540px);min-height:320px;width:100%}
+.leaflet-container{font-family:var(--text)}
+.hm{width:28px;height:28px;border-radius:50%;background:var(--c3);color:var(--chip-ink);border:2px solid var(--line);display:grid;place-items:center;font-weight:800;font-size:.85rem;box-shadow:2px 2px 0 var(--line)}
+.mapbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}
 </style>
 
 </head>
@@ -184,7 +192,7 @@ body.out .nav,body.out .fab{display:none}
     </div>
     <div class="userbox" id="userbox"></div>
   </div>
-  <div class="demo">Mapa ilustrativo por enquanto: o ponto de cada casa e os tempos de deslocamento são estimativas simples. Os rolês, as notas e o login já são de verdade e ficam salvos no Supabase de vocês.</div>
+  <div class="demo">Os tempos de deslocamento são estimativas por distância. Para o trajeto e o horário reais, use o botão Como chegar, que abre o Google Maps.</div>
   <main id="main"></main>
 </div>
 
@@ -217,24 +225,21 @@ const BAIRROS={'pinheiros':[36,54],'vila madalena':[32,52],'consolação':[50,49
 
 const SB=supabase.createClient('https://oqdirzumtwisqmvlaare.supabase.co','sb_publishable_uPHjYFqHPkKUEGqLIib3vA_BnKYElkq');
 const PEOPLE=['Henrique','Verônica'];
-let state={items:[],loaded:false,session:null,who:'',view:'lista',fopen:false,types:[],status:[],price:'',maxMin:120,sel:null,month:{y:today.getFullYear(),m:today.getMonth()},day:null,pick:null,open:null,confirmDel:null};
+let state={homes:{},editHome:false,mapView:null,items:[],loaded:false,session:null,who:'',view:'lista',fopen:false,types:[],status:[],price:'',maxMin:120,sel:null,month:{y:today.getFullYear(),m:today.getMonth()},day:null,pick:null,open:null,confirmDel:null};
 let tt;function toast(m){let el=$('#toast');if(!el){el=document.createElement('div');el.id='toast';el.className='toast';document.body.appendChild(el)}el.textContent=m;el.hidden=false;clearTimeout(tt);tt=setTimeout(()=>{el.hidden=true},3800)}
-function pos(row){
-  const low=((row.bairro||'')+' '+(row.place||'')).toLowerCase();
-  let p=[55,50];for(const b in BAIRROS){if(low.includes(b)){p=BAIRROS[b];break}}
-  let h=0;String(row.id).split('').forEach(c=>{h=(h*31+c.charCodeAt(0))%97});
-  return [p[0]+(h%7)-3,p[1]+((h>>3)%7)-3];
-}
+const GEO={'pinheiros':[-23.5667,-46.6917],'vila madalena':[-23.5528,-46.6914],'consolação':[-23.5534,-46.6563],'consolacao':[-23.5534,-46.6563],'santa cecília':[-23.5393,-46.6522],'santa cecilia':[-23.5393,-46.6522],'barra funda':[-23.5266,-46.6665],'perdizes':[-23.5336,-46.6783],'morumbi':[-23.6,-46.723],'paulista':[-23.5614,-46.6559],'centro':[-23.5505,-46.6333],'bixiga':[-23.5565,-46.6469],'liberdade':[-23.5586,-46.635],'ibirapuera':[-23.5874,-46.6576],'vila mariana':[-23.589,-46.634],'cidade universitária':[-23.5614,-46.7316],'usp':[-23.5614,-46.7316],'guarulhos':[-23.4543,-46.5333],'santo andré':[-23.6639,-46.5383],'são bernardo':[-23.6914,-46.5646],'são caetano':[-23.6229,-46.5548]};
+function approx(row){const low=((row.bairro||'')+' '+(row.place||'')).toLowerCase();for(const b in GEO){if(low.includes(b))return GEO[b]}return [-23.5505,-46.6333]}
 async function load(){
-  const [r,a]=await Promise.all([SB.from('rolezinhos').select('*').order('created_at',{ascending:false}),SB.from('avaliacoes').select('*')]);
+  const [r,a,c]=await Promise.all([SB.from('rolezinhos').select('*').order('created_at',{ascending:false}),SB.from('avaliacoes').select('*'),SB.from('casas').select('*')]);
   if(r.error||a.error){toast('Não consegui carregar: '+(r.error||a.error).message);return}
   const rat={};a.data.forEach(x=>{(rat[x.rolezinho_id]=rat[x.rolezinho_id]||{})[x.autor||'?']={n:x.nota||0,c:x.comentario||''}});
-  state.items=r.data.map(row=>{const p=pos(row);return {id:row.id,name:row.name,type:row.type,status:row.status,date:row.data||undefined,time:row.horario||undefined,place:row.place||'',bairro:row.bairro||'',price:row.price,priceVal:row.price_val||'',link:row.link||'',tags:row.tags||[],x:p[0],y:p[1],added:row.autor||'',ratings:rat[row.id]||{}}});
-  state.loaded=true;render();
+  state.items=r.data.map(row=>{const ap=approx(row),gok=row.lat!=null&&row.lng!=null;return {id:row.id,name:row.name,type:row.type,status:row.status,date:row.data||undefined,time:row.horario||undefined,place:row.place||'',bairro:row.bairro||'',price:row.price,priceVal:row.price_val||'',link:row.link||'',tags:row.tags||[],lat:gok?+row.lat:ap[0],lng:gok?+row.lng:ap[1],geo:gok,added:row.autor||'',ratings:rat[row.id]||{}}});
+  state.homes={};((c&&c.data)||[]).forEach(x=>{if(x.lat!=null&&x.autor)state.homes[x.autor]={lat:+x.lat,lng:+x.lng,bairro:x.bairro||''}});
+  state.loaded=true;render();geocodeMissing();
 }
 let chan=null,dt;
 const debLoad=()=>{clearTimeout(dt);dt=setTimeout(load,300)};
-function subscribe(){if(chan)return;chan=SB.channel('sync').on('postgres_changes',{event:'*',schema:'public',table:'rolezinhos'},debLoad).on('postgres_changes',{event:'*',schema:'public',table:'avaliacoes'},debLoad).subscribe()}
+function subscribe(){if(chan)return;chan=SB.channel('sync').on('postgres_changes',{event:'*',schema:'public',table:'rolezinhos'},debLoad).on('postgres_changes',{event:'*',schema:'public',table:'avaliacoes'},debLoad).on('postgres_changes',{event:'*',schema:'public',table:'casas'},debLoad).subscribe()}
 function renderLogin(){
   $('#userbox').innerHTML='';
   $('#main').innerHTML='<div class="login"><h2>Nossos Rolês</h2><div class="note">Só vocês dois entram aqui.</div><label class="field" for="l-email">E-mail<input id="l-email" type="email" autocomplete="username" inputmode="email"></label><label class="field" for="l-pass">Senha<input id="l-pass" type="password" autocomplete="current-password"></label><button class="btn primary" data-action="login" style="justify-content:center;padding:12px">Entrar</button><div class="note" id="lmsg" role="status"></div></div>';
@@ -258,7 +263,7 @@ function enter(n){
 }
 async function onSession(s){
   state.session=s;document.body.classList.toggle('out',!s);
-  if(!s){state.who='';state.loaded=false;state.items=[];if(chan){SB.removeChannel(chan);chan=null}renderLogin();return}
+  if(!s){state.who='';state.loaded=false;state.items=[];state.homes={};if(chan){SB.removeChannel(chan);chan=null}renderLogin();return}
   const nome=s.user.user_metadata&&s.user.user_metadata.nome;
   if(!nome){renderWho();return}
   enter(nome);
@@ -301,10 +306,56 @@ async function exportData(){
   const u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download='nossos-roles.json';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);
 }
 
-const mins=(a,b)=>Math.round(8+Math.hypot(a.x-b.x,a.y-b.y)*0.9);
-const trav=i=>({Henrique:mins(HOMES.Henrique,i),Verônica:mins(HOMES.Verônica,i)});
-const worst=i=>{const t=trav(i);return Math.max(t.Henrique,t.Verônica)};
-const effort=i=>{const w=worst(i);return w<=50?'Perto':w<=75?'Médio':'Expedição'};
+const km=(a,b)=>{const R=6371,t=x=>x*Math.PI/180,dl=t(b.lat-a.lat),dg=t(b.lng-a.lng),h=Math.sin(dl/2)**2+Math.cos(t(a.lat))*Math.cos(t(b.lat))*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
+const mins=(h,i)=>h?Math.round(10+km(h,i)*1.35*3):null;
+const trav=i=>({Henrique:mins(state.homes.Henrique,i),'Verônica':mins(state.homes['Verônica'],i)});
+const worst=i=>{const t=trav(i),v=[t.Henrique,t['Verônica']].filter(x=>x!=null);return v.length?Math.max(...v):0};
+const effort=i=>{const t=trav(i);if(t.Henrique==null&&t['Verônica']==null)return '';const w=worst(i);return w<=50?'Perto':w<=75?'Médio':'Expedição'};
+const tmin=m=>m==null?'?':m+' min';
+const timesText=i=>{const t=trav(i);return 'Henrique '+tmin(t.Henrique)+' · Verônica '+tmin(t['Verônica'])+(effort(i)?' · '+effort(i):'')};
+
+const gtried=new Set();let gbusy=false;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function nominatim(q){
+  try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=br&accept-language=pt-BR&q='+encodeURIComponent(q));
+    if(!r.ok)return null;const j=await r.json();if(!j[0])return null;
+    const g={lat:+j[0].lat,lng:+j[0].lon};
+    if(g.lat<-24.2||g.lat>-23.1||g.lng<-47.3||g.lng>-46.1)return null;return g}catch(e){return null}
+}
+async function geocodeMissing(){
+  if(gbusy)return;gbusy=true;
+  try{
+    for(const i of state.items.filter(x=>!x.geo&&!gtried.has(x.id))){
+      gtried.add(i.id);
+      const pl=(i.place||'').replace(/^perto (da|do|de)\s+/i,'').trim();
+      const qs=[];
+      if(pl)qs.push(pl+', '+(i.bairro?i.bairro+', ':'')+'São Paulo, Brasil');
+      if(pl)qs.push(pl+', São Paulo, Brasil');
+      let g=null;
+      for(const q of qs){g=await nominatim(q);await sleep(1100);if(g)break}
+      if(g){const {error}=await SB.from('rolezinhos').update({lat:g.lat,lng:g.lng}).eq('id',i.id);if(!error){i.lat=g.lat;i.lng=g.lng;i.geo=true}}
+      if(state.view==='mapa')renderResults();
+    }
+  }finally{gbusy=false}
+  if(state.view==='lista'||state.view==='mural')renderResults();
+}
+const myHome=()=>state.homes[state.who];
+function homeBanner(){
+  if(myHome()&&!state.editHome)return '';
+  return '<div class="demo"><b>Onde você sai de casa?</b> Digite só o bairro ou a região, por exemplo Itaquera ou Santo André. Não precisa do endereço completo. É isso que calcula o tempo de cada um até o rolê.<div class="row" style="margin-top:8px"><input id="h-bairro" type="text" aria-label="Bairro ou região" value="'+esc(myHome()?myHome().bairro:'')+'" style="flex:1;min-width:0;font:inherit;padding:8px 10px;border:2px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)"><button class="btn primary" data-action="savehome">Salvar</button></div></div>';
+}
+async function saveHome(){
+  const el=$('#h-bairro'),q=el?el.value.trim():'';if(!q){toast('Digite o bairro ou a região.');return}
+  toast('Procurando no mapa…');
+  const g=await nominatim(q+', Brasil');
+  if(!g){toast('Não achei esse lugar. Tente o bairro e a cidade, como "Itaquera, São Paulo".');return}
+  const {error}=await SB.from('casas').upsert({user_id:state.session.user.id,autor:state.who,bairro:q,lat:g.lat,lng:g.lng},{onConflict:'user_id'});
+  if(error){toast('Não consegui salvar: '+error.message);return}
+  state.homes[state.who]={lat:g.lat,lng:g.lng,bairro:q};state.editHome=false;toast('Ponto de partida salvo');render();
+}
+const gmapsView=i=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([i.name,i.place,i.bairro,'São Paulo'].filter(Boolean).join(' '));
+const gmapsGo=i=>'https://www.google.com/maps/dir/?api=1&travelmode=transit&destination='+(i.geo?i.lat+','+i.lng:encodeURIComponent([i.place||i.name,i.bairro,'São Paulo'].filter(Boolean).join(', ')));
+const linksHTML=i=>'<div class="mapbtns"><a class="btn primary" target="_blank" rel="noopener" href="'+gmapsGo(i)+'">Como chegar</a><a class="btn" target="_blank" rel="noopener" href="'+gmapsView(i)+'">Ver no Google Maps</a></div>';
 const whenText=i=>i.date?fmtDate(i.date)+(i.time?' · '+i.time:''):(i.status==='fui'?'Sem data registrada':'Sempre aberto');
 const priceText=i=>i.price==='gratis'?'Grátis':i.price==='pago'?(i.priceVal?'R$ '+i.priceVal:'Pago'):'Preço a confirmar';
 const byId=id=>state.items.find(i=>i.id===id);
@@ -334,25 +385,38 @@ function mlabel(){const el=$('#mlabel');if(el)el.textContent=state.maxMin>=120?'
 
 function cardHTML(i){
   const t=TY[i.type]||TY.workshop,tr=trav(i),s=STATUS[i.status];
-  return '<button class="role" data-action="open" data-id="'+i.id+'"><span class="tile" style="background:var(--c'+t.c+')">'+ic(t.i)+'</span><span style="min-width:0"><h3>'+esc(i.name)+'</h3><div class="meta">'+esc(whenText(i))+' · '+esc(i.bairro)+'</div><div class="row"><span class="tag" style="background:var(--c'+t.c+')">'+t.l+'</span><span class="tag" style="background:var(--surface);border:1.5px solid var(--line);color:var(--ink)"><span class="dot" style="background:'+s.c+'"></span>'+s.l+'</span><span class="tag" style="background:'+(i.price==='gratis'?'var(--c4)':'var(--surface)')+';border:1.5px solid var(--line);color:'+(i.price==='gratis'?'var(--chip-ink)':'var(--ink)')+'">'+priceText(i)+'</span></div><div class="row"><span class="times">Henrique '+tr.Henrique+' min · Verônica '+tr.Verônica+' min · '+effort(i)+'</span></div></span></button>';
+  return '<button class="role" data-action="open" data-id="'+i.id+'"><span class="tile" style="background:var(--c'+t.c+')">'+ic(t.i)+'</span><span style="min-width:0"><h3>'+esc(i.name)+'</h3><div class="meta">'+esc(whenText(i))+' · '+esc(i.bairro)+'</div><div class="row"><span class="tag" style="background:var(--c'+t.c+')">'+t.l+'</span><span class="tag" style="background:var(--surface);border:1.5px solid var(--line);color:var(--ink)"><span class="dot" style="background:'+s.c+'"></span>'+s.l+'</span><span class="tag" style="background:'+(i.price==='gratis'?'var(--c4)':'var(--surface)')+';border:1.5px solid var(--line);color:'+(i.price==='gratis'?'var(--chip-ink)':'var(--ink)')+'">'+priceText(i)+'</span></div><div class="row"><span class="times">'+timesText(i)+'</span></div></span></button>';
 }
 
-function mapHTML(list){
-  const ok=new Set(list.map(i=>i.id));
-  const mid={x:(HOMES.Henrique.x+HOMES.Verônica.x)/2,y:(HOMES.Henrique.y+HOMES.Verônica.y)/2};
-  const sel=state.sel?byId(state.sel):null;
-  let s='<div class="mapbox"><svg viewBox="0 0 100 100" role="img" aria-label="Mapa ilustrativo da Grande São Paulo com os rolês"><rect width="100" height="100" fill="var(--map-land)"/>';
-  for(let k=10;k<100;k+=10)s+='<path d="M'+k+' 0V100M0 '+k+'H100" stroke="var(--map-line)" stroke-width=".3"/>';
-  s+='<path d="M0 38C20 34 30 44 45 36S75 28 100 30" fill="none" stroke="var(--map-water)" stroke-width="2.6" stroke-linecap="round"/><path d="M30 100C34 80 30 64 34 50S42 38 45 36" fill="none" stroke="var(--map-water)" stroke-width="2" stroke-linecap="round"/>';
-  [['Barra Funda',41,29],['Centro',57,41],['Paulista',58,62],['Pinheiros',27,56],['Morumbi',34,76],['USP',13,60],['Guarulhos',84,10],['ABC',84,76]].forEach(l=>{s+='<text class="lbl" x="'+l[1]+'" y="'+l[2]+'" text-anchor="middle">'+l[0]+'</text>'});
-  if(sel){[['Henrique'],['Verônica']].forEach(h=>{const p=HOMES[h[0]];s+='<line x1="'+p.x+'" y1="'+p.y+'" x2="'+sel.x+'" y2="'+sel.y+'" stroke="var(--accent)" stroke-width=".7" stroke-dasharray="1.6 1.2"/>'})}
-  s+='<circle cx="'+mid.x+'" cy="'+mid.y+'" r="3.2" fill="none" stroke="var(--ink)" stroke-width=".5" stroke-dasharray="1 .8"/><text class="lbl" x="'+mid.x+'" y="'+(mid.y+6.6)+'" text-anchor="middle">meio do caminho</text>';
-  Object.keys(HOMES).forEach(n=>{const p=HOMES[n];s+='<g><path d="M'+(p.x-3.4)+' '+(p.y+2.6)+'V'+(p.y-.6)+'L'+p.x+' '+(p.y-3.8)+'L'+(p.x+3.4)+' '+(p.y-.6)+'V'+(p.y+2.6)+'Z" fill="var(--c3)" stroke="var(--line)" stroke-width=".6" stroke-linejoin="round"/><text class="lbl2" x="'+p.x+'" y="'+(p.y+7)+'" text-anchor="middle">'+n+'</text></g>'});
-  state.items.forEach(i=>{const on=ok.has(i.id),isSel=sel&&sel.id===i.id;s+='<g class="pin'+(on?'':' dim')+'" data-action="pin" data-id="'+i.id+'" tabindex="0" role="button" aria-label="'+esc(i.name)+'"><circle cx="'+i.x+'" cy="'+i.y+'" r="'+(isSel?3.6:2.6)+'" fill="'+STATUS[i.status].c+'" stroke="var(--line)" stroke-width=".6"/></g>'});
-  if(sel)s+='<text class="lbl2" x="'+Math.min(Math.max(sel.x,16),84)+'" y="'+(sel.y-5)+'" text-anchor="middle" style="paint-order:stroke;stroke:var(--map-land);stroke-width:.9px">'+esc(sel.name.length>24?sel.name.slice(0,22)+'…':sel.name)+'</text>';
-  s+='</svg></div><div class="legend"><span><span class="dot" style="background:var(--accent)"></span>Quero ir</span><span><span class="dot" style="background:var(--warn)"></span>Combinado</span><span><span class="dot" style="background:var(--ok)"></span>Já fui</span><span>Toque num ponto para ver os tempos</span></div>';
-  if(sel){const tr=trav(sel);s+='<div class="sel">'+cardHTML(sel)+'</div>'}
-  return s;
+function mapHTML(){
+  return '<div class="mapwrap"><div id="lmap" role="region" aria-label="Mapa dos rolês"></div></div><div class="legend"><span><span class="dot" style="background:var(--accent)"></span>Quero ir</span><span><span class="dot" style="background:var(--warn)"></span>Combinado</span><span><span class="dot" style="background:var(--ok)"></span>Já fui</span><span>Toque num ponto para ver os tempos</span></div><div class="mapbtns"><button class="btn" data-action="edithome">Mudar meu ponto de partida</button></div><div class="sel" id="mapsel"></div>';
+}
+let LM=null,LL=null;
+function destroyMap(){if(LM){try{const c=LM.getCenter();state.mapView={lat:c.lat,lng:c.lng,z:LM.getZoom()};LM.remove()}catch(e){}LM=null;LL=null}}
+const cv=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim()||'#888';
+function drawMap(list){
+  const el=$('#lmap');if(!el)return;
+  if(typeof L==='undefined'){el.innerHTML='<div class="empty" style="margin:12px">Não consegui carregar o mapa. Confira a conexão e recarregue a página.</div>';return}
+  if(!LM){
+    const mv=state.mapView;
+    LM=L.map(el).setView(mv?[mv.lat,mv.lng]:[-23.5505,-46.6333],mv?mv.z:11);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(LM);
+    LL=L.layerGroup().addTo(LM);state.needFit=!mv;
+    setTimeout(()=>{if(LM)LM.invalidateSize()},60);
+  }
+  LL.clearLayers();
+  const ok=new Set(list.map(i=>i.id)),sel=state.sel?byId(state.sel):null,pts=[],line=cv('--line'),acc=cv('--accent');
+  const hs=['Henrique','Verônica'].filter(n=>state.homes[n]);
+  hs.forEach(n=>{const h=state.homes[n];pts.push([h.lat,h.lng]);
+    L.marker([h.lat,h.lng],{icon:L.divIcon({className:'',html:'<div class="hm">'+n[0]+'</div>',iconSize:[28,28],iconAnchor:[14,14]}),zIndexOffset:500,keyboard:false}).bindTooltip(n+' sai de '+esc(h.bairro||'casa')).addTo(LL)});
+  if(hs.length===2){const a=state.homes.Henrique,b=state.homes['Verônica'];L.circleMarker([(a.lat+b.lat)/2,(a.lng+b.lng)/2],{radius:12,color:line,weight:2,dashArray:'4 4',fill:false}).bindTooltip('meio do caminho').addTo(LL)}
+  state.items.forEach(i=>{
+    const on=ok.has(i.id),isSel=sel&&sel.id===i.id;if(on)pts.push([i.lat,i.lng]);
+    const col=cv(STATUS[i.status].c.slice(4,-1));
+    L.circleMarker([i.lat,i.lng],{radius:isSel?12:8,color:line,weight:2,fillColor:col,fillOpacity:on?.95:.25,opacity:on?1:.35}).bindTooltip(esc(i.name)+(i.geo?'':' (local aproximado)')).on('click',()=>{state.sel=state.sel===i.id?null:i.id;renderResults()}).addTo(LL)});
+  if(sel)hs.forEach(n=>{const h=state.homes[n];L.polyline([[h.lat,h.lng],[sel.lat,sel.lng]],{color:acc,weight:2,dashArray:'6 6'}).addTo(LL)});
+  if(state.needFit&&pts.length){LM.fitBounds(pts,{padding:[30,30],maxZoom:13});state.needFit=false}
+  const ms=$('#mapsel');if(ms)ms.innerHTML=sel?cardHTML(sel)+linksHTML(sel):'';
 }
 
 function muralHTML(list){
@@ -384,15 +448,15 @@ function sorteioHTML(){
   let h='<div class="dice"><button class="btn primary" data-action="spin">'+ic('dice')+'Sortear um rolê<span style="font-weight:600;font-size:.78rem">entre os que queremos ir</span></button><button class="btn" data-action="routine">'+ic('star')+'Sair da rotina<span style="font-weight:600;font-size:.78rem">uma categoria nova</span></button></div><div id="out">';
   const p=state.pick;
   if(!p)h+='<div class="empty">Indeciso? Sorteie e vá.</div>';
-  else if(p.kind==='item'){const i=byId(p.id);if(i){const t=TY[i.type]||TY.workshop,tr=trav(i);h+='<div class="result"><span class="tile" style="background:var(--c'+t.c+')">'+ic(t.i)+'</span><h2>'+esc(i.name)+'</h2><div class="meta">'+esc(whenText(i))+' · '+esc(i.bairro)+'</div><div class="times">Henrique '+tr.Henrique+' min · Verônica '+tr.Verônica+' min</div><button class="btn" data-action="open" data-id="'+i.id+'">Ver detalhes</button></div>'}}
+  else if(p.kind==='item'){const i=byId(p.id);if(i){const t=TY[i.type]||TY.workshop,tr=trav(i);h+='<div class="result"><span class="tile" style="background:var(--c'+t.c+')">'+ic(t.i)+'</span><h2>'+esc(i.name)+'</h2><div class="meta">'+esc(whenText(i))+' · '+esc(i.bairro)+'</div><div class="times">'+timesText(i)+'</div><button class="btn" data-action="open" data-id="'+i.id+'">Ver detalhes</button></div>'}}
   else if(p.kind==='type'){const t=TY[p.id];const sug=state.items.filter(i=>i.type===t.id&&i.status!=='fui');h+='<div class="result"><span class="tile" style="background:var(--c'+t.c+')">'+ic(t.i)+'</span><h2>'+t.l+'</h2><div class="meta">Vocês quase nunca fazem esse tipo de rolê.</div>'+(sug.length?'<div class="list" style="width:100%">'+sug.map(cardHTML).join('')+'</div>':'<div class="note">Nada salvo nessa categoria ainda. Que tal procurar um achado?</div><button class="btn" data-action="add">Adicionar rolê</button>')+'</div>'}
   else if(p.kind==='none')h+='<div class="empty">Nenhum rolê "quero ir" para sortear. Adicione um achado.</div>';
   return h+'</div>';
 }
 
 function render(){
-  renderNav();const v=state.view;let h='';
-  if(v==='lista'||v==='mapa'||v==='mural'){h=(v==='lista'?remindersHTML():'')+filterHTML()+'<div id="results"></div>'+(v==='lista'?'<div class="row" style="margin-top:18px"><button class="btn" data-action="export">Exportar dados</button></div>':'')}
+  destroyMap();renderNav();const v=state.view;let h='';
+  if(v==='lista'||v==='mapa'||v==='mural'){h=(v!=='mural'?homeBanner():'')+(v==='lista'?remindersHTML():'')+filterHTML()+'<div id="results"></div>'+(v==='lista'?'<div class="row" style="margin-top:18px"><button class="btn" data-action="export">Exportar dados</button></div>':'')}
   else if(v==='agenda')h=agendaHTML();else h=sorteioHTML();
   $('#main').innerHTML=h;
   if(v==='lista'||v==='mapa'||v==='mural'){mlabel();renderResults()}
@@ -401,7 +465,7 @@ function renderResults(){
   const el=$('#results');if(!el)return;if(!state.loaded){el.innerHTML='<div class="empty">Carregando os rolês…</div>';return}const list=state.items.filter(pass);const v=state.view;
   const c=$('#count');if(c)c.textContent=list.length+(list.length===1?' rolê':' rolês');
   if(v==='lista')el.innerHTML=list.length?'<div class="list">'+list.map(cardHTML).join('')+'</div>':'<div class="empty">Nenhum rolê com esses filtros. Afrouxe o tempo de deslocamento ou limpe os filtros.</div>';
-  else if(v==='mapa')el.innerHTML=mapHTML(list);else el.innerHTML=muralHTML(list);
+  else if(v==='mapa'){if(!(LM&&$('#lmap')))el.innerHTML=mapHTML();drawMap(list)}else el.innerHTML=muralHTML(list);
 }
 
 function stars(who,n,editable){
@@ -413,9 +477,9 @@ function openDetail(id){
   const i=byId(id);if(!i)return;const t=TY[i.type]||TY.workshop,tr=trav(i);
   let h='<div class="ov" data-action="closeov"><div class="sheet" role="dialog" aria-modal="true" aria-label="'+esc(i.name)+'"><div class="row" style="margin:0;justify-content:space-between"><span class="tag" style="background:var(--c'+t.c+')">'+ic(t.i)+t.l+'</span><button class="btn" data-action="close">Fechar</button></div><h2>'+esc(i.name)+'</h2>'
   +'<div class="seg" role="group" aria-label="Status">'+Object.keys(STATUS).map(k=>'<button data-action="setstatus" data-v="'+k+'" aria-pressed="'+(i.status===k)+'">'+STATUS[k].l+'</button>').join('')+'</div>'
-  +'<dl class="kv"><dt>Quando</dt><dd>'+esc(whenText(i))+'</dd><dt>Onde</dt><dd>'+esc(i.place||'')+' · '+esc(i.bairro)+'</dd><dt>Preço</dt><dd>'+priceText(i)+'</dd><dt>Tempo</dt><dd>Henrique '+tr.Henrique+' min · Verônica '+tr.Verônica+' min ('+effort(i)+')</dd>'
+  +'<dl class="kv"><dt>Quando</dt><dd>'+esc(whenText(i))+'</dd><dt>Onde</dt><dd>'+esc(i.place||'')+' · '+esc(i.bairro)+'</dd><dt>Preço</dt><dd>'+priceText(i)+'</dd><dt>Tempo</dt><dd>'+timesText(i)+'</dd>'
   +(i.tags&&i.tags.length?'<dt>Tags</dt><dd>'+i.tags.map(esc).join(', ')+'</dd>':'')+'<dt>Salvo por</dt><dd>'+esc(i.added||'')+'</dd>'
-  +(i.link?'<dt>Post</dt><dd><a href="'+esc(i.link)+'" target="_blank" rel="noopener">Abrir link original</a></dd>':'')+'</dl>';
+  +(i.link?'<dt>Post</dt><dd><a href="'+esc(i.link)+'" target="_blank" rel="noopener">Abrir link original</a></dd>':'')+'</dl>'+linksHTML(i);
   if(i.status==='fui'){
     h+='<div class="rate"><h3 style="font-size:1.05rem">Como foi</h3>';
     ['Henrique','Verônica'].forEach(w=>{const r=(i.ratings&&i.ratings[w])||{n:0,c:''};const me=state.who===w;
@@ -486,6 +550,8 @@ document.addEventListener('click',e=>{
     case 'fstatus':state.status=tog(state.status,v);render();break;
     case 'fprice':state.price=state.price===v?'':v;render();break;
     case 'fclear':state.types=[];state.status=[];state.price='';state.maxMin=120;render();break;
+    case 'savehome':saveHome();break;
+    case 'edithome':state.editHome=true;render();break;
     case 'pin':state.sel=state.sel===id?null:id;renderResults();break;
     case 'open':openDetail(id);break;
     case 'close':case 'closeov':closeModal();break;
@@ -502,6 +568,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&e.target.id&&e.target.id.indexOf('l-')===0){doLogin();return}
+  if(e.key==='Enter'&&e.target.id==='h-bairro'){saveHome();return}
   if(e.key==='Escape'&&$('#modal').innerHTML)closeModal();
   if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('g[data-action]')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}
 });

@@ -16,8 +16,8 @@ Diário do projeto. Se uma conversa se perder, comece por aqui.
 | Lembranças | Objeto (foto, áudio, desenho, texto, link), promessa de bar (volta para cobrar) e cápsula (trancada até a data) |
 | Descobrir | Lê as agendas de MIS, Cinemateca, Cultura Artística, Museu do Futebol e CCSP. Guarda por 6 horas |
 | A gente segue | Feiras e festivais que saem no Instagram, com próxima data |
-| Importar do Maps | Lê o arquivo do Google Takeout (opção Salvos) no próprio aparelho. Testado com um arquivo real. Um botão marca só o que tem cara de rolê |
-| Temas | 370 paletas do projeto tinted-theming (licença MIT) |
+| Importar do Maps | Lê o arquivo do Google Takeout (opção Salvos) no próprio aparelho. Testado com um arquivo real. Separa pelo nome: prováveis rolês, em dúvida, trabalho e serviços |
+| Temas | Só a galeria, com 370 paletas do projeto tinted-theming (licença MIT) |
 | Preencher pelo link | TikTok e Instagram: lê a legenda e, se faltar lugar ou data, analisa o vídeo |
 
 ## 16/12/2026

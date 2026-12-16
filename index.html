@@ -450,13 +450,8 @@ async function onSession(s){
 }
 // ---------- temas
 const TKEYS=['--bg','--surface','--ink','--muted','--line','--accent','--accent-ink','--soft','--sky','--c1','--c2','--c3','--c4','--c5','--c6'];
-const THEMES={
- pastel:{n:'Pastel',v:null,sw:['#FFF3F5','#FFC6D3','#E3334E']},
- tricolor:{n:'Tricolor',sw:['#FFF7F5','#1A1A1A','#D4202C'],v:{'--bg':'#FFF7F5','--surface':'#FFFFFF','--ink':'#1A1A1A','--muted':'#5E5E5E','--line':'#1A1A1A','--accent':'#D4202C','--accent-ink':'#FFFFFF','--soft':'#FFE0DE','--sky':'#E4E4E4','--c1':'#FFC4C4','--c2':'#EDEDED','--c3':'#D6D6D6','--c4':'#FFB0B0','--c5':'#CFCFCF','--c6':'#FFD6CC'}},
- pb:{n:'Preto e branco',sw:['#F4F4F4','#BDBDBD','#111111'],v:{'--bg':'#F4F4F4','--surface':'#FFFFFF','--ink':'#111111','--muted':'#5A5A5A','--line':'#111111','--accent':'#111111','--accent-ink':'#FFFFFF','--soft':'#E2E2E2','--sky':'#DADADA','--c1':'#D9D9D9','--c2':'#EDEDED','--c3':'#C9C9C9','--c4':'#E3E3E3','--c5':'#BDBDBD','--c6':'#D1D1D1'}},
- noite:{n:'Noite',sw:['#15131A','#34283A','#FF7AA2'],v:{'--bg':'#15131A','--surface':'#221F2B','--ink':'#F3EEF7','--muted':'#B5ACC0','--line':'#8A7F99','--accent':'#FF7AA2','--accent-ink':'#15131A','--soft':'#34283A','--sky':'#2A3F52'}},
- ceu:{n:'Céu',sw:['#F1F8FD','#BFE0F7','#2F7DD1'],v:{'--bg':'#F1F8FD','--surface':'#FFFFFF','--ink':'#1B2A3A','--muted':'#5A6B7C','--line':'#1B2A3A','--accent':'#2F7DD1','--accent-ink':'#FFFFFF','--soft':'#D9ECFA','--sky':'#C9E4F8','--c1':'#BFE0F7','--c2':'#FFE9A8','--c3':'#CDE7FA','--c4':'#CDEBC5','--c5':'#DCD3F5','--c6':'#FFD9BC'}}
-};
+// temas antigos que saíram do menu. Quem já usava não perde o visual
+const ANTIGOS={noite:{'--bg':'#15131A','--surface':'#221F2B','--ink':'#F3EEF7','--muted':'#B5ACC0','--line':'#8A7F99','--accent':'#FF7AA2','--accent-ink':'#15131A','--soft':'#34283A','--sky':'#2A3F52'}};
 /* Paletas do projeto tinted-theming (https://github.com/tinted-theming/schemes)
 Copyright (c) 2022 Tinted Theming (https://github.com/tinted-theming)
 
@@ -875,16 +870,15 @@ const palPor=n=>PALETAS.find(p=>p.n===n);
 function applyTheme(t){
   const r=document.documentElement.style;TKEYS.forEach(k=>r.removeProperty(k));r.colorScheme='';
   if(!t)return;let v=null;
-  if(t.preset&&THEMES[t.preset])v=THEMES[t.preset].v;else if(t.base&&palPor(t.base))v=palVars(palPor(t.base));else if(t.custom&&/^#[0-9a-f]{6}$/i.test(t.custom.bg||'')&&/^#[0-9a-f]{6}$/i.test(t.custom.accent||''))v=customVars(t.custom);
+  if(t.preset&&ANTIGOS[t.preset])v=ANTIGOS[t.preset];else if(t.base&&palPor(t.base))v=palVars(palPor(t.base));else if(t.custom&&/^#[0-9a-f]{6}$/i.test(t.custom.bg||'')&&/^#[0-9a-f]{6}$/i.test(t.custom.accent||''))v=customVars(t.custom);
   if(v){for(const k in v)r.setProperty(k,v[k]);r.colorScheme=lumR(v['--bg'])<.18?'dark':'light'}
 }
 function localTheme(){try{return JSON.parse(LS.getItem('nr-tema')||'null')}catch(e){return null}}
 function currentTheme(){const m=state.session&&state.session.user&&state.session.user.user_metadata;return (m&&m.tema)||localTheme()}
 function openTheme(){
-  const cur=currentTheme()||{preset:'pastel'},cc=cur.custom||{accent:'#E3334E',bg:'#FFF3F5'};
-  $('#modal').innerHTML='<div class="ov" data-action="closeov"><div class="sheet" role="dialog" aria-modal="true" aria-label="Tema"><div class="row" style="margin:0;justify-content:space-between"><h2>Tema</h2><button class="btn" data-action="close">Fechar</button></div><div class="note">Cada um escolhe o seu. O tema fica salvo na sua conta.</div><div class="themes">'
-  +Object.keys(THEMES).map(k=>'<button data-action="settheme" data-v="'+k+'" aria-pressed="'+(cur.preset===k)+'"><span class="sw">'+THEMES[k].sw.map(c=>'<i style="background:'+c+'"></i>').join('')+'</span>'+THEMES[k].n+'</button>').join('')
-  +'</div><h3 style="font-size:1.05rem">Galeria</h3><label class="field" for="g-q">Procurar entre '+PALETAS.length+' paletas<input id="g-q" type="search" value="'+esc(gal.q)+'"></label><div class="chips" id="gfil"></div><div class="themes" id="gal"></div><h3 style="font-size:1.05rem">Cores livres</h3><div class="colors"><label class="field" for="t-acc">Destaque<input id="t-acc" type="color" value="'+cc.accent+'"></label><label class="field" for="t-bg">Fundo<input id="t-bg" type="color" value="'+cc.bg+'"></label></div><button class="btn primary" data-action="savecustom" style="justify-content:center;padding:10px">Aplicar minhas cores</button><div class="note">Paletas da galeria: projeto aberto tinted-theming, licença MIT.</div></div></div>';
+  const cur=currentTheme()||{},cc=cur.custom||{accent:'#E3334E',bg:'#FFF3F5'};
+  $('#modal').innerHTML='<div class="ov" data-action="closeov"><div class="sheet" role="dialog" aria-modal="true" aria-label="Tema"><div class="row" style="margin:0;justify-content:space-between"><h2>Tema</h2><button class="btn" data-action="close">Fechar</button></div><div class="note">Cada um escolhe o seu. O tema fica salvo na sua conta.</div>'
+  +'<label class="field" for="g-q">Procurar entre '+PALETAS.length+' paletas<input id="g-q" type="search" value="'+esc(gal.q)+'"></label><div class="chips" id="gfil"></div><div class="themes" id="gal"></div><h3 style="font-size:1.05rem">Cores livres</h3><div class="colors"><label class="field" for="t-acc">Destaque<input id="t-acc" type="color" value="'+cc.accent+'"></label><label class="field" for="t-bg">Fundo<input id="t-bg" type="color" value="'+cc.bg+'"></label></div><button class="btn primary" data-action="savecustom" style="justify-content:center;padding:10px">Aplicar minhas cores</button><button class="linkb" data-action="settheme" data-v="" style="align-self:center">Voltar às cores originais do app</button><div class="note">Paletas da galeria: projeto aberto tinted-theming, licença MIT.</div></div></div>';
   drawGal();
 }
 let gal={q:'',v:'',n:24};
@@ -1180,8 +1174,8 @@ async function lerTakeout(files){
     }catch(e){ruim=f.name}
   }
   const tem=new Set(state.items.map(i=>norm(i.name))),vistos=new Set();
-  ls.forEach(l=>{l.its=l.its.filter(x=>{const k=norm(x.name)+'|'+x.url;if(vistos.has(k))return false;vistos.add(k);x.dup=tem.has(norm(x.name));x.longe=x.lat!=null&&(x.lat<-24.2||x.lat>-23.1||x.lng<-47.3||x.lng>-46.1);return true})});
-  imp={ls:ls.filter(l=>l.its.length),q:''};if(!$('#inote'))return;
+  ls.forEach(l=>{l.its=l.its.filter(x=>{const k=norm(x.name)+'|'+x.url;if(vistos.has(k))return false;vistos.add(k);x.dup=tem.has(norm(x.name));x.cl=classeLugar(x);x.longe=x.lat!=null&&(x.lat<-24.2||x.lat>-23.1||x.lng<-47.3||x.lng>-46.1);return true})});
+  imp={ls:ls.filter(l=>l.its.length),q:'',f:''};imp.f=(IMPF.find(f=>f[0]&&f[0]!=='s'&&imp.ls.some(l=>l.its.some(x=>x.cl===f[0])))||[''])[0];if(!$('#inote'))return;
   n.textContent=imp.ls.length?'':ruim?'Não consegui abrir '+ruim+'. Baixe de novo no Takeout.':'Não achei lugares salvos nesse arquivo. No Takeout, marque a opção Salvos.';
   drawImp();
 }
@@ -1190,11 +1184,12 @@ function drawImp(){
   const el=$('#ibody');if(!el||!imp)return;const q=norm(imp.q);
   $('#ibusca').hidden=$('#ifim').hidden=!imp.ls.length;
   el.innerHTML=imp.ls.map((l,a)=>{
-    const v=l.its.map((x,b)=>[x,b]).filter(([x])=>!q||norm(x.name).includes(q));if(!v.length)return '';
-    return '<details class="implist"'+(imp.ls.length===1||q||l.ab?' open':'')+' data-l="'+a+'"><summary><b>'+esc(l.n)+'</b> <span class="note">'+l.its.length+(l.its.length===1?' lugar':' lugares')+'</span></summary><button class="linkb" data-action="imptodos" data-n="'+a+'">Marcar ou desmarcar todos</button>'
+    const v=l.its.map((x,b)=>[x,b]).filter(([x])=>impVe(x));if(!v.length)return '';
+    return '<details class="implist"'+(imp.ls.length===1||q||l.ab||imp.ls.reduce((n,y)=>n+y.its.filter(impVe).length,0)<=60?' open':'')+' data-l="'+a+'"><summary><b>'+esc(l.n)+'</b> <span class="note">'+v.length+(v.length===1?' lugar':' lugares')+'</span></summary><button class="linkb" data-action="imptodos" data-n="'+a+'">Marcar ou desmarcar todos</button>'
     +v.map(([x,b])=>'<label><input type="checkbox" data-imp="'+a+'.'+b+'"'+(x.sel?' checked':'')+(x.dup?' disabled':'')+'><span>'+esc(x.name)+(x.dup?' <span class="note">já está no app</span>':x.longe?' <span class="note">fora da Grande SP</span>':'')+(x.note?'<br><span class="note">'+esc(x.note.slice(0,120))+'</span>':'')+'</span></label>').join('')+'</details>';
   }).join('')||(imp.ls.length?'<div class="note">Nenhum lugar com esse nome.</div>':'');
-  const cr=impRoles().length;if(cr&&!q)el.insertAdjacentHTML('afterbegin','<button class="btn" data-action="improles" style="justify-content:center">'+ic('star')+'Marcar os '+cr+' com cara de rolê</button>');
+const tot=imp.ls.flatMap(l=>l.its);
+  if(tot.length&&!q)el.insertAdjacentHTML('afterbegin','<div class="chips">'+IMPF.map(f=>[f,tot.filter(x=>!f[0]||x.cl===f[0]).length]).filter(f=>f[1]).map(([f,n])=>'<button class="chip" data-action="impf" data-v="'+f[0]+'" aria-pressed="'+(imp.f===f[0])+'">'+f[1]+' ('+n+')</button>').join('')+'</div><div class="note">Separado pelo nome do lugar, então pode errar. Dê uma olhada em Em dúvida.</div>');
   impCount();
 }
 function impCount(){const n=impSel().length,b=$('#igo');if(b){b.disabled=!n||impBusy;b.textContent=n?'Importar '+n+(n===1?' lugar':' lugares'):'Marque os lugares que quer trazer'}}
@@ -1207,9 +1202,11 @@ function openImp(){
   +'<div id="ifim" class="thumbs" hidden><label class="field" for="i-tipo">Tipo, quando o nome não deixar claro<select id="i-tipo">'+TYPES.map(t=>'<option value="'+t.id+'"'+(t.id==='bar'?' selected':'')+'>'+t.l+'</option>').join('')+'</select></label><button class="btn primary" id="igo" data-action="impgo" style="justify-content:center;padding:12px"></button></div></div></div>';
 }
 // no Maps muita gente guarda trabalho e serviço junto com passeio
-const SERVICO=/\b(ubs|ama|upa|cras|creas|caps|emef|emei|cei|ceu|escolas?|col[eé]gio|faculdade|hospital|cl[ií]nica|conselho|delegacia|distrito|assist[eê]ncia|unidade|instituto|refer[eê]ncia|cidadania)(?![a-zà-ú])/i;
-const caraDeRole=n=>!SERVICO.test(n)&&tipoLugar(n,'')!=='';
-const impRoles=()=>imp?imp.ls.flatMap(l=>l.its.filter(x=>!x.dup&&!x.longe&&caraDeRole(x.name))):[];
+const SERVICO=/\b(ubs|ama|upa|cras|creas|caps|emef|emei|cei|ceu|escolas?|col[eé]gio|faculdade|hospital|cl[ií]nica|conselho|delegacia|distrito|assist[eê]ncia|unidade|instituto|refer[eê]ncia|cidadania|educa[çc][aã]o|school|kumon|creche|ber[çc][aá]rio|cart[oó]rio|banco|poupatempo)(?![a-zà-ú])/i;
+// r: provável rolê, d: em dúvida, s: trabalho, serviço ou endereço solto
+const IMPF=[['r','Prováveis rolês'],['d','Em dúvida'],['s','Trabalho e serviços'],['','Todos']];
+const classeLugar=x=>SERVICO.test(x.name)||/^(r\.|rua|av\.?|avenida|al\.|alameda|estrada|travessa|rodovia)\s/i.test(x.name)||/^(trabalho|trampo|casa)$/i.test(x.note)?'s':tipoLugar(x.name,'')?'r':'d';
+const impVe=x=>imp.q?norm(x.name).includes(norm(imp.q)):!imp.f||x.cl===imp.f;
 const tipoLugar=(x,d)=>{const k=[[/brech[oó]/i,'brecho'],[/sebo|livraria|livros/i,'sebo'],[/caf[eé]|coffee|cafeteria|padaria/i,'cafe'],[/biblioteca/i,'sebo'],[/\b(sp)?cine(ma|clube|mateca)?\b/i,'cinema'],[/teatro|theatro/i,'teatro'],[/museu|galeria|pinacoteca|exposi|memorial|cultural?\b|\bsesc\b/i,'exposicao'],[/trilha|mirante|cachoeira/i,'caminhada'],[/parque|jardim bot|horto|pra[çc]a/i,'parque'],[/feira|mercad[aã]o/i,'feira'],[/\bbar\b|boteco|restaurante|pizz|burg|sushi|cantina|cervejaria|choperia/i,'bar']].find(r=>r[0].test(x));return k?k[1]:d};
 async function impGo(){
   const sel=impSel();if(!sel.length||impBusy)return;impBusy=true;impCount();
@@ -2183,7 +2180,7 @@ document.addEventListener('click',e=>{
     case 'fclear':state.types=[];state.status=[];state.price='';state.maxMin=120;render();break;
     case 'savehome':saveHome();break;
     case 'theme':openTheme();break;
-    case 'settheme':saveTheme({preset:v});break;
+    case 'settheme':saveTheme({preset:'original'});break;
     case 'setbase':saveTheme({base:v});break;
     case 'gfil':gal.v=v;gal.n=24;drawGal();break;
     case 'gmais':gal.n+=24;drawGal();break;
@@ -2200,7 +2197,7 @@ document.addEventListener('click',e=>{
     case 'agora':loadAgenda();render();break;
     case 'imp':openImp();break;
     case 'impgo':impGo();break;
-    case 'imptodos':{const l=imp.ls[+el.dataset.n],q=norm(imp.q),v=l.its.filter(x=>!x.dup&&(!q||norm(x.name).includes(q))),on=!v.every(x=>x.sel);v.forEach(x=>{x.sel=on});l.ab=true;drawImp();break}
+    case 'imptodos':{const l=imp.ls[+el.dataset.n],v=l.its.filter(x=>!x.dup&&impVe(x)),on=!v.every(x=>x.sel);v.forEach(x=>{x.sel=on});l.ab=true;drawImp();break}
     case 'mapa':state.mapa=v;state.sel=null;render();break;
     case 'luzver':verLuz(v);break;
     case 'luzadd':openAdd();$('#f-bairro').value=v;break;
@@ -2210,7 +2207,7 @@ document.addEventListener('click',e=>{
     case 'ndnao':state.nd.pizza=true;render();break;
     case 'ndsair':state.nd=null;render();break;
     case 'ndlem':openLem();$('#l-txt').value='Noite de pizza em casa';break;
-    case 'improles':impRoles().forEach(x=>x.sel=true);imp.ls.forEach(l=>l.ab=l.its.some(x=>x.sel));drawImp();break;
+    case 'impf':imp.f=v;drawImp();break;
     case 'surpnew':openSurp();break;
     case 'surprole':state.open=null;openSurp(null,id);break;
     case 'surpver':openSurp(state.surp.find(x=>x.id===id));break;

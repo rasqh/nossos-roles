@@ -30,6 +30,7 @@ Diário do projeto. Se uma conversa se perder, comece por aqui.
 | Emenda | Liga rolês que dão para fazer juntos, até 2,5 km. Funciona sem data: quando um é marcado, o outro vai junto |
 | Plano B | Uma reserva para cada rolê, com troca em um toque |
 | Preencher pelo link | Chave configurada e testada com um TikTok real |
+| Modo demonstração | Link com `?demo` no fim, ou o botão na tela de entrada. Casal inventado, tudo em memória, sem conexão com o Supabase |
 
 ## Decisões
 
@@ -38,6 +39,7 @@ Diário do projeto. Se uma conversa se perder, comece por aqui.
 - O IMS ficou de fora do Descobrir porque a agenda não diz a cidade.
 - A chave do Supadata fica no segredo `SUPADATA_API_KEY` das Edge Functions. Nunca neste repositório, que é público.
 
+- Para mostrar o app, usar a demonstração. Nunca criar conta para outra pessoa: hoje, quem está logado vê e edita tudo.
 - O Mural não espelha mais a Lista. Uma foto de um dia legal vale tanto quanto a de um rolê.
 - O mapa acende em vez de raspar. A versão raspadinha foi descartada.
 - Na emenda, o que importa é a distância, não a data. Muitos rolês, como cafés, nunca têm data.
@@ -54,6 +56,7 @@ Diário do projeto. Se uma conversa se perder, comece por aqui.
 - [ ] Sesc e casas de show nas sugestões do Descobrir
 - [ ] Comprimir os vídeos antes de subir
 - [ ] Tempos de deslocamento reais, e não por distância
+- [ ] Decidir se outros casais vão poder usar, com um espaço separado para cada um
 - [ ] Instalar no celular como aplicativo
 
 ## Para refazer o banco

@@ -2370,7 +2370,7 @@ document.addEventListener('click',e=>{
     case 'tab':state.nd=null;state.marcando=false;state.view=v;state.sel=null;render();window.scrollTo(0,0);break;
     case 'login':doLogin();break;
     case 'troca':SB.troca();break;
-    case 'logout':(DEMO||!state.avOk?Promise.resolve():avDesliga().catch(()=>{})).then(()=>SB.auth.signOut());break;
+    case 'logout':(DEMO||!state.avOk?Promise.resolve():avDesliga().catch(()=>{})).then(()=>SB.auth.signOut({scope:'local'}));break;
     case 'avver':openAvisos();break;
     case 'avnao':LS.setItem('nr-av','1');render();break;
     case 'avon':avLiga();break;

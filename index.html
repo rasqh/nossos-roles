@@ -141,6 +141,9 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .nav button .ic{width:22px;height:22px}
 .nav button[aria-current="page"]{background:var(--soft);color:var(--accent)}
 .fab{position:fixed;z-index:21;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(76px + env(safe-area-inset-bottom,0px));width:56px;height:56px;border-radius:50%;border:2px solid var(--line);background:var(--accent);color:var(--accent-ink);box-shadow:3px 3px 0 var(--line);display:grid;place-items:center}
+#presente{position:fixed;z-index:21;right:calc(18px + env(safe-area-inset-right,0px));bottom:calc(142px + env(safe-area-inset-bottom,0px));width:52px;height:52px;border-radius:50%;border:2px solid var(--line);background:#8A4FD0;color:#fff;box-shadow:3px 3px 0 var(--line);display:grid;place-items:center}#presente .ic{width:26px;height:26px}#presente i{position:absolute;top:-6px;right:-6px;min-width:22px;height:22px;border-radius:11px;border:2px solid var(--line);background:#FFD76A;color:#2A2131;font:800 .78rem/18px var(--text);text-align:center}
+#presente.chama{animation:balanca 2.6s ease-in-out infinite}@keyframes balanca{0%,60%,100%{transform:none}66%,78%{transform:rotate(-12deg) scale(1.08)}72%,84%{transform:rotate(12deg) scale(1.08)}}
+.laco .ic{width:64px;height:64px;stroke-width:1.6}.revela .btn:not(.primary){color:var(--ink)}@media (prefers-reduced-motion:reduce){#presente.chama{animation:none}}
 .fab .ic{width:28px;height:28px;stroke-width:2.4}
 .ov{position:fixed;inset:0;z-index:40;background:rgba(20,10,25,.55);display:flex;align-items:flex-end;justify-content:center}
 .sheet{background:var(--bg);width:100%;max-width:560px;max-height:90%;overflow:auto;border:2px solid var(--line);border-bottom:0;border-radius:22px 22px 0 0;padding:16px max(16px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:12px}
@@ -167,7 +170,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 body{margin:0}
 [hidden]{display:none!important}
 img{max-width:100%}
-body.out .nav,body.out .fab,body.out .ver{display:none}
+body.out .nav,body.out .fab,body.out #presente,body.out .ver{display:none}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:999px;font-weight:800;font-size:.85rem;z-index:60;max-width:90%;text-align:center}
 .login{max-width:380px;margin:24px auto;display:flex;flex-direction:column;gap:12px;background:var(--surface);border:2px solid var(--line);border-radius:18px;padding:18px;box-shadow:3px 3px 0 var(--line)}
 .userbox{display:flex;align-items:center;gap:8px;font-weight:800;font-size:.85rem;flex-wrap:wrap;justify-content:flex-end}
@@ -265,6 +268,8 @@ a.btn{text-decoration:none}a.btn:not(.primary){color:var(--ink)}
 <symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM6 11a6 6 0 0 0 12 0M12 17v4"/></symbol>
 <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l1-5L16 4l4 4L9 19z"/></symbol>
 <symbol id="i-bat" viewBox="0 0 24 24"><path d="M3 8h15v8H3zM21 11v2M6 11v2"/></symbol>
+<symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15 9c-.6-1-1.700-1.500-3-1.500-1.700 0-3 .8-3 2.200 0 3 6 1.600 6 4.600 0 1.400-1.300 2.200-3 2.200-1.400 0-2.600-.6-3.200-1.600M12 5.500v13"/></symbol>
+<symbol id="i-gift" viewBox="0 0 24 24"><path d="M4 11h16v10H4zM3 7h18v4H3zM12 7v14M12 7c-2 0-5-.8-5-3 0-1.200.9-2 2-2 2 0 3 3 3 5zM12 7c2 0 5-.8 5-3 0-1.200-.9-2-2-2-2 0-3 3-3 5z"/></symbol>
 <symbol id="i-mail" viewBox="0 0 24 24"><path d="M3 6h18v13H3zM3 7l9 7 9-7"/></symbol>
 <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 21h4"/></symbol>
 </defs></svg>
@@ -282,6 +287,7 @@ a.btn{text-decoration:none}a.btn:not(.primary){color:var(--ink)}
   <button class="ver" data-action="todo">v0.5 beta · * o que ainda falta</button>
 </div>
 
+<button id="presente" data-action="presente" hidden aria-label="Surpresas"><svg class="ic"><use href="#i-gift"/></svg><i hidden></i></button>
 <button class="fab" data-action="add" aria-label="Adicionar"><svg class="ic"><use href="#i-plus"/></svg></button>
 <nav class="nav" id="nav" aria-label="Seções"></nav>
 <div id="modal"></div>
@@ -366,7 +372,7 @@ function demoSB(){
       {id:'l8',created_at:em(80),user_id:B,autor:P2,tipo:'objeto',texto:'Primeiro museu juntos',midia:'foto',path:'museu.jpg',dia:ha(80),rolezinho_id:'d11'},
       {id:'l9',created_at:em(60),user_id:B,autor:P2,tipo:'promessa',texto:'Tomar café num lugar novo',midia:'foto',path:'cafe.jpg',dia:ha(60),abre_em:ha(29),status:'cumprida'}],
     aparelhos:[],surpresas:[{id:'s1',user_id:B,autor:P2,dia:addDays(ate(6)+7),horario:'19:00',dica:'Vá com roupa confortável e com fome.',nome:'Aula de culinária a dois',tipo:'workshop',place:'Cozinha inventada, 12',bairro:'Pinheiros',recado:'Hoje quem cozinha é a gente!',revela_em:new Date(addDays(ate(6)+7)+'T18:00').toISOString(),resposta:null},{id:'s2',user_id:C,autor:P1,dia:addDays(1),horario:'20:00',dica:'Leve um casaco.',nome:'Cinema ao ar livre',tipo:'cinema',place:'Praça inventada',bairro:'Vila Mariana',lat:-23.589,lng:-46.634,recado:'Já separei a manta e a pipoca.',revela_em:em(1),resposta:'topo'}].map(x=>Object.assign({created_at:em(2),price:'?',price_val:null,link:null,lat:null,lng:null,rolezinho_id:null,aberta_em:null},x)),
-    gastos:[['d10',10,3200,'Pipoca e suco',C],['d8',24,8650,'Guiozas',null],['d12',33,14980,'Rodízio',C],['d12',33,2450,'Transporte',B],['d9',52,1800,'Água de coco',B],['d11',80,6400,'Lanche',null],['d13',110,5500,'Jantar depois da peça',B],['d5',3,12000,'Ingressos',null]].map((x,i)=>({id:'q'+i,created_at:em(x[1]),user_id:C,autor:P1,rolezinho_id:x[0],dia:ha(x[1]),centavos:x[2],descricao:x[3],pago_por:x[4]?nome[x[4]]:null})),
+    gastos:[[10,3200,'Comida: Pipoca e suco',C],[3,12000,'Ingresso: Girassol Elétrico',null],[8,2790,'Transporte: Uber na volta',B],[5,8990,'Presente: Aniversário da Lu',null],[24,8650,'Comida: Guiozas',null],[33,14980,'Comida: Rodízio',C],[33,2450,'Transporte:',B],[52,1800,'Comida: Água de coco',B],[80,6400,'Comida: Lanche',null],[110,5500,'Comida: Jantar depois da peça',B]].map((x,i)=>({id:'q'+i,created_at:em(x[0]),user_id:C,autor:P1,rolezinho_id:null,dia:ha(x[0]),centavos:x[1],descricao:x[2],pago_por:x[3]?nome[x[3]]:null})),
     livres:[[B,sab,'mtn'],[C,sab,'mt'],[B,dom,'tn'],[C,dom,'mtn'],[C,addDays(ate(6)+7),'mtn']].map(x=>({user_id:x[0],autor:nome[x[0]],dia:x[1],periodos:[...x[2]]}))
   };
   DB.lembrancas=DB.lembrancas.map(l=>Object.assign({midia:null,path:null,link:null,dia:null,rolezinho_id:null,abre_em:null,status:'guardada'},l));
@@ -400,12 +406,12 @@ function demoSB(){
     auth:{getSession:async()=>({data:{session:{user:user()}}}),onAuthStateChange(){},updateUser:async o=>{Object.assign(meta[eu],o.data);return {error:null}},signOut:async()=>{location.href=location.pathname}}};
 }
 const SB=DEMO?demoSB():supabase.createClient('https://oqdirzumtwisqmvlaare.supabase.co','sb_publishable_uPHjYFqHPkKUEGqLIib3vA_BnKYElkq');
-let state={surp:[],lacr:[],surpErr:'',gastos:[],gasErr:'',livres:[],livErr:'',marcando:false,mapa:'pinos',nd:null,lem:[],tranc:[],lemErr:'',promId:null,aba:'sug',radar:[],radarErr:'',confirmRad:false,dq:'14',dgratis:false,dperto:false,dn:12,posts:[],drafts:{},confirmPost:null,feed:[],show18:false,homes:{},editHome:false,mapView:null,items:[],loaded:false,session:null,who:'',view:'lista',fopen:false,types:[],status:[],price:'',maxKm:40,sel:null,month:{y:today.getFullYear(),m:today.getMonth()},day:null,pick:null,open:null,confirmDel:null};
+let state={gmes:{y:new Date().getFullYear(),m:new Date().getMonth()},avOk:false,surp:[],lacr:[],surpErr:'',gastos:[],gasErr:'',livres:[],livErr:'',marcando:false,mapa:'pinos',nd:null,lem:[],tranc:[],lemErr:'',promId:null,aba:'sug',radar:[],radarErr:'',confirmRad:false,dq:'14',dgratis:false,dperto:false,dn:12,posts:[],drafts:{},confirmPost:null,feed:[],show18:false,homes:{},editHome:false,mapView:null,items:[],loaded:false,session:null,who:'',view:'lista',fopen:false,types:[],status:[],price:'',maxKm:40,sel:null,month:{y:today.getFullYear(),m:today.getMonth()},day:null,pick:null,open:null,confirmDel:null};
 let tt;function toast(m){let el=$('#toast');if(!el){el=document.createElement('div');el.id='toast';el.className='toast';document.body.appendChild(el)}el.textContent=m;el.hidden=false;clearTimeout(tt);tt=setTimeout(()=>{el.hidden=true},3800)}
 const GEO={'pinheiros':[-23.5667,-46.6917],'vila madalena':[-23.5528,-46.6914],'consolação':[-23.5534,-46.6563],'consolacao':[-23.5534,-46.6563],'santa cecília':[-23.5393,-46.6522],'santa cecilia':[-23.5393,-46.6522],'barra funda':[-23.5266,-46.6665],'perdizes':[-23.5336,-46.6783],'morumbi':[-23.6,-46.723],'paulista':[-23.5614,-46.6559],'centro':[-23.5505,-46.6333],'bixiga':[-23.5565,-46.6469],'liberdade':[-23.5586,-46.635],'ibirapuera':[-23.5874,-46.6576],'vila mariana':[-23.589,-46.634],'cidade universitária':[-23.5614,-46.7316],'usp':[-23.5614,-46.7316],'guarulhos':[-23.4543,-46.5333],'santo andré':[-23.6639,-46.5383],'são bernardo':[-23.6914,-46.5646],'são caetano':[-23.6229,-46.5548]};
 function approx(row){const low=((row.bairro||'')+' '+(row.place||'')).toLowerCase();for(const b in GEO){if(low.includes(b))return GEO[b]}return [-23.5505,-46.6333]}
 async function load(){
-  const [r,a,c,fd,ps,cm,ck,rd,lm,lt,lv,sp,sl,gs]=await Promise.all([SB.from('rolezinhos').select('*').order('created_at',{ascending:false}),SB.from('avaliacoes').select('*'),SB.from('casas').select('*'),SB.from('feed').select('*').order('data',{ascending:true,nullsFirst:false}),SB.from('posts').select('*').order('created_at',{ascending:false}).limit(200),SB.from('comentarios').select('*').order('created_at',{ascending:true}),SB.from('curtidas').select('*'),SB.from('radar').select('*').order('nome'),SB.from('lembrancas').select('*').order('created_at',{ascending:false}).limit(500),SB.rpc('lembrancas_trancadas'),SB.from('livres').select('*').gte('dia',iso(today)),SB.from('surpresas').select('*').order('dia'),SB.rpc('surpresas_lacradas'),SB.from('gastos').select('*').order('created_at',{ascending:false}).limit(2000)]);
+  const [r,a,c,fd,ps,cm,ck,rd,lm,lt,lv,sp,sl,gs,ap]=await Promise.all([SB.from('rolezinhos').select('*').order('created_at',{ascending:false}),SB.from('avaliacoes').select('*'),SB.from('casas').select('*'),SB.from('feed').select('*').order('data',{ascending:true,nullsFirst:false}),SB.from('posts').select('*').order('created_at',{ascending:false}).limit(200),SB.from('comentarios').select('*').order('created_at',{ascending:true}),SB.from('curtidas').select('*'),SB.from('radar').select('*').order('nome'),SB.from('lembrancas').select('*').order('created_at',{ascending:false}).limit(500),SB.rpc('lembrancas_trancadas'),SB.from('livres').select('*').gte('dia',iso(today)),SB.from('surpresas').select('*').order('dia'),SB.rpc('surpresas_lacradas'),SB.from('gastos').select('*').order('created_at',{ascending:false}).limit(2000),SB.from('aparelhos').select('endpoint').limit(1)]);
   if(r.error||a.error){toast(navigator.onLine===false?'Sem internet. Quando voltar, eu carrego.':'Não consegui carregar: '+(r.error||a.error).message);const el=$('#results');if(el&&!state.loaded)el.innerHTML='<div class="empty">Ainda não consegui carregar os rolês. <button class="btn" data-action="denovo">Tentar de novo</button></div>';return}
   const rat={};a.data.forEach(x=>{(rat[x.rolezinho_id]=rat[x.rolezinho_id]||{})[x.autor||'?']={n:x.nota||0,c:x.comentario||''}});
   const luzA=JSON.stringify(state.items.map(i=>[i.id,i.status,i.bairro,i.lat,i.lng]));
@@ -415,7 +421,7 @@ async function load(){
   const lemA=JSON.stringify([state.lem,state.tranc]);state.lem=lm.data||[];state.tranc=lt.data||[];state.lemErr=(lm.error||lt.error||{}).message||'';
   const lemIgual=state.loaded&&lemA===JSON.stringify([state.lem,state.tranc]);await signAll(state.lem.map(l=>l.path).filter(Boolean),'lembrancas');
   state.livres=lv.data||[];state.livErr=lv.error?lv.error.message:'';
-  state.surp=sp.data||[];state.lacr=sl.data||[];state.surpErr=(sp.error||sl.error||{}).message||'';state.gastos=gs.data||[];state.gasErr=gs.error?gs.error.message:'';marcaHora();
+  state.surp=sp.data||[];state.lacr=sl.data||[];state.surpErr=(sp.error||sl.error||{}).message||'';state.gastos=gs.data||[];state.gasErr=gs.error?gs.error.message:'';if(state.avOk!==!ap.error){state.avOk=!ap.error;caixa()}marcaHora();
   state.radar=rd.data||[];state.radarErr=rd.error?rd.error.message:'';
   const before=state.loaded?state.posts.map(p=>p.id).join():null;
   if(ps.error||cm.error||ck.error)toast('Não consegui carregar o feed: '+(ps.error||cm.error||ck.error).message);
@@ -444,9 +450,10 @@ function renderWho(){
   $('#main').innerHTML='<div class="login"><h2>Quem é você?</h2><div class="note">Só para aparecer o nome certo nas notas e nos rolês que você salvar.</div><div class="pick2">'+PEOPLE.map(n=>'<button class="btn" data-action="iam" data-n="'+n+'" style="justify-content:center;padding:12px">'+n+'</button>').join('')+'</div></div>';
 }
 async function iam(n){const {error}=await SB.auth.updateUser({data:{nome:n}});if(error){toast('Não consegui salvar seu nome.');return}enter(n)}
+function caixa(){$('#userbox').innerHTML='Oi, '+esc(state.who)+(DEMO?' <button class="btn" data-action="troca">Ver como '+esc(outro())+'</button>':'')+(state.avOk?' <button class="btn" data-action="avver">Avisos</button>':'')+' <button class="btn" data-action="theme">Tema</button> <button class="btn" data-action="logout">Sair</button>'}
 function enter(n){
   state.who=n;applyTheme(currentTheme());
-  $('#userbox').innerHTML='Oi, '+esc(n)+(DEMO?' <button class="btn" data-action="troca">Ver como '+esc(outro())+'</button>':'')+(AVISOS_NO_AR?' <button class="btn" data-action="avver">Avisos</button>':'')+' <button class="btn" data-action="theme">Tema</button> <button class="btn" data-action="logout">Sair</button>';
+  caixa();
   subscribe();render();load().then(()=>{if(irDepois){const v=irDepois;irDepois='';irPara(v)}abreRecebido()});
 }
 async function onSession(s){
@@ -1034,8 +1041,8 @@ async function sendPost(){
   if(err){if(up.length)await box.remove(up.map(x=>x.path));if(go)go.disabled=false;say('Não consegui postar: '+err);return}
   clearComp();state.view='feed';closeModal();toast('Postado!');await load();
 }
-const TODO=['Avisos no celular','Neste dia: o que vocês fizeram um ano atrás','Programação do Sesc e casas de show no Descobrir','Comprimir os vídeos antes de subir, para caber mais','Outros casais usando, cada um no seu espaço'];
-const FEITO=['Botão Rotas, com Google Maps, Waze, Moovit e Uber','Instalar no celular como aplicativo','Convite surpresa, na Agenda','Quanto gastamos, em cada rolê e na Agenda','Modo demonstração, com um casal inventado','Dia livre, na Agenda','Emenda e Plano B, dentro de cada rolê','Mapa que acende a cada bairro visitado','Modo sem energia','Feed com fotos, vídeos, curtidas e comentários','Edição de rolês','Mural livre, com lembranças, promessas de bar e cápsulas','Descobrir com agendas lidas direto dos sites','Lista A gente segue, para feiras e festivais','Importação dos Salvos do Google Maps','Galeria com 370 temas','Preencher um rolê pelo link do TikTok ou Instagram'];
+const TODO=['Avisos no celular','Retrospectiva do mês e do ano','Neste dia: o que vocês fizeram um ano atrás','Programação do Sesc e casas de show no Descobrir','Comprimir os vídeos antes de subir, para caber mais','Outros casais usando, cada um no seu espaço'];
+const FEITO=['Botão Rotas, com Google Maps, Waze, Moovit e Uber','Instalar no celular como aplicativo','Convite surpresa, com presente','Aba de gastos','Modo demonstração, com um casal inventado','Dia livre, na Agenda','Emenda e Plano B, dentro de cada rolê','Mapa que acende a cada bairro visitado','Modo sem energia','Feed com fotos, vídeos, curtidas e comentários','Edição de rolês','Mural livre, com lembranças, promessas de bar e cápsulas','Descobrir com agendas lidas direto dos sites','Lista A gente segue, para feiras e festivais','Importação dos Salvos do Google Maps','Galeria com 370 temas','Preencher um rolê pelo link do TikTok ou Instagram'];
 function openTodo(){$('#modal').innerHTML='<div class="ov" data-action="closeov"><div class="sheet" role="dialog" aria-modal="true" aria-label="O que ainda falta"><div class="row" style="margin:0;justify-content:space-between"><h2>* O que ainda falta</h2><button class="btn" data-action="close">Fechar</button></div>'+(APP?'':'<button class="btn" data-action="instalar" style="align-self:flex-start">Instalar no celular</button>')+'<ul class="todo">'+TODO.map(t=>'<li>'+t+'</li>').join('')+'</ul><h2>O que já entrou</h2><ul class="todo feito">'+FEITO.map(t=>'<li>'+t+'</li>').join('')+'</ul></div></div>'}
 
 // ---------- descobrir
@@ -1231,7 +1238,7 @@ async function impGo(){
 const instaURL=x=>{x=String(x||'').trim();if(/^https?:\/\//i.test(x))return x;x=x.replace(/^@/,'').replace(/^(www\.)?instagram\.com\//i,'').split(/[\/?#]/)[0];return /^[a-z0-9._]{1,30}$/i.test(x)?'https://www.instagram.com/'+x+'/':''};
 const radProx=r=>r.proxima&&r.proxima>=iso(today)?r.proxima:'';
 const radSalvo=r=>state.items.some(i=>i.status!=='fui'&&i.date===r.proxima&&norm(i.name)===norm(r.nome));
-function abasHTML(){return '<div class="seg" role="group" aria-label="Descobrir" style="grid-template-columns:1fr 1fr;margin-bottom:12px">'+[['sug','Sugestões'],['rad','A gente segue']].map(x=>'<button data-action="aba" data-v="'+x[0]+'" aria-pressed="'+(state.aba===x[0])+'">'+x[1]+'</button>').join('')+'</div>'}
+function abasHTML(){const so=state.view==='sorteio';return '<div class="seg" role="group" aria-label="Descobrir" style="grid-template-columns:1fr 1fr 1fr;margin-bottom:12px">'+[['sug','Sugestões'],['rad','A gente segue'],['sor','Sorteio']].map(x=>'<button data-action="aba" data-v="'+x[0]+'" aria-pressed="'+(so?x[0]==='sor':state.aba===x[0])+'">'+x[1]+'</button>').join('')+'</div>'}
 function radarHTML(){
   if(!state.loaded)return '<div class="empty">Carregando…</div>';
   if(state.radarErr)return '<div class="empty">Esta lista ainda não existe no banco. Falta rodar o radar.sql no Supabase.</div>';
@@ -1381,14 +1388,14 @@ const virouDia=()=>{const d=new Date();if(iso(d)!==iso(today)&&!$('#modal').inne
 addEventListener('online',()=>{if(state.session)load()});
 
 // ---------- avisos no celular
-const AVISOS_NO_AR=false; // vira true depois de rodar o avisos.sql
+// state.avOk: a tabela aparelhos existe no banco
 const AVOK='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
 let avBusy=false;
 const avReg=async()=>{const r=await navigator.serviceWorker.getRegistration();return r?navigator.serviceWorker.ready:null};
 const avSub=async()=>{if(!AVOK)return null;const r=await avReg();return r?r.pushManager.getSubscription():null};
 const avFn=async acao=>{const {data,error}=await SB.functions.invoke('avisar',{body:{acao}});if(error||!data||data.erro)throw new Error((data&&data.erro)||'o servidor não respondeu');return data};
 function avisoAv(){
-  if(!AVISOS_NO_AR||!APP||!AVOK||Notification.permission!=='default')return '';let v=null;try{v=LS.getItem('nr-av')}catch(e){}if(v)return '';
+  if(!state.avOk||!APP||!AVOK||Notification.permission!=='default')return '';let v=null;try{v=LS.getItem('nr-av')}catch(e){}if(v)return '';
   return '<div class="demo"><b>Quer receber avisos?</b> Rolê de amanhã, convite surpresa e cápsula que destrancou.<div class="acts"><button class="btn primary" data-action="avver">Quero</button><button class="btn" data-action="avnao">Agora não</button></div></div>';
 }
 async function openAvisos(){
@@ -1421,7 +1428,7 @@ async function avLiga(){
   }catch(e){avBusy=false;n('Não consegui ligar: '+e.message)}
 }
 async function avDesliga(){const s=await avSub().catch(()=>null);if(s){await SB.from('aparelhos').delete().eq('endpoint',s.endpoint);await s.unsubscribe().catch(()=>{})}}
-const IRA=['feed','lista','mapa','descobrir','mural','agenda','sorteio'];
+const IRA=['feed','lista','mapa','descobrir','mural','agenda','gastos','sorteio'];
 function irPara(v){if(!IRA.includes(v))return;closeModal();state.view=v;state.nd=null;state.marcando=false;render();scrollTo(0,0);load()}
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(state.session&&e.data&&e.data.ir&&!$('#modal').innerHTML)irPara(e.data.ir)});
 let irDepois=(()=>{const q=new URLSearchParams(location.search),v=q.get('ir');if(v)history.replaceState(null,'',location.pathname+(DEMO?'?demo':''));return IRA.includes(v)?v:''})();
@@ -1538,8 +1545,8 @@ const priceText=i=>i.price==='gratis'?'Grátis':i.price==='pago'?(i.priceVal?'R$
 const byId=id=>state.items.find(i=>i.id===id);
 const pass=i=>(!state.status.length||state.status.includes(i.status))&&(!state.types.length||state.types.includes(i.type))&&(!state.price||i.price===state.price)&&(state.maxKm>=40||longeKm(i)<=state.maxKm);
 
-const NAV=[['feed','cam','Feed'],['lista','list','Lista'],['mapa','map','Mapa'],['descobrir','compass','Descobrir'],['mural','pin','Mural'],['agenda','cal','Agenda'],['sorteio','dice','Sorteio']];
-function renderNav(){$('#nav').innerHTML=NAV.map(n=>'<button data-action="tab" data-v="'+n[0]+'"'+(state.view===n[0]?' aria-current="page"':'')+'>'+ic(n[1])+n[2]+'</button>').join('')}
+const NAV=[['feed','cam','Feed'],['lista','list','Lista'],['mapa','map','Mapa'],['descobrir','compass','Descobrir'],['mural','pin','Mural'],['agenda','cal','Agenda'],['gastos','coin','Gastos']];
+function renderNav(){$('#nav').innerHTML=NAV.map(n=>'<button data-action="tab" data-v="'+n[0]+'"'+(state.view===n[0]||(n[0]==='descobrir'&&state.view==='sorteio')?' aria-current="page"':'')+'>'+ic(n[1])+n[2]+'</button>').join('')}
 
 function remindersHTML(){
   const r=state.items.filter(i=>i.date&&i.status!=='fui'&&daysUntil(i.date)>=0&&daysUntil(i.date)<=7).sort((a,b)=>a.date<b.date?-1:1);
@@ -1806,7 +1813,7 @@ function agendaHTML(){
   }
   h+='</div>';
   if(!state.livErr)h+='<div class="legend"><span><i class="dot" style="background:#3D9BE0"></i>'+P1+' livre</span><span><i class="dot" style="background:#E0559B"></i>'+P2+' livre</span><span><i class="dot" style="background:var(--c4)"></i>Os dois livres</span>'+(surpLista().length?'<span><i class="dot" style="background:#8A4FD0"></i>Surpresa</span>':'')+'</div>';
-  if(mk)return h;h+=gastoAgenda();
+  if(mk)return h;
   if(state.day)return h+diaHTML(state.day);
   const dj=diasJuntos().slice(0,6);
   if(dj.length)h+='<h3 style="margin:16px 0 8px">Vocês dois livres</h3><div class="perto">'+dj.map(d=>'<button class="pitem" data-action="irdia" data-d="'+d+'" style="text-align:left"><b>'+diaTxt(d).replace(/^./,c=>c.toUpperCase())+'</b><span class="note">'+perTxt(juntos(d)).replace(/^./,c=>c.toUpperCase())+(temPlano(d)?' · Já tem rolê combinado':' · Ver o que cabe')+'</span></button>').join('')+'</div>';
@@ -1919,15 +1926,31 @@ const revTxt=x=>{const d=new Date(x);return diaTxt(iso(d))+', às '+hhmm(pad(d.g
 const surpDia=d=>state.surp.some(s=>s.dia===d&&!s.aberta_em)||state.lacr.some(s=>s.dia===d);
 const quando=s=>diaTxt(s.dia).replace(/^./,c=>c.toUpperCase())+', às '+hhmm(s.horario);
 const minhaS=s=>s.user_id===state.session.user.id,respTxt=r=>r==='topo'?'topou!':r==='nao'?'não pode nesse dia.':'ainda não respondeu.';
-function surpCard(s){
-  const lac=!s.nome,id='data-id="'+s.id+'"',pronta=!lac&&new Date(s.revela_em)<=new Date();
-  if(!lac&&minhaS(s))return '<div class="surp minha"><b>'+ic('mail')+' Sua surpresa para '+outro()+'</b><span>'+quando(s)+'. '+outro()+' '+respTxt(s.resposta)+(pronta?' Já dá para abrir o convite.':'')+'</span><div class="acts" style="margin:0"><button class="btn" data-action="surpver" '+id+'>Ver e mudar</button></div></div>';
-  const bt=(r,t)=>'<button class="btn'+(s.resposta===r?' primary':'')+'" data-action="surpresp" data-v="'+r+'" aria-pressed="'+(s.resposta===r)+'" '+id+'>'+t+'</button>';
-  return '<div class="surp"><b>'+ic('mail')+' '+esc(s.autor||outro())+' preparou uma surpresa</b><span style="font-size:1.1rem;font-weight:800">'+quando(s)+'</span>'+(s.dica?'<span>Dica: '+esc(s.dica)+'</span>':'')
-  +(pronta?'<button class="btn primary" data-action="surpabre" '+id+' style="justify-content:center;padding:12px">Abrir o convite</button>':'<span class="note" style="color:inherit">'+ic('lock')+' O convite abre '+revTxt(s.revela_em)+'</span><div class="acts" style="margin:0">'+bt('topo','Tô dentro')+bt('nao','Nesse dia não dá')+'</div>')+'</div>';
-}
+const prontaS=s=>!!s.nome&&new Date(s.revela_em)<=new Date(),souEu=s=>!!s.nome&&minhaS(s);
 const surpLista=d=>state.lacr.concat(state.surp.filter(s=>!s.aberta_em)).filter(s=>!d||s.dia===d).sort((a,b)=>a.dia.localeCompare(b.dia));
-const surpHTML=d=>surpLista(d).map(surpCard).join('');
+// na Agenda, só uma linha. O convite mesmo abre pelo presente
+const surpHTML=d=>surpLista(d).map(s=>'<button class="surp'+(souEu(s)?' minha':'')+'" data-action="presente" data-id="'+s.id+'" style="width:100%;text-align:left;font:inherit"><b>'+ic('gift')+' '+(souEu(s)?'Sua surpresa para '+outro():'Date surpresa')+'</b><span>Às '+hhmm(s.horario)+'. Toque para ver</span></button>').join('');
+// o presente flutua em todas as abas enquanto houver surpresa, e balança quando pede alguma coisa
+function presente(){
+  const el=$('#presente');if(!el)return;const l=state.session?surpLista():[],n=l.filter(s=>!souEu(s)&&(prontaS(s)||!s.resposta)).length;
+  el.hidden=!l.length;el.classList.toggle('chama',!!n);el.setAttribute('aria-label',n?'Você tem um date surpresa':'Surpresas');$('#presente i').textContent=n||'';$('#presente i').hidden=!n;
+}
+function openPresente(id){
+  const l=surpLista(),s=id?l.find(x=>x.id===id):l.find(x=>!souEu(x)&&(prontaS(x)||!x.resposta))||l[0];if(!s){closeModal();return}
+  const i=l.indexOf(s),at='data-id="'+s.id+'"',nav=l.length>1?'<div class="row" style="margin:0;justify-content:space-between"><button class="btn" data-action="presente" data-id="'+l[(i+l.length-1)%l.length].id+'" aria-label="Surpresa anterior">‹</button><span class="note">'+(i+1)+' de '+l.length+'</span><button class="btn" data-action="presente" data-id="'+l[(i+1)%l.length].id+'" aria-label="Próxima surpresa">›</button></div>':'';
+  let h;
+  if(souEu(s)){
+    const li=(a,b)=>b?'<dt>'+a+'</dt><dd>'+b+'</dd>':'';
+    h='<div class="row" style="margin:0;justify-content:space-between"><h2>Sua surpresa para '+outro()+'</h2><button class="btn" data-action="close">Fechar</button></div><div class="pitem" style="background:var(--c5);color:var(--chip-ink)"><b>'+(s.resposta==='topo'?outro()+' topou!':s.resposta==='nao'?outro()+' não pode nesse dia':outro()+' ainda não respondeu')+'</b><span>'+(prontaS(s)?'O convite já pode ser aberto.':'O convite abre '+revTxt(s.revela_em)+'.')+'</span></div>'
+    +'<h3 style="font-size:1.05rem">O plano</h3><dl class="kv">'+li('O quê',esc(s.nome))+li('Tipo',(TY[s.tipo]||{l:''}).l)+li('Quando',quando(s))+li('Onde',esc([s.place,s.bairro].filter(Boolean).join(' · ')))+li('Recado',esc(s.recado||''))+'</dl>'
+    +'<h3 style="font-size:1.05rem">O que '+outro()+' vê</h3><dl class="kv">'+li('Quando',quando(s))+li('Dica',esc(s.dica||'Nenhuma'))+'</dl><button class="btn primary" data-action="surpver" '+at+' style="justify-content:center">Mudar, liberar ou cancelar</button>';
+  }else{
+    const bt=(r,t)=>'<button class="btn'+(s.resposta===r?' primary':'')+'" data-action="surpresp" data-v="'+r+'" aria-pressed="'+(s.resposta===r)+'" '+at+'>'+t+'</button>';
+    h='<div class="revela"><span class="laco">'+ic('gift')+'</span><h2>'+esc(s.autor||outro())+' te convidou pra um date surpresa!</h2><b style="font-size:1.15rem">'+quando(s)+'</b>'+(s.dica?'<span>Dica: '+esc(s.dica)+'</span>':'')
+    +(prontaS(s)?'<button class="btn primary" data-action="surpabre" '+at+' style="padding:12px 22px">Abrir o presente</button>':'<span>'+ic('lock')+' O resto é segredo até '+revTxt(s.revela_em)+'</span><div class="acts" style="margin:6px 0 0;justify-content:center">'+bt('topo','Tô dentro')+bt('nao','Nesse dia não dá')+'</div>')+'</div><button class="btn" data-action="close" style="justify-content:center">Fechar</button>';
+  }
+  $('#modal').innerHTML='<div class="ov" data-action="closeov"><div class="sheet" role="dialog" aria-modal="true" aria-label="Date surpresa">'+h+nav+'</div></div>';
+}
 let surpT;
 function marcaHora(){ // a hora chegou com o app aberto: busca o convite
   clearTimeout(surpT);const p=state.lacr.map(s=>new Date(s.revela_em)-Date.now()).sort((a,b)=>a-b)[0];
@@ -1974,7 +1997,7 @@ async function surpDel(btn){
 }
 async function surpResp(id,r){
   const {data,error}=await SB.rpc('responder_surpresa',{qual:id,r});if(error||!data){toast('Não consegui responder.');return}
-  const s=state.lacr.concat(state.surp).find(x=>x.id===id);if(s)s.resposta=r;render();toast(r==='topo'?'Resposta enviada. Sem perguntas!':'Avisado que nesse dia não dá');
+  const s=state.lacr.concat(state.surp).find(x=>x.id===id);if(s)s.resposta=r;render();openPresente(id);toast(r==='topo'?'Resposta enviada. Sem perguntas!':'Avisado que nesse dia não dá');
 }
 async function surpAbre(id){
   if(surpBusy)return;const s=state.surp.find(x=>x.id===id);if(!s)return;surpBusy=true;
@@ -1991,46 +2014,49 @@ function centavos(t){
   t=String(t||'').replace(/r\$|\s/gi,'');if(/,/.test(t))t=t.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(t))t=t.replace(/\./g,'');
   return /^\d+(\.\d{1,2})?$/.test(t)?Math.round(+t*100):0;
 }
-const soma=l=>l.reduce((a,g)=>a+g.centavos,0),gDo=id=>state.gastos.filter(g=>g.rolezinho_id===id),gMes=k=>state.gastos.filter(g=>g.dia.slice(0,7)===k),pagoTxt=g=>g.pago_por?g.pago_por+' pagou':'Dividiram';
-const gNome=g=>{const r=byId(g.rolezinho_id);return r?(g.descricao&&g.descricao!==r.name?g.descricao+', '+r.name:r.name):g.descricao||'Gasto avulso'};
-const gLinha=(g,t)=>'<div class="gl"><span><b>'+esc(t)+'</b><br><span class="note">'+esc(pagoTxt(g))+' · '+fmtDate(g.dia)+'</span></span><b>'+reais(g.centavos)+'</b><button class="linkb" data-action="gasdel" data-id="'+g.id+'" aria-label="Apagar gasto">Apagar</button></div>';
-const gForm=(rid,dia)=>'<div class="grid2"><label class="field" for="g-val">Valor (R$)<input id="g-val" type="text" inputmode="decimal" placeholder="35,90"></label><label class="field" for="g-quem">Quem pagou<select id="g-quem"><option value="">Dividimos</option>'+PEOPLE.map(p=>'<option>'+p+'</option>').join('')+'</select></label></div><label class="field" for="g-desc">Com quê? (opcional)<input id="g-desc" type="text" maxlength="200" placeholder="Ingresso, jantar, transporte"></label>'+(rid?'':'<label class="field" for="g-dia">Dia<input id="g-dia" type="date" value="'+dia+'"></label>')+'<button class="btn" data-action="gassave" data-id="'+(rid||'')+'" style="align-self:flex-start">'+ic('plus')+'Anotar gasto</button><div class="note" id="gnote" role="status"></div>';
-function gastoRole(i){
-  if(state.gasErr||i.status==='quero')return '';const l=gDo(i.id);
-  return '<h3 style="font-size:1.05rem">Quanto gastamos'+(l.length?': '+reais(soma(l)):'')+'</h3>'+l.map(g=>gLinha(g,g.descricao&&g.descricao!==i.name?g.descricao:'Gasto')).join('')+'<details'+(l.length||i.status!=='fui'||i.price==='gratis'?'':' open')+'><summary class="note">'+(l.length?'Anotar outro gasto':'Anotar um gasto')+'</summary><div style="display:flex;flex-direction:column;gap:10px;margin-top:8px">'+gForm(i.id)+'</div></details>';
-}
+const soma=l=>l.reduce((a,g)=>a+g.centavos,0),gMes=k=>state.gastos.filter(g=>g.dia.slice(0,7)===k),pagoTxt=g=>g.pago_por?g.pago_por+' pagou':'Dividiram';
+// ---------- gastos: uma aba só deles. A categoria vai no começo da descrição: "Comida: pizza"
+const GCAT=['Comida','Transporte','Ingresso','Passeio','Presente','Viagem','Casa','Outros'];
+const gCat=g=>{const c=(g.descricao||'').split(':')[0];return GCAT.includes(c)?c:'Outros'};
+const gNome=g=>{const d=g.descricao||'',c=gCat(g);return d.startsWith(c+':')?d.slice(c.length+1).trim()||c:d||c};
 const mesK=(y,m)=>y+'-'+pad(m+1),mesN=(y,m,o)=>new Date(y,m,1).toLocaleDateString('pt-BR',o||{month:'long'}).replace('.','');
-function gastoAgenda(){
-  if(state.gasErr)return '';const {y,m}=state.month,l=gMes(mesK(y,m));
-  return '<button class="pitem" data-action="gasver" style="width:100%;text-align:left;margin-top:14px"><b>Gastos de '+mesN(y,m)+(l.length?': '+reais(soma(l)):'')+'</b><span class="note">'+(l.length?'Ver por tipo, por mês e quem pagou':'Nada anotado. Toque para anotar ou ver outros meses')+'</span></button>';
-}
 const barras=l=>{const mx=Math.max(1,...l.map(x=>x[1]));return '<div class="barras">'+l.map(x=>'<span>'+esc(x[0])+'</span><i><u style="width:'+(x[1]?Math.max(2,x[1]/mx*100):0)+'%"></u></i><b>'+(x[1]?reais(x[1]):'0')+'</b>').join('')+'</div>'};
-function openGastos(){
-  const {y,m}=state.month,k=mesK(y,m),l=gMes(k).sort((a,b)=>b.dia.localeCompare(a.dia)||b.created_at.localeCompare(a.created_at)),t=soma(l),hj=iso(today);
-  const por=(f)=>Object.entries(l.reduce((o,g)=>{const c=f(g);o[c]=(o[c]||0)+g.centavos;return o},{})).sort((a,b)=>b[1]-a[1]);
-  const gr=state.items.filter(i=>i.status==='fui'&&(i.date||'').slice(0,7)===k&&i.price==='gratis'&&!gDo(i.id).length).length,rs=new Set(l.map(g=>g.rolezinho_id).filter(Boolean)).size;
-  const ms=[5,4,3,2,1,0].map(n=>{const d=new Date(y,m-n,1);return [mesN(d.getFullYear(),d.getMonth(),{month:'short',year:'2-digit'}).replace(' de ',' '),soma(gMes(mesK(d.getFullYear(),d.getMonth())))]});
-  const h3=x=>'<h3 style="font-size:1.05rem;margin-top:6px">'+x+'</h3>';
-  $('#modal').innerHTML='<div class="ov" data-action="closeov"><div class="sheet" id="gsheet" role="dialog" aria-modal="true" aria-label="Quanto gastamos"><div class="row" style="margin:0;justify-content:space-between"><h2>Quanto gastamos</h2><button class="btn" data-action="close">Fechar</button></div>'
-  +'<div class="mh" style="margin:0"><button class="btn" data-action="gasmes" data-v="-1" aria-label="Mês anterior">‹</button><b>'+mesN(y,m,{month:'long',year:'numeric'})+'</b><button class="btn" data-action="gasmes" data-v="1" aria-label="Próximo mês">›</button></div>'
-  +'<div class="gtot">'+reais(t)+'</div><div class="note" style="text-align:center">'+[rs?rs+(rs===1?' rolê':' rolês')+' com gasto':'',gr?gr+(gr===1?' rolê':' rolês')+' de graça':''].filter(Boolean).join(' · ')+'</div>'
-  +(l.length?h3('Com o quê')+barras(por(g=>{const r=byId(g.rolezinho_id);return r?(TY[r.type]||{l:'Outros'}).l:'Avulso'}))+h3('Quem pagou')+barras(por(g=>g.pago_por||'Dividiram')):'')
-  +(ms.some(x=>x[1])?h3('Últimos 6 meses')+barras(ms):'')
-  +(l.length?h3('Anotações')+l.map(g=>gLinha(g,gNome(g))).join(''):'')
-  +'<details><summary class="note">Anotar um gasto sem rolê</summary><div style="display:flex;flex-direction:column;gap:10px;margin-top:8px">'+gForm('',k===hj.slice(0,7)?hj:k+'-01')+'</div></details></div></div>';
+function gastosHTML(){
+  if(!state.loaded)return '<div class="empty">Carregando os gastos…</div>';
+  if(state.gasErr)return '<div class="empty">Não consegui carregar os gastos. Tente de novo daqui a pouco.</div>';
+  const {y,m}=state.gmes,k=mesK(y,m),l=gMes(k).sort((a,b)=>b.dia.localeCompare(a.dia)||b.created_at.localeCompare(a.created_at));
+  const por=f=>Object.entries(l.reduce((o,g)=>{const c=f(g);o[c]=(o[c]||0)+g.centavos;return o},{})).sort((a,b)=>b[1]-a[1]);
+  const ms=[5,4,3,2,1,0].map(n=>{const d=new Date(y,m-n,1);return [mesN(d.getFullYear(),d.getMonth(),{month:'short',year:'2-digit'}).replace(' de ',' '),soma(gMes(mesK(d.getFullYear(),d.getMonth())))]}),ant=ms[4][1],t=soma(l),dif=t-ant;
+  const bl=(t,c)=>'<div class="panel"><h3 style="font-size:1.05rem;margin:0 0 10px">'+t+'</h3>'+c+'</div>';
+  return '<div class="mh"><button class="btn" data-action="gasmes" data-v="-1" aria-label="Mês anterior">‹</button><b>'+mesN(y,m,{month:'long',year:'numeric'})+'</b><button class="btn" data-action="gasmes" data-v="1" aria-label="Próximo mês">›</button></div>'
+  +'<div class="gtot">'+reais(t)+'</div><div class="note" style="text-align:center;margin-bottom:12px">'+(l.length?l.length+(l.length===1?' gasto':' gastos')+(ant&&dif?' · '+reais(Math.abs(dif))+(dif>0?' a mais':' a menos')+' que no mês anterior':''):'Nada anotado neste mês')+'</div>'
+  +'<button class="btn primary" data-action="gasnew" style="width:100%;justify-content:center;padding:12px;margin-bottom:14px">'+ic('plus')+'Anotar gasto</button>'
+  +(l.length?bl('Com o quê',barras(por(gCat)))+bl('Quem pagou',barras(por(g=>g.pago_por||'Dividiram'))):'')
+  +(ms.some(x=>x[1])?bl('Últimos 6 meses',barras(ms)):'')
+  +(l.length?bl('Anotações',l.map(g=>'<div class="gl"><span><b>'+esc(gNome(g))+'</b><br><span class="note">'+[gCat(g),esc(pagoTxt(g)),fmtDate(g.dia)].join(' · ')+'</span></span><b>'+reais(g.centavos)+'</b><button class="linkb" data-action="gasdel" data-id="'+g.id+'" aria-label="Apagar gasto">Apagar</button></div>').join('')):'');
+}
+function openGasto(){
+  const hj=iso(today),k=mesK(state.gmes.y,state.gmes.m);
+  $('#modal').innerHTML='<div class="ov"><div class="sheet" role="dialog" aria-modal="true" aria-label="Anotar gasto"><div class="row" style="margin:0;justify-content:space-between"><h2>Anotar gasto</h2><button class="btn" data-action="close">Fechar</button></div>'
+  +'<label class="field" for="g-val">Valor (R$)<input id="g-val" type="text" inputmode="decimal" placeholder="35,90" style="font-size:1.4rem;font-weight:800"></label>'
+  +'<div class="field"><span>Com o quê</span><div class="chips" id="g-cat">'+GCAT.map((c,n)=>'<button class="chip" data-action="gascat" data-v="'+c+'" aria-pressed="'+(n===0)+'">'+c+'</button>').join('')+'</div></div>'
+  +'<label class="field" for="g-desc">Detalhe (opcional)<input id="g-desc" type="text" maxlength="150" placeholder="Pizza, metrô, pipoca"></label>'
+  +'<div class="field"><span>Quem pagou</span><div class="chips" id="g-quem">'+['',...PEOPLE].map(p=>'<button class="chip" data-action="gasquem" data-v="'+p+'" aria-pressed="'+(p==='')+'">'+(p||'Dividimos')+'</button>').join('')+'</div></div>'
+  +'<label class="field" for="g-dia">Dia<input id="g-dia" type="date" value="'+(k===hj.slice(0,7)?hj:k+'-01')+'"></label><button class="btn primary" data-action="gassave" style="justify-content:center;padding:12px">Anotar</button><div class="note" id="gnote" role="status"></div></div></div>';
+  $('#g-val').focus();
 }
 let gasBusy=false;
-function gasRedesenha(){const g=$('#gsheet');if(g){const y=g.scrollTop;openGastos();$('#gsheet').scrollTop=y;return}const i=byId(state.open),e=$('#gasto');if(i&&e)e.innerHTML=gastoRole(i)}
-async function gasSave(rid){
-  if(gasBusy)return;const n=x=>{$('#gnote').textContent=x},c=centavos(val('#g-val')),i=byId(rid),hj=iso(today);if(!c)return n('Escreva um valor, por exemplo 35,90.');if(c>1e8)return n('Esse valor está alto demais.');
-  const dia=rid?(i&&i.date&&i.date<hj?i.date:hj):$('#g-dia').value;if(!dia)return n('Escolha o dia.');gasBusy=true;
-  const {data,error}=await SB.from('gastos').insert({autor:state.who,rolezinho_id:rid||null,dia,centavos:c,descricao:val('#g-desc')||(i?i.name:null),pago_por:$('#g-quem').value||null}).select().single();gasBusy=false;
-  if(error)return n('Não consegui anotar: '+error.message);if(!state.gastos.some(g=>g.id===data.id))state.gastos.push(data);gasRedesenha();toast('Anotado: '+reais(c));
+async function gasSave(){
+  if(gasBusy)return;const n=x=>{$('#gnote').textContent=x},c=centavos(val('#g-val')),dia=$('#g-dia').value;if(!c)return n('Escreva um valor, por exemplo 35,90.');if(c>1e8)return n('Esse valor está alto demais.');if(!dia)return n('Escolha o dia.');
+  const on=x=>$(x+' [aria-pressed=true]').dataset.v;gasBusy=true;
+  const {data,error}=await SB.from('gastos').insert({autor:state.who,dia,centavos:c,descricao:(on('#g-cat')+': '+val('#g-desc')).trim(),pago_por:on('#g-quem')||null}).select().single();gasBusy=false;
+  if(error)return n('Não consegui anotar: '+error.message);if(!state.gastos.some(g=>g.id===data.id))state.gastos.push(data);
+  const d=parseISO(dia);state.gmes={y:d.getFullYear(),m:d.getMonth()};closeModal();if(state.view==='gastos')render();toast('Anotado: '+reais(c));
 }
 async function gasDel(id,btn){
   if(!btn.dataset.ok){btn.dataset.ok=1;btn.textContent='Apagar mesmo?';return}if(gasBusy)return;gasBusy=true;
   const {error}=await SB.from('gastos').delete().eq('id',id);gasBusy=false;if(error){toast('Não consegui apagar: '+error.message);return}
-  state.gastos=state.gastos.filter(g=>g.id!==id);gasRedesenha();toast('Gasto apagado');
+  state.gastos=state.gastos.filter(g=>g.id!==id);if(state.view==='gastos')render();toast('Gasto apagado');
 }
 
 // ---------- modo sem energia: uma opção só
@@ -2097,11 +2123,11 @@ function sorteioHTML(){
 }
 
 function render(){
-  destroyMap();renderNav();const v=state.view;let h='';
+  destroyMap();renderNav();presente();const v=state.view;let h='';
   if(v==='mural')h=muralHTML();
   else if(v==='mapa'&&state.mapa==='luz')h=luzHTML();
-  else if(v==='lista'||v==='mapa'){h=(v==='mapa'?segMapa():'')+homeBanner()+(v==='lista'?avisoInst()+avisoAv()+surpHTML()+avisoLem()+avisoLivre()+remindersHTML():'')+filterHTML()+'<div id="results"></div>'+(v==='lista'?'<div class="row" style="margin-top:18px"><button class="btn" data-action="imp">Importar do Maps</button><button class="btn" data-action="export">Exportar dados</button></div>':'')}
-  else if(v==='feed')h=feedHTML();else if(v==='agenda')h=agendaHTML();else if(v==='descobrir')h=descobrirHTML();else h=sorteioHTML();
+  else if(v==='lista'||v==='mapa'){h=(v==='mapa'?segMapa():'')+homeBanner()+(v==='lista'?avisoInst()+avisoAv()+avisoLem()+avisoLivre()+remindersHTML():'')+filterHTML()+'<div id="results"></div>'+(v==='lista'?'<div class="row" style="margin-top:18px"><button class="btn" data-action="imp">Importar do Maps</button><button class="btn" data-action="export">Exportar dados</button></div>':'')}
+  else if(v==='feed')h=feedHTML();else if(v==='agenda')h=agendaHTML();else if(v==='descobrir')h=descobrirHTML();else if(v==='gastos')h=gastosHTML();else h=abasHTML()+sorteioHTML();
   $('#main').innerHTML=h;
   if(v==='mapa'&&state.mapa==='luz')drawLuz();else if(v==='lista'||v==='mapa'){mlabel();renderResults()}
 }
@@ -2130,7 +2156,6 @@ function openDetail(id){
       h+='<div><b>'+w+(me?' (você)':'')+'</b>'+stars(w,r.n,me)+(me?'<label class="field" style="margin-top:4px">Comentário<textarea rows="2" data-comment="1" placeholder="Como foi pra você?">'+esc(r.c)+'</textarea></label>':(r.c?'<div class="note">'+esc(r.c)+'</div>':''))+'</div>'});
     h+='</div>';
   }
-  const gr=gastoRole(i);if(gr)h+='<div class="rate" id="gasto">'+gr+'</div>';
   const pt=pertoHTML(i);if(pt)h+='<div class="rate" id="perto">'+pt+'</div>';
   const ph=photosOf(i.id);
   h+='<div class="rate">'+(ph.length?'<div class="strip">'+ph.map(m=>mediaTag(m.path)).join('')+'</div>':'')+'<div class="acts" style="margin:0"><button class="btn" data-action="edit">Editar</button><button class="btn" data-action="postrole" data-id="'+i.id+'">'+ic('cam')+'Postar foto</button>'+(i.status==='quero'&&!state.surpErr?'<button class="btn" data-action="surprole" data-id="'+i.id+'">'+ic('mail')+'Fazer surpresa com esse</button>':'')+'<button class="btn" data-action="del">'+(state.confirmDel===i.id?'Confirmar: apagar para os dois':'Apagar rolê')+'</button></div></div></div></div>';
@@ -2262,7 +2287,7 @@ document.addEventListener('click',e=>{
     case 'tab':state.nd=null;state.marcando=false;state.view=v;state.sel=null;render();window.scrollTo(0,0);break;
     case 'login':doLogin();break;
     case 'troca':SB.troca();break;
-    case 'logout':(DEMO||!AVISOS_NO_AR?Promise.resolve():avDesliga().catch(()=>{})).then(()=>SB.auth.signOut());break;
+    case 'logout':(DEMO||!state.avOk?Promise.resolve():avDesliga().catch(()=>{})).then(()=>SB.auth.signOut());break;
     case 'avver':openAvisos();break;
     case 'avnao':LS.setItem('nr-av','1');render();break;
     case 'avon':avLiga();break;
@@ -2312,6 +2337,7 @@ document.addEventListener('click',e=>{
     case 'denovo':load();break;
     case 'surpnew':openSurp();break;
     case 'surprole':state.open=null;openSurp(null,id);break;
+    case 'presente':openPresente(id);break;
     case 'surpver':openSurp(state.surp.find(x=>x.id===id));break;
     case 'surpq':document.querySelectorAll('#s-quando button').forEach(b=>b.setAttribute('aria-pressed',b===el));$('#s-rev').hidden=v!=='x';break;
     case 'surpsave':surpSave();break;
@@ -2319,9 +2345,10 @@ document.addEventListener('click',e=>{
     case 'surpdel':surpDel(el);break;
     case 'surpresp':surpResp(id,v);break;
     case 'surpabre':surpAbre(id);break;
-    case 'gasver':openGastos();break;
-    case 'gasmes':{const d=new Date(state.month.y,state.month.m+ +v,1);state.month={y:d.getFullYear(),m:d.getMonth()};openGastos();break}
-    case 'gassave':gasSave(id);break;
+    case 'gasnew':openGasto();break;
+    case 'gascat':case 'gasquem':el.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===el));break;
+    case 'gasmes':{const d=new Date(state.gmes.y,state.gmes.m+ +v,1);state.gmes={y:d.getFullYear(),m:d.getMonth()};render();break}
+    case 'gassave':gasSave();break;
     case 'gasdel':gasDel(id,el);break;
     case 'lemnew':openLem();break;
     case 'lemtipo':lm.tipo=v;if(v==='capsula'&&lm.prazo==='3'&&!lm.mexeu)lm.prazo='12';else if(v==='promessa'&&lm.prazo==='12'&&!lm.mexeu)lm.prazo='3';desenhaLem();break;
@@ -2338,7 +2365,7 @@ document.addEventListener('click',e=>{
     case 'lemadia':lemAdia(id);break;
     case 'lemdel':lemDel(id,el);break;
     case 'lempost':pregaFoto(id,el);break;
-    case 'aba':state.aba=v;render();break;
+    case 'aba':state.nd=null;if(v==='sor')state.view='sorteio';else{state.view='descobrir';state.aba=v}render();break;
     case 'radnew':openRadar();break;
     case 'radedit':openRadar(id,el.dataset.foco);break;
     case 'radsave':saveRadar();break;
@@ -2368,7 +2395,7 @@ document.addEventListener('click',e=>{
     case 'tirab':{const i=byId(state.open);if(i)salvaB(i,null);break}
     case 'spin':spin();break;
     case 'routine':routine();break;
-    case 'add':if(state.view==='feed'&&el.classList.contains('fab'))openPost();else if(state.view==='mural'&&el.classList.contains('fab')&&!state.lemErr)openLem();else if(state.view==='descobrir'&&state.aba==='rad'&&el.classList.contains('fab')&&!state.radarErr)openRadar();else openAdd();break;
+    case 'add':if(state.view==='gastos'&&!state.gasErr)openGasto();else if(state.view==='feed'&&el.classList.contains('fab'))openPost();else if(state.view==='mural'&&el.classList.contains('fab')&&!state.lemErr)openLem();else if(state.view==='descobrir'&&state.aba==='rad'&&el.classList.contains('fab')&&!state.radarErr)openRadar();else openAdd();break;
     case 'edit':openEdit();break;
     case 'newpost':openPost();break;
     case 'postrole':openPost(id);break;

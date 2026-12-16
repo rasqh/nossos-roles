@@ -31,8 +31,8 @@ Diário do projeto. Se uma conversa se perder, comece por aqui.
 | Plano B | Uma reserva para cada rolê, com troca em um toque |
 | Preencher pelo link | Chave configurada e testada com um TikTok real |
 | Modo demonstração | Link com `?demo` no fim, ou o botão na tela de entrada. Casal inventado, tudo em memória, sem conexão com o Supabase |
-| Convite surpresa | Na Agenda ou dentro de um rolê "Quero ir". Quem recebe vê dia, hora e dica. O lugar fica trancado no banco até a hora escolhida, e abrir o convite põe o rolê na lista |
-| Quanto gastamos | Em cada rolê e na Agenda: total do mês, por tipo, por quem pagou e últimos 6 meses. Não calcula dívida entre os dois |
+| Convite surpresa | Na Agenda ou dentro de um rolê "Quero ir". Um presente flutua em todas as abas: quem recebe vê um pop-up com dia, hora e dica; quem criou vê o plano organizado. O lugar fica trancado no banco até a hora escolhida |
+| Gastos | Aba própria, sem ligação com os rolês: total do mês, por categoria, por quem pagou e últimos 6 meses. O sorteio foi para dentro do Descobrir |
 | Instalar no celular | `manifest.json`, `sw.js` e `icones/`. Abre em tela cheia e mesmo com internet ruim. No Android, recebe posts compartilhados do TikTok e do Instagram. A demonstração instala como outro app (`manifest-demo.json`) |
 | Rotas | Um botão só em cada rolê, que abre no Google Maps, Waze, Moovit ou Uber. O app não mostra mais previsão de tempo; a distância serve só para ordenar e filtrar |
 
@@ -56,7 +56,8 @@ Diário do projeto. Se uma conversa se perder, comece por aqui.
 ## O que falta
 
 - [ ] Neste dia: o que vocês fizeram um ano atrás
-- [ ] Avisos no celular (prontos e testados, faltam a atualização do banco e trocar `AVISOS_NO_AR`)
+- [ ] Avisos no celular: prontos e testados. Falta rodar o `avisos.sql`; o botão aparece sozinho depois
+- [ ] Retrospectiva do mês e do ano
 - [ ] Sesc e casas de show nas sugestões do Descobrir
 - [ ] Comprimir os vídeos antes de subir
 - [ ] Outros casais usando, cada um no seu espaço (decidido que sim)

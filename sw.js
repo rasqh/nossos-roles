@@ -43,3 +43,21 @@ self.addEventListener('fetch', e => {
     else if (u.pathname.startsWith(casa.pathname + 'icones/')) e.respondWith(guardado(e));
   } else if (CDN.includes(u.hostname)) e.respondWith(guardado(e));
 });
+
+// ---- avisos
+self.addEventListener('push', e => {
+  let a = {};
+  try { a = e.data.json(); } catch (x) { /* sem corpo, mostra o padrão */ }
+  e.waitUntil(self.registration.showNotification(a.titulo || 'Nossos Rolês', {
+    body: a.corpo || '', tag: a.tag || 'roles', icon: 'icones/icone-192.png', badge: 'icones/aviso-96.png', data: { ir: a.ir || 'lista' }
+  }));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const { ir, demo } = e.notification.data || {}, tela = /^[a-z]{3,10}$/.test(ir || '') ? ir : 'lista';
+  e.waitUntil(self.clients.matchAll({ type: 'window' }).then(js => {
+    const j = js.find(c => new URL(c.url).searchParams.has('demo') === !!demo);
+    if (j) { j.postMessage({ ir: tela }); return j.focus(); }
+    return self.clients.openWindow('./?' + (demo ? 'demo&' : '') + 'ir=' + tela);
+  }));
+});

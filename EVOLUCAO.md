@@ -34,7 +34,7 @@ Diário do projeto. Se uma conversa se perder, comece por aqui.
 | Convite surpresa | Na Agenda ou dentro de um rolê "Quero ir". Quem recebe vê dia, hora e dica. O lugar fica trancado no banco até a hora escolhida, e abrir o convite põe o rolê na lista |
 | Quanto gastamos | Em cada rolê e na Agenda: total do mês, por tipo, por quem pagou e últimos 6 meses. Não calcula dívida entre os dois |
 | Instalar no celular | `manifest.json`, `sw.js` e `icones/`. Abre em tela cheia e mesmo com internet ruim. No Android, recebe posts compartilhados do TikTok e do Instagram. A demonstração instala como outro app (`manifest-demo.json`) |
-| Ir de Waze | Botão em cada rolê com posição conhecida |
+| Rotas | Um botão só em cada rolê, que abre no Google Maps, Waze, Moovit ou Uber. O app não mostra mais previsão de tempo; a distância serve só para ordenar e filtrar |
 
 ## Decisões
 
@@ -56,10 +56,9 @@ Diário do projeto. Se uma conversa se perder, comece por aqui.
 ## O que falta
 
 - [ ] Neste dia: o que vocês fizeram um ano atrás
-- [ ] Avisos no celular
+- [ ] Avisos no celular (prontos e testados, faltam a atualização do banco e trocar `AVISOS_NO_AR`)
 - [ ] Sesc e casas de show nas sugestões do Descobrir
 - [ ] Comprimir os vídeos antes de subir
-- [ ] Tempos de deslocamento reais, e não por distância
 - [ ] Outros casais usando, cada um no seu espaço (decidido que sim)
 
 ## Para refazer o banco

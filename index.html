@@ -98,11 +98,18 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .r0{transform:rotate(-2.5deg)}.r1{transform:rotate(1.8deg)}.r2{transform:rotate(-1deg)}.r3{transform:rotate(2.6deg)}.r4{transform:rotate(-1.8deg)}
 /* agenda */
 .mh{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
-.mh h2{font-size:1.3rem;text-transform:capitalize}
+.mh h2{font-size:1.3rem}.mh h2::first-letter{text-transform:uppercase}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
 .cal .wd{text-align:center;font-size:.72rem;font-weight:800;color:var(--muted)}
 .cal button,.cal i{aspect-ratio:1;border-radius:10px;border:2px solid transparent;background:var(--surface);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:4px;font-weight:800;font-size:.85rem;gap:2px}
 .cal i{background:transparent}
+.cal button{position:relative;overflow:hidden}
+.lv{position:absolute;left:4px;right:4px;bottom:4px;height:5px;display:flex;gap:2px}.lv i{flex:1;aspect-ratio:auto;border-radius:3px;background:transparent;border:0;padding:0}
+.lv .h{background:#3D9BE0}.lv .v{background:#E0559B}
+.cal button.dois{background:var(--c4);color:var(--chip-ink)}.cal button.dois[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.cal.marca button{border:2px dashed var(--line)}.cal.marca button.passou{opacity:.35;border-color:transparent}
+.perto{display:flex;flex-direction:column;gap:8px}.pitem{border:2px solid var(--line);border-radius:12px;padding:10px;background:var(--surface);display:flex;flex-direction:column;gap:4px;overflow-wrap:anywhere}
+.reserva{background:var(--c3);color:var(--chip-ink);border:2px dashed var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;overflow-wrap:anywhere}
 .cal button.today{border-color:var(--accent)}
 .cal button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
 .dots{display:flex;gap:2px}
@@ -288,20 +295,21 @@ const BAIRROS={'pinheiros':[36,54],'vila madalena':[32,52],'consolação':[50,49
 
 const SB=supabase.createClient('https://oqdirzumtwisqmvlaare.supabase.co','sb_publishable_uPHjYFqHPkKUEGqLIib3vA_BnKYElkq');
 const PEOPLE=['Henrique','Verônica'];
-let state={mapa:'pinos',nd:null,lem:[],tranc:[],lemErr:'',promId:null,aba:'sug',radar:[],radarErr:'',confirmRad:false,dq:'14',dgratis:false,dperto:false,dn:12,posts:[],drafts:{},confirmPost:null,feed:[],show18:false,homes:{},editHome:false,mapView:null,items:[],loaded:false,session:null,who:'',view:'lista',fopen:false,types:[],status:[],price:'',maxMin:120,sel:null,month:{y:today.getFullYear(),m:today.getMonth()},day:null,pick:null,open:null,confirmDel:null};
+let state={livres:[],livErr:'',marcando:false,mapa:'pinos',nd:null,lem:[],tranc:[],lemErr:'',promId:null,aba:'sug',radar:[],radarErr:'',confirmRad:false,dq:'14',dgratis:false,dperto:false,dn:12,posts:[],drafts:{},confirmPost:null,feed:[],show18:false,homes:{},editHome:false,mapView:null,items:[],loaded:false,session:null,who:'',view:'lista',fopen:false,types:[],status:[],price:'',maxMin:120,sel:null,month:{y:today.getFullYear(),m:today.getMonth()},day:null,pick:null,open:null,confirmDel:null};
 let tt;function toast(m){let el=$('#toast');if(!el){el=document.createElement('div');el.id='toast';el.className='toast';document.body.appendChild(el)}el.textContent=m;el.hidden=false;clearTimeout(tt);tt=setTimeout(()=>{el.hidden=true},3800)}
 const GEO={'pinheiros':[-23.5667,-46.6917],'vila madalena':[-23.5528,-46.6914],'consolação':[-23.5534,-46.6563],'consolacao':[-23.5534,-46.6563],'santa cecília':[-23.5393,-46.6522],'santa cecilia':[-23.5393,-46.6522],'barra funda':[-23.5266,-46.6665],'perdizes':[-23.5336,-46.6783],'morumbi':[-23.6,-46.723],'paulista':[-23.5614,-46.6559],'centro':[-23.5505,-46.6333],'bixiga':[-23.5565,-46.6469],'liberdade':[-23.5586,-46.635],'ibirapuera':[-23.5874,-46.6576],'vila mariana':[-23.589,-46.634],'cidade universitária':[-23.5614,-46.7316],'usp':[-23.5614,-46.7316],'guarulhos':[-23.4543,-46.5333],'santo andré':[-23.6639,-46.5383],'são bernardo':[-23.6914,-46.5646],'são caetano':[-23.6229,-46.5548]};
 function approx(row){const low=((row.bairro||'')+' '+(row.place||'')).toLowerCase();for(const b in GEO){if(low.includes(b))return GEO[b]}return [-23.5505,-46.6333]}
 async function load(){
-  const [r,a,c,fd,ps,cm,ck,rd,lm,lt]=await Promise.all([SB.from('rolezinhos').select('*').order('created_at',{ascending:false}),SB.from('avaliacoes').select('*'),SB.from('casas').select('*'),SB.from('feed').select('*').order('data',{ascending:true,nullsFirst:false}),SB.from('posts').select('*').order('created_at',{ascending:false}).limit(200),SB.from('comentarios').select('*').order('created_at',{ascending:true}),SB.from('curtidas').select('*'),SB.from('radar').select('*').order('nome'),SB.from('lembrancas').select('*').order('created_at',{ascending:false}).limit(500),SB.rpc('lembrancas_trancadas')]);
+  const [r,a,c,fd,ps,cm,ck,rd,lm,lt,lv]=await Promise.all([SB.from('rolezinhos').select('*').order('created_at',{ascending:false}),SB.from('avaliacoes').select('*'),SB.from('casas').select('*'),SB.from('feed').select('*').order('data',{ascending:true,nullsFirst:false}),SB.from('posts').select('*').order('created_at',{ascending:false}).limit(200),SB.from('comentarios').select('*').order('created_at',{ascending:true}),SB.from('curtidas').select('*'),SB.from('radar').select('*').order('nome'),SB.from('lembrancas').select('*').order('created_at',{ascending:false}).limit(500),SB.rpc('lembrancas_trancadas'),SB.from('livres').select('*').gte('dia',iso(today))]);
   if(r.error||a.error){toast('Não consegui carregar: '+(r.error||a.error).message);return}
   const rat={};a.data.forEach(x=>{(rat[x.rolezinho_id]=rat[x.rolezinho_id]||{})[x.autor||'?']={n:x.nota||0,c:x.comentario||''}});
   const luzA=JSON.stringify(state.items.map(i=>[i.id,i.status,i.bairro,i.lat,i.lng]));
-  state.items=r.data.map(row=>{const ap=approx(row),gok=row.lat!=null&&row.lng!=null;return {id:row.id,name:row.name,type:row.type,status:row.status,date:row.data||undefined,time:row.horario||undefined,place:row.place||'',bairro:row.bairro||'',price:row.price,priceVal:row.price_val||'',link:row.link||'',tags:row.tags||[],lat:gok?+row.lat:ap[0],lng:gok?+row.lng:ap[1],geo:gok,added:row.autor||'',ratings:rat[row.id]||{}}});
+  state.items=r.data.map(row=>{const ap=approx(row),gok=row.lat!=null&&row.lng!=null;return {id:row.id,name:row.name,type:row.type,status:row.status,date:row.data||undefined,time:row.horario||undefined,place:row.place||'',bairro:row.bairro||'',price:row.price,priceVal:row.price_val||'',link:row.link||'',tags:row.tags||[],lat:gok?+row.lat:ap[0],lng:gok?+row.lng:ap[1],geo:gok,added:row.autor||'',planoB:row.plano_b||null,grupo:row.grupo||null,ratings:rat[row.id]||{}}});
   state.homes={};((c&&c.data)||[]).forEach(x=>{if(x.lat!=null&&x.autor)state.homes[x.autor]={lat:+x.lat,lng:+x.lng,bairro:x.bairro||''}});
   state.feed=((fd&&fd.data)||[]);
   const lemA=JSON.stringify([state.lem,state.tranc]);state.lem=lm.data||[];state.tranc=lt.data||[];state.lemErr=(lm.error||lt.error||{}).message||'';
   const lemIgual=state.loaded&&lemA===JSON.stringify([state.lem,state.tranc]);await signAll(state.lem.map(l=>l.path).filter(Boolean),'lembrancas');
+  state.livres=lv.data||[];state.livErr=lv.error?lv.error.message:'';
   state.radar=rd.data||[];state.radarErr=rd.error?rd.error.message:'';
   const before=state.loaded?state.posts.map(p=>p.id).join():null;
   if(ps.error||cm.error||ck.error)toast('Não consegui carregar o feed: '+(ps.error||cm.error||ck.error).message);
@@ -313,7 +321,7 @@ async function load(){
 }
 let chan=null,dt;
 const debLoad=()=>{clearTimeout(dt);dt=setTimeout(load,300)};
-function subscribe(){if(chan)return;chan=SB.channel('sync').on('postgres_changes',{event:'*',schema:'public',table:'rolezinhos'},debLoad).on('postgres_changes',{event:'*',schema:'public',table:'avaliacoes'},debLoad).on('postgres_changes',{event:'*',schema:'public',table:'casas'},debLoad).on('postgres_changes',{event:'*',schema:'public',table:'feed'},debLoad).on('postgres_changes',{event:'*',schema:'public',table:'posts'},debLoad).on('postgres_changes',{event:'*',schema:'public',table:'comentarios'},debLoad).on('postgres_changes',{event:'*',schema:'public',table:'curtidas'},debLoad).on('postgres_changes',{event:'*',schema:'public',table:'radar'},debLoad).on('postgres_changes',{event:'*',schema:'public',table:'lembrancas'},debLoad).subscribe()}
+function subscribe(){if(chan)return;chan=SB.channel('sync').on('postgres_changes',{event:'*',schema:'public',table:'rolezinhos'},debLoad).on('postgres_changes',{event:'*',schema:'public',table:'avaliacoes'},debLoad).on('postgres_changes',{event:'*',schema:'public',table:'casas'},debLoad).on('postgres_changes',{event:'*',schema:'public',table:'feed'},debLoad).on('postgres_changes',{event:'*',schema:'public',table:'posts'},debLoad).on('postgres_changes',{event:'*',schema:'public',table:'comentarios'},debLoad).on('postgres_changes',{event:'*',schema:'public',table:'curtidas'},debLoad).on('postgres_changes',{event:'*',schema:'public',table:'radar'},debLoad).on('postgres_changes',{event:'*',schema:'public',table:'lembrancas'},debLoad).on('postgres_changes',{event:'*',schema:'public',table:'livres'},debLoad).subscribe()}
 function renderLogin(){
   $('#userbox').innerHTML='';
   $('#main').innerHTML='<div class="login"><h2>Nossos Rolês</h2><div class="note">Só vocês dois entram aqui.</div><label class="field" for="l-email">E-mail<input id="l-email" type="email" autocomplete="username" inputmode="email"></label><label class="field" for="l-pass">Senha<input id="l-pass" type="password" autocomplete="current-password"></label><button class="btn primary" data-action="login" style="justify-content:center;padding:12px">Entrar</button><div class="note" id="lmsg" role="status"></div></div>';
@@ -337,7 +345,7 @@ function enter(n){
 }
 async function onSession(s){
   state.session=s;document.body.classList.toggle('out',!s);
-  if(!s){state.who='';state.loaded=false;state.items=[];state.feed=[];state.posts=[];state.radar=[];state.lem=[];state.tranc=[];state.drafts={};state.homes={};for(const k in URLS)delete URLS[k];if(chan){SB.removeChannel(chan);chan=null}renderLogin();return}
+  if(!s){state.who='';state.loaded=false;state.items=[];state.feed=[];state.posts=[];state.radar=[];state.livres=[];state.lem=[];state.tranc=[];state.drafts={};state.homes={};for(const k in URLS)delete URLS[k];if(chan){SB.removeChannel(chan);chan=null}renderLogin();return}
   const nome=s.user.user_metadata&&s.user.user_metadata.nome;
   if(!nome){renderWho();return}
   enter(nome);
@@ -925,8 +933,8 @@ async function sendPost(){
   if(err){if(up.length)await box.remove(up.map(x=>x.path));if(go)go.disabled=false;say('Não consegui postar: '+err);return}
   clearComp();state.view='feed';closeModal();toast('Postado!');await load();
 }
-const TODO=['Dia livre: cada um marca quando pode e o app cruza','Plano B para cada rolê combinado','Emenda: o que mais dá para fazer ali perto','Convite surpresa','Quanto gastamos','Neste dia: o que vocês fizeram um ano atrás','Avisos no celular, quando o app for instalável','Sesc e casas de show nas sugestões do Descobrir','Comprimir os vídeos antes de subir, para caber mais','Tempos de deslocamento reais, e não por distância','Instalar no celular como aplicativo'];
-const FEITO=['Mapa que acende a cada bairro visitado','Modo sem energia','Feed com fotos, vídeos, curtidas e comentários','Edição de rolês','Mural livre, com lembranças, promessas de bar e cápsulas','Descobrir com agendas lidas direto dos sites','Lista A gente segue, para feiras e festivais','Importação dos Salvos do Google Maps','Galeria com 370 temas','Preencher um rolê pelo link do TikTok ou Instagram'];
+const TODO=['Convite surpresa','Quanto gastamos','Neste dia: o que vocês fizeram um ano atrás','Avisos no celular, quando o app for instalável','Sesc e casas de show nas sugestões do Descobrir','Comprimir os vídeos antes de subir, para caber mais','Tempos de deslocamento reais, e não por distância','Instalar no celular como aplicativo'];
+const FEITO=['Dia livre, na Agenda','Emenda e Plano B, dentro de cada rolê','Mapa que acende a cada bairro visitado','Modo sem energia','Feed com fotos, vídeos, curtidas e comentários','Edição de rolês','Mural livre, com lembranças, promessas de bar e cápsulas','Descobrir com agendas lidas direto dos sites','Lista A gente segue, para feiras e festivais','Importação dos Salvos do Google Maps','Galeria com 370 temas','Preencher um rolê pelo link do TikTok ou Instagram'];
 function openTodo(){$('#modal').innerHTML='<div class="ov" data-action="closeov"><div class="sheet" role="dialog" aria-modal="true" aria-label="O que ainda falta"><div class="row" style="margin:0;justify-content:space-between"><h2>* O que ainda falta</h2><button class="btn" data-action="close">Fechar</button></div><ul class="todo">'+TODO.map(t=>'<li>'+t+'</li>').join('')+'</ul><h2>O que já entrou</h2><ul class="todo feito">'+FEITO.map(t=>'<li>'+t+'</li>').join('')+'</ul></div></div>'}
 
 // ---------- descobrir
@@ -994,11 +1002,11 @@ async function loadAgenda(){
   await Promise.all(ks.map(async k=>{
     try{novo[k]=juntar(await (k==='ccsp'?lerCCSP():lerTribe(k)))}catch(e){falhas.push(k);return}
     AG.it=AG.it.filter(x=>x.fk!==k).concat(novo[k]);
-    if(state.view==='descobrir'||(state.view==='sorteio'&&state.nd&&!state.nd.k))render();
+    if(state.view==='descobrir'||(state.view==='agenda'&&state.day&&!state.marcando)||(state.view==='sorteio'&&state.nd&&!state.nd.k))render();
   }));
   AG={t:Date.now(),dia:iso(today),it:AG.it,falhas};agBusy=false;
   try{localStorage.setItem(AGK,JSON.stringify(AG))}catch(e){}
-  if(state.view==='descobrir'||(state.view==='sorteio'&&state.nd&&!state.nd.k))render();
+  if(state.view==='descobrir'||(state.view==='agenda'&&state.day&&!state.marcando)||(state.view==='sorteio'&&state.nd&&!state.nd.k))render();
 }
 function periodo(){
   if(state.dq==='hoje')return [iso(today),iso(today)];
@@ -1264,6 +1272,7 @@ async function saveAdd(){
   else{row.tags=lkAte?['Até '+lkAte.split('-').reverse().join('/')]:[];row.autor=state.who}
   const {error}=ed?await SB.from('rolezinhos').update(row).eq('id',ed.id):await SB.from('rolezinhos').insert(row);
   if(error){$('#anote').textContent='Não consegui salvar: '+error.message;return}
+  if(ed&&row.data&&!ed.date&&row.status!=='fui')await levaJunto(ed,row.data);
   const prom=state.promId;if(prom)await lemStatus(prom,'cumprida');
   if(!ed)state.view='lista';closeModal();toast(prom?'Promessa cumprida. Bora!':ed?'Rolê atualizado':'Rolê salvo');await load();
 }
@@ -1354,7 +1363,7 @@ function mlabel(){const el=$('#mlabel');if(el)el.textContent=state.maxMin>=120?'
 
 function cardHTML(i){
   const t=TY[i.type]||TY.workshop,tr=trav(i),s=STATUS[i.status];
-  return '<button class="role" data-action="open" data-id="'+i.id+'"><span class="tile" style="background:var(--c'+t.c+')">'+ic(t.i)+'</span><span style="min-width:0"><h3>'+esc(i.name)+'</h3><div class="meta">'+esc([whenText(i),i.bairro].filter(Boolean).join(' · '))+'</div><div class="row"><span class="tag" style="background:var(--c'+t.c+')">'+t.l+'</span><span class="tag" style="background:var(--surface);border:1.5px solid var(--line);color:var(--ink)"><span class="dot" style="background:'+s.c+'"></span>'+s.l+'</span><span class="tag" style="background:'+(i.price==='gratis'?'var(--c4)':'var(--surface)')+';border:1.5px solid var(--line);color:'+(i.price==='gratis'?'var(--chip-ink)':'var(--ink)')+'">'+priceText(i)+'</span></div><div class="row"><span class="times">'+timesText(i)+'</span></div></span></button>';
+  return '<button class="role" data-action="open" data-id="'+i.id+'"><span class="tile" style="background:var(--c'+t.c+')">'+ic(t.i)+'</span><span style="min-width:0"><h3>'+esc(i.name)+'</h3><div class="meta">'+esc([whenText(i),i.bairro].filter(Boolean).join(' · '))+'</div><div class="row"><span class="tag" style="background:var(--c'+t.c+')">'+t.l+'</span><span class="tag" style="background:var(--surface);border:1.5px solid var(--line);color:var(--ink)"><span class="dot" style="background:'+s.c+'"></span>'+s.l+'</span><span class="tag" style="background:'+(i.price==='gratis'?'var(--c4)':'var(--surface)')+';border:1.5px solid var(--line);color:'+(i.price==='gratis'?'var(--chip-ink)':'var(--ink)')+'">'+priceText(i)+'</span></div><div class="row"><span class="times">'+timesText(i)+'</span></div>'+(doGrupo(i).length?'<div class="row"><span class="tag" style="background:var(--c4)">Emendado com '+esc(doGrupo(i).map(x=>x.name).join(' e '))+'</span></div>':'')+'</span></button>';
 }
 
 function mapHTML(){
@@ -1574,22 +1583,133 @@ async function pregaFoto(id,btn){
   lemBusy=false;btn.disabled=false;toast(err?'Não consegui pregar: '+err:'Pregado no mural');if(!err)await load();
 }
 
+const PER={m:'Manhã',t:'Tarde',n:'Noite'};
+const livreDe=(quem,dia)=>state.livres.find(l=>l.autor===quem&&l.dia===dia);
+const outro=()=>state.who==='Henrique'?'Verônica':'Henrique';
+const juntos=dia=>{const a=livreDe('Henrique',dia),b=livreDe('Verônica',dia);return a&&b?['m','t','n'].filter(p=>a.periodos.includes(p)&&b.periodos.includes(p)):[]};
+const perTxt=p=>p.length===3?'o dia todo':p.map(x=>PER[x].toLowerCase()).join(' e ');
+const diaTxt=d=>{const n=daysUntil(d),x=parseISO(d).toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'short'}).replace(/\./g,'').replace('-feira','');return n===0?'hoje':n===1?'amanhã':x};
+const perDe=h=>{const m=String(h||'').match(/^\s*(\d{1,2})\s*(?:h|:)/);if(!m)return null;return +m[1]<12?'m':+m[1]<18?'t':'n'};
+const diasJuntos=()=>[...new Set(state.livres.map(l=>l.dia))].filter(d=>d>=iso(today)&&juntos(d).length).sort();
+const temPlano=d=>state.items.some(i=>i.date===d&&i.status==='combinado');
+const avisoLivre=()=>{const d=diasJuntos().find(x=>daysUntil(x)<=7&&!temPlano(x));return d?'<button class="btn" data-action="irdia" data-d="'+d+'" style="width:100%;justify-content:center;margin-bottom:12px">'+ic('cal')+'Vocês dois estão livres '+diaTxt(d)+'</button>':''};
 function agendaHTML(){
-  const {y,m}=state.month;const first=new Date(y,m,1),n=new Date(y,m+1,0).getDate();
+  const {y,m}=state.month;const first=new Date(y,m,1),n=new Date(y,m+1,0).getDate(),hj=iso(today),mk=state.marcando&&!state.livErr;
   const title=first.toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
-  let h='<div class="mh"><button class="btn" data-action="mprev" aria-label="Mês anterior">‹</button><h2>'+title+'</h2><button class="btn" data-action="mnext" aria-label="Próximo mês">›</button></div><div class="cal">';
+  let h='<div class="mh"><button class="btn" data-action="mprev" aria-label="Mês anterior">‹</button><h2>'+title+'</h2><button class="btn" data-action="mnext" aria-label="Próximo mês">›</button></div>';
+  if(!state.livErr)h+=mk?'<div class="demo" style="margin-bottom:10px"><b>Toque nos dias em que você está livre.</b> Toque de novo para desmarcar.<div class="acts"><button class="btn primary" data-action="marcar">Pronto</button><button class="btn" data-action="livfds">Todos os fins de semana do mês</button></div></div>':'<div class="bar"><button class="btn primary" data-action="marcar">'+ic('cal')+'Marcar meus dias livres</button></div>';
+  h+='<div class="cal'+(mk?' marca':'')+'">';
   ['D','S','T','Q','Q','S','S'].forEach(w=>h+='<div class="wd">'+w+'</div>');
   for(let k=0;k<first.getDay();k++)h+='<i></i>';
   for(let d=1;d<=n;d++){
-    const key=y+'-'+pad(m+1)+'-'+pad(d);const ev=state.items.filter(i=>i.date===key);
-    h+='<button data-action="day" data-d="'+key+'" aria-pressed="'+(state.day===key)+'" class="'+(key===iso(today)?'today':'')+'">'+d+'<span class="dots">'+ev.slice(0,3).map(e=>'<span style="background:'+STATUS[e.status].c+'"></span>').join('')+'</span></button>';
+    const key=y+'-'+pad(m+1)+'-'+pad(d);const ev=state.items.filter(i=>i.date===key),a=livreDe('Henrique',key),b=livreDe('Verônica',key),j=juntos(key).length;
+    h+='<button data-action="'+(mk?'livre':'day')+'" data-d="'+key+'" aria-pressed="'+(mk?!!livreDe(state.who,key):state.day===key)+'" aria-label="'+fmtDate(key)+(a?', Henrique livre':'')+(b?', Verônica livre':'')+(ev.length?', '+ev.length+(ev.length===1?' rolê':' rolês'):'')+'" class="'+(key===hj?'today ':'')+(j?'dois ':'')+(key<hj?'passou':'')+'"'+(mk&&key<hj?' disabled':'')+'>'+d+'<span class="dots">'+ev.slice(0,3).map(e=>'<span style="background:'+STATUS[e.status].c+'"></span>').join('')+'</span>'+(a||b?'<span class="lv"><i class="'+(a?'h':'')+'"></i><i class="'+(b?'v':'')+'"></i></span>':'')+'</button>';
   }
   h+='</div>';
-  const sel=state.day?state.items.filter(i=>i.date===state.day):[];
-  if(state.day){h+='<h3 style="margin:16px 0 8px">'+fmtDate(state.day)+'</h3>';
-    h+=sel.length?'<div class="list">'+sel.map(i=>cardHTML(i)+'<a class="btn" style="justify-self:start" target="_blank" rel="noopener" href="'+gcal(i)+'">Jogar na agenda</a>').join('')+'</div>':'<div class="empty">Nada marcado nesse dia.</div>';}
-  else h+='<p class="note" style="margin-top:12px">Toque num dia para ver os rolês. Os pontinhos seguem as cores do status.</p>';
+  if(!state.livErr)h+='<div class="legend"><span><i class="dot" style="background:#3D9BE0"></i>Henrique livre</span><span><i class="dot" style="background:#E0559B"></i>Verônica livre</span><span><i class="dot" style="background:var(--c4)"></i>Os dois livres</span></div>';
+  if(mk)return h;
+  if(state.day)return h+diaHTML(state.day);
+  const dj=diasJuntos().slice(0,6);
+  if(dj.length)h+='<h3 style="margin:16px 0 8px">Vocês dois livres</h3><div class="perto">'+dj.map(d=>'<button class="pitem" data-action="irdia" data-d="'+d+'" style="text-align:left"><b>'+diaTxt(d).replace(/^./,c=>c.toUpperCase())+'</b><span class="note">'+perTxt(juntos(d)).replace(/^./,c=>c.toUpperCase())+(temPlano(d)?' · Já tem rolê combinado':' · Ver o que cabe')+'</span></button>').join('')+'</div>';
+  else h+='<p class="note" style="margin-top:12px">'+(state.livErr?'Toque num dia para ver os rolês.':'Cada um marca os dias em que pode. Quando bater, o dia aparece aqui com o que cabe nele.')+' Os pontinhos seguem as cores do status.</p>';
   return h;
+}
+function diaHTML(dia){
+  const sel=state.items.filter(i=>i.date===dia),eu=livreDe(state.who,dia),ot=livreDe(outro(),dia),j=juntos(dia),fut=dia>=iso(today);
+  let h='<h3 style="margin:16px 0 8px">'+diaTxt(dia).replace(/^./,c=>c.toUpperCase())+'</h3>';
+  if(fut&&!state.livErr){
+    h+='<div class="panel"><div><h3>Você está livre?</h3><div class="chips">'+Object.keys(PER).map(p=>'<button class="chip" data-action="livper" data-d="'+dia+'" data-v="'+p+'" aria-pressed="'+!!(eu&&eu.periodos.includes(p))+'">'+PER[p]+'</button>').join('')+'</div></div><div class="note">'+outro()+(ot?': livre '+perTxt(ot.periodos)+'.':' ainda não marcou este dia.')+(j.length?' <b style="color:var(--ink)">Bateu: '+perTxt(j)+'!</b>':eu&&ot?' Os horários não batem.':'')+'</div></div>';
+  }
+  h+=sel.length?'<div class="list">'+sel.map(i=>cardHTML(i)+'<a class="btn" style="align-self:flex-start" target="_blank" rel="noopener" href="'+gcal(i)+'">Jogar na agenda</a>').join('')+'</div>':'<div class="empty">Nada marcado nesse dia.</div>';
+  if(!fut)return h;
+  if(agVelha()&&!agBusy)setTimeout(loadAgenda,0);
+  const pode=j.length?j:['m','t','n'];
+  const l=noDia(dia).filter(x=>!(x.item&&x.item.date)).filter(x=>{const p=perDe(x.hora);return !p||pode.includes(p)||(x.ag&&x.ag.dias.length>3)}).map(x=>Object.assign(x,{w:longe(x)})).sort((a,b)=>(a.item?0:1)-(b.item?0:1)||(a.w==null?999:a.w)-(b.w==null?999:b.w));
+  const max=state.diaN||5;
+  if(l.length)h+='<h3 style="margin:16px 0 8px">Cabe nesse dia</h3><div class="perto">'+l.slice(0,max).map(x=>'<div class="pitem"><b>'+esc(x.nome)+'</b><span class="note">'+esc([x.item?'Vocês já salvaram':'',x.hora,x.onde].filter(Boolean).join(' · '))+(x.w!=null?' · até '+x.w+' min':'')+(x.preco==='gratis'?' · Grátis':'')+'</span><div class="acts" style="margin:4px 0 0"><button class="btn primary" data-action="cabe" data-d="'+dia+'" data-k="'+esc(x.k)+'">Marcar nesse dia</button>'+(linkOk(x.link)?'<a class="btn" target="_blank" rel="noopener" href="'+esc(x.link)+'">Ver</a>':'')+'</div></div>').join('')+'</div>'+(l.length>max?'<button class="btn" data-action="diamais" style="margin-top:10px">Ver mais</button>':'');
+  else if(daysUntil(dia)>=DIAS)h+='<p class="note" style="margin-top:10px">As agendas mostram só os próximos 14 dias. Mais perto da data, aparecem sugestões aqui.</p>';
+  return h;
+}
+let livBusy=false;
+async function salvaLivre(dia,per){
+  if(dia<iso(today)||livBusy)return;livBusy=true;
+  const uid=state.session.user.id,antes=state.livres,mudou=per.length?{user_id:uid,dia,autor:state.who,periodos:per}:null;
+  state.livres=antes.filter(l=>!(l.user_id===uid&&l.dia===dia)).concat(mudou||[]);render();
+  const {error}=mudou?await SB.from('livres').upsert(mudou,{onConflict:'user_id,dia'}):await SB.from('livres').delete().eq('user_id',uid).eq('dia',dia);
+  livBusy=false;if(error){state.livres=antes;render();toast('Não consegui salvar: '+error.message);return}
+  if(juntos(dia).length&&!(antes.some(l=>l.user_id===uid&&l.dia===dia)))toast('Bateu! Vocês dois livres '+diaTxt(dia));
+}
+async function livFds(){
+  if(livBusy)return;livBusy=true;const {y,m}=state.month,uid=state.session.user.id,rows=[];
+  for(let d=1;d<=new Date(y,m+1,0).getDate();d++){const x=new Date(y,m,d),k=iso(x);if((x.getDay()===0||x.getDay()===6)&&k>=iso(today)&&!livreDe(state.who,k))rows.push({user_id:uid,dia:k,autor:state.who,periodos:['m','t','n']})}
+  if(rows.length){const {error}=await SB.from('livres').upsert(rows,{onConflict:'user_id,dia'});if(error)toast('Não consegui salvar: '+error.message);else{state.livres=state.livres.concat(rows);toast('Fins de semana marcados')}}
+  livBusy=false;render();
+}
+let cabBusy=false;
+async function marcaCabe(k,dia){
+  if(cabBusy)return;const x=noDia(dia).find(y=>y.k===k);if(!x)return;cabBusy=true;
+  const {error}=await combinar(x,dia);cabBusy=false;if(error){toast('Não consegui salvar: '+error.message);return}
+  toast('Combinado para '+diaTxt(dia));await load();
+}
+// ---------- emenda e plano b
+const dist=(a,b)=>km({lat:a.lat,lng:a.lng},{lat:b.lat,lng:b.lng}),kmTxt=d=>d<.15?'no mesmo lugar':d<1?'a '+Math.round(d*10)*100+' m':'a '+d.toFixed(1).replace('.',',')+' km';
+function pertoDe(i){
+  const dia=i.date||iso(today);
+  return noDia(dia).filter(x=>x.lat!=null&&(i.date||(x.item&&!x.item.date))&&!(x.item&&(x.item.id===i.id||(i.grupo&&x.item.grupo===i.grupo)))&&norm(x.nome)!==norm(i.name)).map(x=>Object.assign(x,{d:dist(i,x)})).filter(x=>x.d<=5).sort((a,b)=>a.d-b.d).slice(0,5);
+}
+function pertoHTML(i){
+  if(i.status==='fui'||(i.date&&i.date<iso(today)))return '';
+  if(i.geo&&agVelha()&&!agBusy)setTimeout(()=>loadAgenda().then(()=>{const el=$('#perto'),x=byId(state.open);if(el&&x)el.innerHTML=pertoHTML(x)}),0);
+  const b=i.planoB,l=i.geo?pertoDe(i):[],mesmo=x=>b&&norm(b.nome)===norm(x.nome),out=state.items.filter(x=>x.id!==i.id&&x.status==='quero');
+  const maps=q=>'https://www.google.com/maps/search/'+encodeURIComponent(q)+'/@'+i.lat+','+i.lng+',16z';
+  let h='';
+  if(b&&b.nome)h+='<div class="reserva"><div><b>Plano B: '+esc(b.nome)+'</b>'+(b.onde?'<br>'+esc(b.onde):'')+'</div><div class="acts" style="margin:0"><button class="btn primary" data-action="usarb">Deu ruim, bora pro Plano B</button><button class="btn" data-action="tirab">Tirar</button></div></div>';
+  const g=doGrupo(i);
+  if(g.length)h+='<div class="reserva" style="border-style:solid;background:var(--c4)"><div><b>Emendado com</b></div><div class="acts" style="margin:0">'+g.map(x=>'<button class="btn" data-action="open" data-id="'+x.id+'">'+esc(x.name)+(i.geo&&x.geo?' · '+kmTxt(dist(i,x)):'')+'</button>').join('')+'<button class="btn" data-action="separar">Separar</button></div>'+(i.date?'':'<span>Sem data ainda. Quando vocês marcarem um, o outro vai junto.</span>')+'</div>';
+  h+='<h3 style="font-size:1.05rem;margin:10px 0 6px">'+(i.date?'Perto dali nesse dia':'Perto dali')+'</h3>';
+  if(!i.geo)h+='<div class="note">Ainda não sei onde fica. Edite o rolê e coloque o endereço.</div>';
+  else h+=(l.length?'<div class="perto">'+l.map(x=>'<div class="pitem"><b>'+esc(x.nome)+'</b><span class="note">'+esc([kmTxt(x.d),x.hora,x.onde].filter(Boolean).join(' · '))+(x.preco==='gratis'?' · Grátis':'')+'</span><div class="acts" style="margin:4px 0 0">'+(x.d<=2.5?'<button class="btn" data-action="emenda" data-k="'+esc(x.k)+'">Emendar</button>':'')+(mesmo(x)?'<span class="tag" style="background:var(--c3)">É o Plano B</span>':'<button class="btn" data-action="poeb" data-k="'+esc(x.k)+'">Deixar de Plano B</button>')+'</div></div>').join('')+'</div>':'<div class="note">Nada salvo nem nas agendas por perto.</div>')
+   +'<div class="acts"><a class="btn" target="_blank" rel="noopener" href="'+maps('café')+'">Cafés perto</a><a class="btn" target="_blank" rel="noopener" href="'+maps('restaurante')+'">Onde comer</a><a class="btn" target="_blank" rel="noopener" href="'+maps('bar')+'">Bares</a></div>';
+  if(out.length)h+='<label class="field" for="b-sel" style="margin-top:10px">Escolher outro Plano B<select id="b-sel"><option value="">Da lista de vocês…</option>'+out.map(x=>'<option value="i'+x.id+'">'+esc(x.name)+'</option>').join('')+'</select></label>';
+  return h;
+}
+async function salvaB(i,b){
+  const {error}=await SB.from('rolezinhos').update({plano_b:b}).eq('id',i.id);
+  if(error){toast(/plano_b/.test(error.message)?'Falta rodar o pacote2.sql no Supabase.':'Não consegui salvar: '+error.message);return false}
+  i.planoB=b;const el=$('#perto');if(el)el.innerHTML=pertoHTML(i);return true;
+}
+async function poeB(k){
+  const i=byId(state.open);if(!i)return;const dia=i.date||iso(today);
+  let x=noDia(dia).find(y=>y.k===k);if(!x&&k[0]==='i'){const t=byId(k.slice(1));if(t)x={k,nome:t.name,onde:[t.place,t.bairro].filter(Boolean).join(', '),item:t}}
+  if(!x)return;const a=x.ag;
+  // guarda uma cópia, porque a agenda do site pode mudar até lá
+  if(await salvaB(i,{id:x.item?x.item.id:null,nome:x.nome,onde:x.onde||'',ag:a?{titulo:a.titulo,tipo:a.tipo,fk:a.fk,hs:{[dia]:a.hs[dia]||''},preco:a.preco,preco_val:a.preco_val||null,link:a.link}:null}))toast('Plano B guardado');
+}
+let bBusy=false;
+async function usarB(){
+  const i=byId(state.open);if(!i||!i.planoB||bBusy)return;const b=i.planoB,it=b.id&&byId(b.id);let dia=i.date||iso(today);
+  const x=it?{item:it}:b.ag&&LUG[b.ag.fk]?{ag:Object.assign({},b.ag,{hs:b.ag.hs||{}})}:null;
+  if(!x){toast('Esse Plano B foi apagado da lista.');await salvaB(i,null);return}
+  bBusy=true;const {id,error}=await combinar(x,dia);
+  if(error){bBusy=false;toast('Não consegui trocar: '+error.message);return}
+  const r=await SB.from('rolezinhos').update({status:'quero',plano_b:null}).eq('id',i.id);bBusy=false;
+  if(r.error)toast('Plano B combinado, mas o original não saiu: '+r.error.message);else toast('Plano B em ação!');
+  await load();openDetail(id);
+}
+async function emenda(k){
+  const i=byId(state.open);if(!i||bBusy)return;const dia=i.date||null,x=noDia(dia||iso(today)).find(y=>y.k===k);if(!x)return;bBusy=true;
+  const g=i.grupo||(x.item&&x.item.grupo)||crypto.randomUUID(),id=i.id;let outro=x.item&&x.item.id,err=null;
+  // com data, os dois ficam no mesmo dia. Sem data, só ficam ligados
+  if(dia&&!(x.item&&x.item.date===dia&&x.item.status==='combinado')){const c=await combinar(x,dia);outro=c.id;err=c.error}
+  for(const [q,row] of err?[]:[[id,dia?{grupo:g,status:'combinado'}:{grupo:g}],[outro,{grupo:g}]])if(!err)err=(await SB.from('rolezinhos').update(row).eq('id',q)).error;
+  bBusy=false;if(err){toast(/grupo/.test(err.message)?'Falta rodar o pacote2.sql no Supabase.':'Não consegui emendar: '+err.message);if(dia)load();return}
+  toast(dia?'Emendado! Os dois ficaram para '+diaTxt(dia):'Emendado! Quando marcarem um, o outro vai junto');await load();openDetail(id);
+}
+async function separar(){
+  const i=byId(state.open);if(!i||!i.grupo||bBusy)return;bBusy=true;const g=doGrupo(i),id=i.id;
+  // se sobrar um só, ele também sai
+  for(const q of [id].concat(g.length===1?[g[0].id]:[])){const {error}=await SB.from('rolezinhos').update({grupo:null}).eq('id',q);if(error){toast('Não consegui separar: '+error.message);break}}
+  bBusy=false;await load();openDetail(id);
 }
 function gcal(i){const d=parseISO(i.date),e=new Date(d);e.setDate(e.getDate()+1);const f=x=>x.getFullYear()+pad(x.getMonth()+1)+pad(x.getDate());return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(i.name)+'&dates='+f(d)+'/'+f(e)+'&location='+encodeURIComponent(i.place||'')}
 
@@ -1618,16 +1738,32 @@ function ndHTML(){
   nd.k=x.k;const t=TY[x.tipo]||TY.workshop;
   return casa+'<div class="semen" style="margin-top:12px"><div class="row" style="margin:0"><span class="tile" style="background:var(--c'+t.c+')">'+ic(t.i)+'</span><div style="flex:1;min-width:0"><h2 style="font-size:1.3rem;overflow-wrap:anywhere">'+esc(x.nome)+'</h2><div class="meta">'+esc(x.quando)+'</div></div></div><div>'+esc(x.onde)+'</div><div class="times">Uns '+x.t+' min'+(nd.de==='c'?' para quem está mais longe':'')+(x.preco==='gratis'?' · Grátis':x.preco==='pago'?' · Pago':'')+'</div><div class="acts" style="margin:0"><button class="btn primary" data-action="ndbora">Bora</button><button class="btn" data-action="ndnao">Nem isso</button></div></div>'+fim;
 }
+// deixa combinado um rolê salvo ou uma sugestão das agendas. Devolve o id ou o erro
+async function combinar(x,dia){
+  if(x.item){const {error}=await SB.from('rolezinhos').update({status:'combinado',data:dia}).eq('id',x.item.id);if(!error)await levaJunto(x.item,dia);return {id:x.item.id,error}}
+  const a=x.ag,L=LUG[a.fk],{data,error}=await SB.from('rolezinhos').insert({name:a.titulo,type:TY[a.tipo]?a.tipo:'workshop',status:'combinado',data:dia,horario:a.hs[dia]||null,place:L.n+', '+L.e,bairro:L.b,price:a.preco||'?',price_val:a.preco_val||null,link:a.link||null,tags:[],lat:L.lat,lng:L.lng,autor:state.who}).select().single();
+  return {id:data&&data.id,error};
+}
 async function ndBora(){
-  if(ndBusy)return;const x=ndOpcoes().find(y=>y.k===state.nd.k);if(!x)return;ndBusy=true;const hj=iso(today);let err=null,id=x.item&&x.item.id;
-  if(x.item)err=(await SB.from('rolezinhos').update({status:'combinado',data:hj}).eq('id',id)).error;
-  else{
-    const a=x.ag,L=LUG[a.fk],r=await SB.from('rolezinhos').insert({name:a.titulo,type:TY[a.tipo]?a.tipo:'workshop',status:'combinado',data:hj,horario:a.hs[hj]||null,place:L.n+', '+L.e,bairro:L.b,price:a.preco||'?',price_val:a.preco_val||null,link:a.link||null,tags:[],lat:L.lat,lng:L.lng,autor:state.who}).select().single();
-    err=r.error;if(!err)id=r.data.id;
-  }
-  ndBusy=false;if(err){toast('Não consegui salvar: '+err.message);return}
+  if(ndBusy)return;const x=ndOpcoes().find(y=>y.k===state.nd.k);if(!x)return;ndBusy=true;
+  const {id,error}=await combinar(x,iso(today));ndBusy=false;if(error){toast('Não consegui salvar: '+error.message);return}
   state.nd=null;state.view='lista';await load();render();openDetail(id);toast('Combinado para hoje. Vai com calma.');
 }
+const doGrupo=i=>i.grupo?state.items.filter(x=>x.id!==i.id&&x.grupo===i.grupo):[];
+// quem está emendado e ainda sem data acompanha o dia do outro
+async function levaJunto(i,dia){
+  const l=doGrupo(i).filter(x=>!x.date&&x.status!=='fui');
+  for(const x of l){const {error}=await SB.from('rolezinhos').update({status:'combinado',data:dia}).eq('id',x.id);if(error){toast('O emendado '+x.name+' não acompanhou: '+error.message);return}}
+}
+// tudo que dá para fazer num dia: rolês salvos sem data ou daquele dia, e as agendas
+function noDia(dia){
+  const o=[],tem=new Set(state.items.map(i=>norm(i.name)));
+  state.items.filter(i=>i.status!=='fui'&&(!i.date?i.status==='quero':i.date===dia)).forEach(i=>o.push({k:'i'+i.id,nome:i.name,tipo:i.type,hora:i.time||'',onde:[i.place,i.bairro].filter(Boolean).join(', '),preco:i.price,lat:i.geo?i.lat:null,lng:i.geo?i.lng:null,link:i.link,item:i}));
+  state.feed.filter(f=>f.status!=='novo'&&(f.data||'9999')>=dia).forEach(f=>tem.add(norm(f.titulo)));
+  AG.it.filter(x=>x.hs[dia]!==undefined&&!tem.has(norm(x.titulo))).forEach(x=>{const L=LUG[x.fk];o.push({k:'a'+x.k,nome:x.titulo,tipo:x.tipo,hora:x.hs[dia]||'',onde:L.n+', '+L.b,preco:x.preco,lat:L.lat,lng:L.lng,link:x.link,ag:x})});
+  return o;
+}
+const longe=x=>x.lat==null?null:worst(x);
 let ndBusy=false;
 function sorteioHTML(){
   if(state.nd)return ndHTML();
@@ -1644,7 +1780,7 @@ function render(){
   destroyMap();renderNav();const v=state.view;let h='';
   if(v==='mural')h=muralHTML();
   else if(v==='mapa'&&state.mapa==='luz')h=luzHTML();
-  else if(v==='lista'||v==='mapa'){h=(v==='mapa'?segMapa():'')+homeBanner()+(v==='lista'?avisoLem()+remindersHTML():'')+filterHTML()+'<div id="results"></div>'+(v==='lista'?'<div class="row" style="margin-top:18px"><button class="btn" data-action="imp">Importar do Maps</button><button class="btn" data-action="export">Exportar dados</button></div>':'')}
+  else if(v==='lista'||v==='mapa'){h=(v==='mapa'?segMapa():'')+homeBanner()+(v==='lista'?avisoLem()+avisoLivre()+remindersHTML():'')+filterHTML()+'<div id="results"></div>'+(v==='lista'?'<div class="row" style="margin-top:18px"><button class="btn" data-action="imp">Importar do Maps</button><button class="btn" data-action="export">Exportar dados</button></div>':'')}
   else if(v==='feed')h=feedHTML();else if(v==='agenda')h=agendaHTML();else if(v==='descobrir')h=descobrirHTML();else h=sorteioHTML();
   $('#main').innerHTML=h;
   if(v==='mapa'&&state.mapa==='luz')drawLuz();else if(v==='lista'||v==='mapa'){mlabel();renderResults()}
@@ -1674,6 +1810,7 @@ function openDetail(id){
       h+='<div><b>'+w+(me?' (você)':'')+'</b>'+stars(w,r.n,me)+(me?'<label class="field" style="margin-top:4px">Comentário<textarea rows="2" data-comment="1" placeholder="Como foi pra você?">'+esc(r.c)+'</textarea></label>':(r.c?'<div class="note">'+esc(r.c)+'</div>':''))+'</div>'});
     h+='</div>';
   }
+  const pt=pertoHTML(i);if(pt)h+='<div class="rate" id="perto">'+pt+'</div>';
   const ph=photosOf(i.id);
   h+='<div class="rate">'+(ph.length?'<div class="strip">'+ph.map(m=>mediaTag(m.path)).join('')+'</div>':'')+'<div class="acts" style="margin:0"><button class="btn" data-action="edit">Editar</button><button class="btn" data-action="postrole" data-id="'+i.id+'">'+ic('cam')+'Postar foto</button><button class="btn" data-action="del">'+(state.confirmDel===i.id?'Confirmar: apagar para os dois':'Apagar rolê')+'</button></div></div></div></div>';
   state.open=i.id;$('#modal').innerHTML=h;
@@ -1801,7 +1938,7 @@ document.addEventListener('click',e=>{
   const a=el.dataset.action,v=el.dataset.v,id=el.dataset.id;
   const tog=(arr,x)=>arr.includes(x)?arr.filter(y=>y!==x):arr.concat(x);
   switch(a){
-    case 'tab':state.nd=null;state.view=v;state.sel=null;render();window.scrollTo(0,0);break;
+    case 'tab':state.nd=null;state.marcando=false;state.view=v;state.sel=null;render();window.scrollTo(0,0);break;
     case 'login':doLogin();break;
     case 'logout':SB.auth.signOut();break;
     case 'iam':iam(el.dataset.n);break;
@@ -1871,7 +2008,19 @@ document.addEventListener('click',e=>{
     case 'setstatus':setStatus(v);break;
     case 'rate':rate(+el.dataset.n);break;
     case 'mprev':case 'mnext':{const d=new Date(state.month.y,state.month.m+(a==='mnext'?1:-1),1);state.month={y:d.getFullYear(),m:d.getMonth()};state.day=null;render();break}
-    case 'day':state.day=state.day===el.dataset.d?null:el.dataset.d;render();break;
+    case 'day':state.day=state.day===el.dataset.d?null:el.dataset.d;state.diaN=5;render();break;
+    case 'irdia':{const d=parseISO(el.dataset.d);state.view='agenda';state.marcando=false;state.month={y:d.getFullYear(),m:d.getMonth()};state.day=el.dataset.d;state.diaN=5;render();window.scrollTo(0,0);break}
+    case 'marcar':state.marcando=!state.marcando;state.day=null;render();break;
+    case 'livre':salvaLivre(el.dataset.d,livreDe(state.who,el.dataset.d)?[]:['m','t','n']);break;
+    case 'livper':{const l=livreDe(state.who,el.dataset.d),p=l?l.periodos:[];salvaLivre(el.dataset.d,['m','t','n'].filter(x=>x===v?!p.includes(x):p.includes(x)));break}
+    case 'livfds':livFds();break;
+    case 'diamais':state.diaN=(state.diaN||5)+8;render();break;
+    case 'cabe':marcaCabe(el.dataset.k,el.dataset.d);break;
+    case 'emenda':emenda(el.dataset.k);break;
+    case 'separar':separar();break;
+    case 'poeb':poeB(el.dataset.k);break;
+    case 'usarb':usarB();break;
+    case 'tirab':{const i=byId(state.open);if(i)salvaB(i,null);break}
     case 'spin':spin();break;
     case 'routine':routine();break;
     case 'add':if(state.view==='feed'&&el.classList.contains('fab'))openPost();else if(state.view==='mural'&&el.classList.contains('fab')&&!state.lemErr)openLem();else if(state.view==='descobrir'&&state.aba==='rad'&&el.classList.contains('fab')&&!state.radarErr)openRadar();else openAdd();break;
@@ -1901,6 +2050,7 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('input',e=>{if(/^f-(name|type|date|time|place|bairro|price|pval)$/.test(e.target.id))e.target.dataset.mao=1;if(e.target.id==='g-q'){gal.q=e.target.value;gal.n=24;drawGal();return}if(e.target.id==='i-q'&&imp){imp.q=e.target.value;drawImp();return}if(e.target.dataset&&e.target.dataset.draft)state.drafts[e.target.dataset.draft]=e.target.value;if(e.target.id==='maxmin'){state.maxMin=+e.target.value;mlabel();renderResults()}});
 document.addEventListener('toggle',e=>{const d=e.target;if(imp&&!imp.q&&d.dataset&&d.dataset.l&&imp.ls[d.dataset.l])imp.ls[d.dataset.l].ab=d.open},true);
 document.addEventListener('change',async e=>{
+  if(e.target.id==='b-sel'){if(e.target.value)poeB(e.target.value);return}
   if(e.target.id==='l-file'){pegaArq(e.target.files[0]);e.target.value='';return}
   if(e.target.id==='l-data'&&lm){lm.data=e.target.value;return}
   if(e.target.id==='i-file'){lerTakeout([...e.target.files]);return}

@@ -26,6 +26,9 @@ Diário do projeto. Se uma conversa se perder, comece por aqui.
 |---|---|
 | Mapa que acende | Na aba Mapa, opção Luzes. 96 distritos de SP e 38 cidades vizinhas. Vale primeiro o bairro escrito no rolê, depois a posição |
 | Modo sem energia | Na aba Sorteio. Uma opção só: perto, barata e pouco cansativa. Se recusar, pizza |
+| Dia livre | Na Agenda. Cada um marca manhã, tarde ou noite. Quando bate, o app mostra o que cabe no dia |
+| Emenda | Liga rolês que dão para fazer juntos, até 2,5 km. Funciona sem data: quando um é marcado, o outro vai junto |
+| Plano B | Uma reserva para cada rolê, com troca em um toque |
 | Preencher pelo link | Chave configurada e testada com um TikTok real |
 
 ## Decisões
@@ -37,14 +40,13 @@ Diário do projeto. Se uma conversa se perder, comece por aqui.
 
 - O Mural não espelha mais a Lista. Uma foto de um dia legal vale tanto quanto a de um rolê.
 - O mapa acende em vez de raspar. A versão raspadinha foi descartada.
+- Na emenda, o que importa é a distância, não a data. Muitos rolês, como cafés, nunca têm data.
+- Supadata: 100 créditos grátis por mês. Legenda gasta 1, vídeo gasta 5 por minuto. Quando acaba, só bloqueia.
 - Cápsulas e promessas ficam trancadas no banco: antes da data, o app não consegue ler o texto nem o arquivo, nem de quem guardou.
 
 ## O que falta
 
 - [ ] Testar a importação com um arquivo real do Takeout
-- [ ] Dia livre: cada um marca quando pode e o app cruza
-- [ ] Plano B para cada rolê combinado
-- [ ] Emenda: o que mais dá para fazer ali perto
 - [ ] Convite surpresa
 - [ ] Quanto gastamos
 - [ ] Neste dia: o que vocês fizeram um ano atrás
@@ -151,6 +153,30 @@ create policy "lem arq sobe" on storage.objects for insert to authenticated with
 create policy "lem arq apaga" on storage.objects for delete to authenticated using (bucket_id = 'lembrancas' and (storage.foldername(name))[1] = auth.uid()::text);
 
 alter publication supabase_realtime add table public.lembrancas;
+notify pgrst, 'reload schema';
+
+-- Nossos Rolês: Dia livre, Emenda e Plano B.
+-- Cria uma tabela e acrescenta duas colunas. Não apaga nem altera nada que já existe.
+create table public.livres (
+  user_id uuid not null default auth.uid(),
+  dia date not null,
+  autor text,
+  periodos text[] not null default '{m,t,n}' check (periodos <@ array['m', 't', 'n'] and cardinality(periodos) > 0),
+  primary key (user_id, dia)
+);
+alter table public.livres enable row level security;
+create policy "livres le" on public.livres for select to authenticated using (true);
+create policy "livres cria" on public.livres for insert to authenticated with check (user_id = auth.uid());
+create policy "livres muda" on public.livres for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+create policy "livres apaga" on public.livres for delete to authenticated using (user_id = auth.uid());
+revoke all on public.livres from anon;
+grant select, insert, update, delete on public.livres to authenticated;
+
+alter table public.rolezinhos add column if not exists plano_b jsonb;
+-- rolês emendados têm o mesmo grupo, com ou sem data
+alter table public.rolezinhos add column if not exists grupo uuid;
+
+alter publication supabase_realtime add table public.livres;
 notify pgrst, 'reload schema';
 ```
 

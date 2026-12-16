@@ -382,4 +382,6 @@ Deno.serve(async (req) => {
 ```
 
 
+Senha nova por código (16/12/2026): migração `senha_nova_por_codigo` e ação `senha` na função `entrar`. O admin gera o código em Conta; vale 1 dia, uma vez, só com o e-mail da conta, e desconecta os aparelhos antigos. Cópia das fotos: botão em Conta monta um zip no próprio aparelho, em partes de até 150 MB, sem as cápsulas trancadas.
+
 Descartado por agora: Sesc nas sugestões e trilha sonora da retrospectiva.

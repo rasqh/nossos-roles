@@ -406,6 +406,7 @@ function demoSB(){
     async rpc(n,a){const l=a&&DB.lembrancas.find(x=>x.id===a.qual);
       if(n==='lembrancas_trancadas')return {data:DB.lembrancas.filter(veda).map(x=>({id:x.id,tipo:x.tipo,autor:x.autor,abre_em:x.abre_em,created_at:x.created_at,minha:x.user_id===eu})),error:null};
       if(n==='criar_convite')return a.t==='par'?{data:null,error:{message:'o casal já está completo'}}:{data:'DEMNSTRAXWYZ',error:null};
+      if(n==='codigo_senha')return {data:'DEMNSTRAXWYZ',error:null};
       if(n==='vincular')return {data:false,error:null};
       if(n==='pedir_apagar'){Object.assign(DB.casais[0],{apagar_em:a.sim?new Date(Date.now()+7*864e5).toISOString():null,apagar_por:a.sim?eu:null});return {data:DB.casais[0].apagar_em,error:null}}
       const s=a&&DB.surpresas.find(x=>x.id===a.qual&&!x.aberta_em);
@@ -450,8 +451,9 @@ const debLoad=()=>{clearTimeout(dt);dt=setTimeout(load,300)};
 function subscribe(){if(chan)return;chan=SB.channel('sync').on('postgres_changes',{event:'*',schema:'public',table:'rolezinhos'},debLoad).on('postgres_changes',{event:'*',schema:'public',table:'avaliacoes'},debLoad).on('postgres_changes',{event:'*',schema:'public',table:'casas'},debLoad).on('postgres_changes',{event:'*',schema:'public',table:'feed'},debLoad).on('postgres_changes',{event:'*',schema:'public',table:'posts'},debLoad).on('postgres_changes',{event:'*',schema:'public',table:'comentarios'},debLoad).on('postgres_changes',{event:'*',schema:'public',table:'curtidas'},debLoad).on('postgres_changes',{event:'*',schema:'public',table:'radar'},debLoad).on('postgres_changes',{event:'*',schema:'public',table:'lembrancas'},debLoad).on('postgres_changes',{event:'*',schema:'public',table:'livres'},debLoad).on('postgres_changes',{event:'*',schema:'public',table:'surpresas'},debLoad).on('postgres_changes',{event:'*',schema:'public',table:'gastos'},debLoad).on('postgres_changes',{event:'*',schema:'public',table:'membros'},refazCasal).on('postgres_changes',{event:'*',schema:'public',table:'casais'},refazCasal).subscribe()}
 function renderLogin(){
   if(conv){renderConvite();return}
+  if(senhaCod){renderSenha();return}
   $('#userbox').innerHTML='';
-  $('#main').innerHTML='<div class="login"><h2>Nossos Rolês</h2><div class="note">Um caderno de rolês a dois.</div><label class="field" for="l-email">E-mail<input id="l-email" type="email" autocomplete="username" inputmode="email"></label><label class="field" for="l-pass">Senha<input id="l-pass" type="password" autocomplete="current-password"></label><button class="btn primary" data-action="login" style="justify-content:center;padding:12px">Entrar</button><div class="note" id="lmsg" role="status"></div><a class="btn" href="?demo" style="justify-content:center;padding:12px">Ver demonstração</a><button class="btn" data-action="convite" style="justify-content:center;padding:12px">Tenho um convite</button><div class="note">Só quer conhecer? A demonstração tem um casal inventado e não precisa de conta.</div></div>';
+  $('#main').innerHTML='<div class="login"><h2>Nossos Rolês</h2><div class="note">Um caderno de rolês a dois.</div><label class="field" for="l-email">E-mail<input id="l-email" type="email" autocomplete="username" inputmode="email"></label><label class="field" for="l-pass">Senha<input id="l-pass" type="password" autocomplete="current-password"></label><button class="btn primary" data-action="login" style="justify-content:center;padding:12px">Entrar</button><div class="note" id="lmsg" role="status"></div><a class="btn" href="?demo" style="justify-content:center;padding:12px">Ver demonstração</a><button class="btn" data-action="convite" style="justify-content:center;padding:12px">Tenho um convite</button><button class="linkb" data-action="senhaver">Esqueci minha senha</button><div class="note">Só quer conhecer? A demonstração tem um casal inventado e não precisa de conta.</div></div>';
 }
 async function doLogin(){
   const email=$('#l-email').value.trim(),password=$('#l-pass').value,m=$('#lmsg');
@@ -477,6 +479,7 @@ async function onSession(s){
   const nome=await achaCasal(s.user);if(state.session!==s)return;
   if(!nome&&state.semCasais){renderWho();return}
   if(!nome){semCasal(nome);return}
+  if(senhaCod)senhaCod='';
   if(conv){conv='';toast('Você já está em um casal. Para usar o convite, saia primeiro.')}
   enter(nome);
 }
@@ -1059,7 +1062,7 @@ async function sendPost(){
   clearComp();state.view='feed';closeModal();toast('Postado!');await load();
 }
 const TODO=['Trilha sonora na retrospectiva','Programação do Sesc no Descobrir'];
-const FEITO=['Um espaço para cada casal, com convite e vínculo de contas','Câmera na hora, no Mural e no Feed','Neste dia: o que vocês fizeram há meses e anos','Vídeos menores antes de subir','Retrospectiva do mês e do ano','Avisos no celular','Botão Rotas, com Google Maps, Waze, Moovit e Uber','Instalar no celular como aplicativo','Convite surpresa, com presente','Aba de gastos','Modo demonstração, com um casal inventado','Dia livre, na Agenda','Emenda e Plano B, dentro de cada rolê','Mapa que acende a cada bairro visitado','Modo sem energia','Feed com fotos, vídeos, curtidas e comentários','Edição de rolês','Mural livre, com lembranças, promessas de bar e cápsulas','Descobrir com agendas lidas direto dos sites','Lista A gente segue, para feiras e festivais','Importação dos Salvos do Google Maps','Galeria com 370 temas','Preencher um rolê pelo link do TikTok ou Instagram'];
+const FEITO=['Cópia das fotos e vídeos, em Conta','Senha nova por código','Um espaço para cada casal, com convite e vínculo de contas','Câmera na hora, no Mural e no Feed','Neste dia: o que vocês fizeram há meses e anos','Vídeos menores antes de subir','Retrospectiva do mês e do ano','Avisos no celular','Botão Rotas, com Google Maps, Waze, Moovit e Uber','Instalar no celular como aplicativo','Convite surpresa, com presente','Aba de gastos','Modo demonstração, com um casal inventado','Dia livre, na Agenda','Emenda e Plano B, dentro de cada rolê','Mapa que acende a cada bairro visitado','Modo sem energia','Feed com fotos, vídeos, curtidas e comentários','Edição de rolês','Mural livre, com lembranças, promessas de bar e cápsulas','Descobrir com agendas lidas direto dos sites','Lista A gente segue, para feiras e festivais','Importação dos Salvos do Google Maps','Galeria com 370 temas','Preencher um rolê pelo link do TikTok ou Instagram'];
 function openTodo(){$('#modal').innerHTML='<div class="ov" data-action="closeov"><div class="sheet" role="dialog" aria-modal="true" aria-label="O que ainda falta"><div class="row" style="margin:0;justify-content:space-between"><h2>* O que ainda falta</h2><button class="btn" data-action="close">Fechar</button></div>'+(APP?'':'<button class="btn" data-action="instalar" style="align-self:flex-start">Instalar no celular</button>')+'<ul class="todo">'+TODO.map(t=>'<li>'+t+'</li>').join('')+'</ul><h2>O que já entrou</h2><ul class="todo feito">'+FEITO.map(t=>'<li>'+t+'</li>').join('')+'</ul></div></div>'}
 
 // ---------- descobrir
@@ -1491,11 +1494,48 @@ async function saveAdd(){
   const prom=state.promId;if(prom)await lemStatus(prom,'cumprida');
   if(!ed)state.view='lista';closeModal();toast(prom?'Promessa cumprida. Bora!':ed?'Rolê atualizado':'Rolê salvo');await load();
 }
-async function exportData(){
+async function dadosTodos(){
   const [r,a,p,c,lb,ga]=await Promise.all(['rolezinhos','avaliacoes','posts','comentarios','lembrancas','gastos'].map(t=>SB.from(t).select('*')));
-  if(r.error||a.error||p.error||c.error){toast('Não consegui exportar.');return}
-  const blob=new Blob([JSON.stringify({exportado_em:new Date().toISOString(),rolezinhos:r.data,avaliacoes:a.data,posts:p.data,comentarios:c.data,lembrancas:lb.data||[],gastos:ga.data||[]},null,2)],{type:'application/json'});
-  const u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download='nossos-roles.json';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);
+  if([r,a,p,c,lb,ga].some(x=>x.error))return null;
+  return {exportado_em:new Date().toISOString(),rolezinhos:r.data,avaliacoes:a.data,posts:p.data,comentarios:c.data,lembrancas:lb.data,gastos:ga.data};
+}
+async function exportData(){
+  const d=await dadosTodos();if(!d){toast('Não consegui exportar.');return}
+  const u=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:'application/json'})),l=document.createElement('a');l.href=u;l.download='nossos-roles.json';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);
+}
+// ---- cópia das fotos: um zip sem compressão, montado no próprio aparelho, em partes para não pesar no celular
+const CRC=(()=>{const t=new Uint32Array(256);for(let i=0;i<256;i++){let c=i;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[i]=c>>>0}return t})();
+const crc32=b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0};
+function zipNovo(){
+  const corpo=[],fim=[];let pos=0,n=0;
+  const cab=(sig,tam,f)=>{const v=new DataView(new ArrayBuffer(tam));v.setUint32(0,sig,true);f(v);return new Uint8Array(v.buffer)};
+  return {get tam(){return pos},get n(){return n},
+    async poe(nome,blob,quando){const b=new Uint8Array(await blob.arrayBuffer()),nm=new TextEncoder().encode(nome),c=crc32(b),d=new Date(quando||Date.now()),hora=d.getHours()<<11|d.getMinutes()<<5|d.getSeconds()>>1,dia=Math.max(0,d.getFullYear()-1980)<<9|(d.getMonth()+1)<<5|d.getDate(),off=pos;
+      const comum=(v,o)=>{v.setUint16(o,20,true);v.setUint16(o+2,0x800,true);v.setUint16(o+6,hora,true);v.setUint16(o+8,dia,true);v.setUint32(o+10,c,true);v.setUint32(o+14,b.length,true);v.setUint32(o+18,b.length,true);v.setUint16(o+22,nm.length,true)};
+      corpo.push(cab(0x04034b50,30,v=>comum(v,4)),nm,blob);fim.push(cab(0x02014b50,46,v=>{v.setUint16(4,20,true);comum(v,6);v.setUint32(42,off,true)}),nm);pos+=30+nm.length+b.length;n++},
+    fecha(){const t=fim.reduce((x,y)=>x+y.length,0);return new Blob([...corpo,...fim,cab(0x06054b50,22,v=>{v.setUint16(8,n,true);v.setUint16(10,n,true);v.setUint32(12,t,true);v.setUint32(16,pos,true)})],{type:'application/zip'})}};
+}
+let fotosBusy=false,fotosUrls=[],PARTE=150*1048576;
+async function baixaFotos(){
+  if(fotosBusy)return;fotosBusy=true;const diz=t=>{const e=$('#fnote');if(e)e.textContent=t};
+  try{
+    diz('Juntando a lista…');fotosUrls.forEach(x=>URL.revokeObjectURL(x.u));fotosUrls=[];const r0=$('#fres');if(r0)r0.innerHTML='';
+    const d=await dadosTodos();if(!d){diz('Não consegui carregar agora. Tente de novo.');return}
+    const limpo=t=>String(t||'').replace(/[^\p{L}\p{N} \-]+/gu,' ').replace(/\s+/g,' ').trim().slice(0,40).trim(),l=[],ja=new Set();
+    const bota=(balde,path,pasta,quando,txt)=>{const ext=(path.match(/\.([a-z0-9]{2,5})$/i)||['','bin'])[1].toLowerCase(),base=pasta+'/'+iso(new Date(quando))+(limpo(txt)?' '+limpo(txt):'');let n=base+'.'+ext,i=2;while(ja.has(n))n=base+' ('+(i++)+').'+ext;ja.add(n);l.push({balde,path,nome:n,quando})};
+    d.posts.forEach(p=>mediaOf(p).forEach(m=>m.path&&bota('fotos',m.path,'Feed',p.created_at,p.legenda)));
+    d.lembrancas.forEach(x=>x.path&&bota('lembrancas',x.path,'Mural',x.created_at,x.texto));
+    if(!l.length){diz('Ainda não há fotos nem vídeos para baixar.');return}
+    const solta=z=>{const u=URL.createObjectURL(z.fecha()),nome='nossos-roles-fotos-'+iso(new Date())+(fotosUrls.length?'-parte-'+(fotosUrls.length+1):'')+'.zip';fotosUrls.push({u,nome});const a=document.createElement('a');a.href=u;a.download=nome;document.body.appendChild(a);a.click();a.remove()};
+    let z=zipNovo(),falta=0;await z.poe('nossos-roles.json',new Blob([JSON.stringify(d,null,2)]));
+    for(let i=0;i<l.length;i++){diz('Baixando '+(i+1)+' de '+l.length+'. Deixe o app aberto.');const f=l[i];let b=null;
+      for(let k=0;k<2&&!b;k++)try{const r=await SB.storage.from(f.balde).download(f.path);b=r.error?null:r.data}catch(e){}
+      if(!b){falta++;continue}
+      if(z.n&&z.tam+b.size>PARTE){solta(z);z=zipNovo()}await z.poe(f.nome,b,f.quando)}
+    if(z.n)solta(z);
+    const ok=l.length-falta;diz((ok===1?'1 arquivo':ok+' arquivos')+' na cópia.'+(falta?' Atenção: '+falta+(falta===1?' não veio':' não vieram')+'. Tente de novo com internet melhor.':'')+(state.tranc&&state.tranc.length?' Cápsulas trancadas ficam de fora até a data.':'')+' Se o download não começou, toque abaixo.');
+    const e=$('#fres');if(e)e.innerHTML=fotosUrls.map((x,i)=>'<a class="btn" href="'+x.u+'" download="'+x.nome+'">Salvar'+(fotosUrls.length>1?' parte '+(i+1):' arquivo')+'</a>').join('');
+  }catch(e){diz('Não consegui terminar a cópia. Tente de novo.')}finally{fotosBusy=false}
 }
 
 const km=(a,b)=>{const R=6371,t=x=>x*Math.PI/180,dl=t(b.lat-a.lat),dg=t(b.lng-a.lng),h=Math.sin(dl/2)**2+Math.cos(t(a.lat))*Math.cos(t(b.lat))*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
@@ -2247,6 +2287,29 @@ async function convCria(){
   onSession(data.session);
 }
 
+// ---- senha nova: quem cuida do app gera um código, e ele só vale com o e-mail da conta
+let senhaCod=(()=>{const m=location.hash.match(/senha=([A-Z2-9]{12})/);if(m)history.replaceState(null,'',location.pathname+location.search);return m?m[1]:''})();
+function renderSenha(){
+  $('#userbox').innerHTML='';$('#main').innerHTML='<div class="login"><h2>Criar senha nova</h2><div class="note">'+(senhaCod?'O código já está aqui. Digite o e-mail da sua conta e escolha a senha.':'Peça um código para quem te convidou para o app. Ele vale 1 dia e só funciona com o e-mail da sua conta.')+'</div>'
+  +'<label class="field" for="n-cod">Código<input id="n-cod" type="text" maxlength="14" autocapitalize="characters" autocomplete="off" value="'+senhaCod+'"></label><label class="field" for="n-email">E-mail da conta<input id="n-email" type="email" autocomplete="username" inputmode="email"></label><label class="field" for="n-senha">Senha nova, com 8 caracteres ou mais<input id="n-senha" type="password" autocomplete="new-password"></label>'
+  +'<button class="btn primary" data-action="senhasalva" style="justify-content:center;padding:12px">Salvar e entrar</button><div class="note" id="lmsg" role="status"></div><button class="linkb" data-action="convvolta">Voltar</button></div>';
+}
+async function senhaSalva(){
+  if(convBusy)return;const m=$('#lmsg'),codigo=val('#n-cod').toUpperCase().replace(/[^A-Z2-9]/g,''),email=val('#n-email'),senha=$('#n-senha').value;
+  if(codigo.length!==12){m.textContent='O código tem 12 letras e números.';return}if(!email||senha.length<8){m.textContent='Preencha o e-mail e uma senha de 8 caracteres ou mais.';return}
+  convBusy=true;m.textContent='Salvando…';const r=await entrarFn({acao:'senha',codigo,email,senha});
+  if(!r.ok){convBusy=false;m.textContent=r.erro||'Não deu certo. Tente de novo.';return}
+  const {data,error}=await SB.auth.signInWithPassword({email,password:senha});convBusy=false;senhaCod='';
+  if(error){renderLogin();$('#lmsg').textContent='Senha trocada. Agora é só entrar.';return}
+  toast('Senha trocada');onSession(data.session);
+}
+async function senhaGera(){
+  const n=$('#snote'),mail=val('#s-mail');if(!mail){n.textContent='Digite o e-mail da conta.';return}
+  n.textContent='Criando o código…';const {data,error}=await SB.rpc('codigo_senha',{mail});if(error||!data){n.textContent='Não consegui: '+((error&&error.message)||'tente de novo');return}
+  n.textContent='';const tx='Para criar sua senha nova no Nossos Rolês, abra este link e digite o e-mail da sua conta: '+location.origin+location.pathname+'#senha='+data;
+  $('#senhares').innerHTML='<div class="pitem" style="background:var(--c2);color:var(--chip-ink)"><b style="font-size:1.3rem;letter-spacing:.08em">'+data.replace(/(.{4})(?=.)/g,'$1 ')+'</b><span>'+(DEMO?'Na demonstração, este código é só um exemplo.':'Vale 1 dia e só para '+esc(mail)+'. Antes de mandar, confirme que é mesmo essa pessoa quem está pedindo.')+'</span><div class="acts" style="margin:0"><button class="btn" data-action="convmanda" data-v="'+esc(tx)+'">Mandar código</button></div></div>';
+}
+
 // ---- vincular: os dois já têm conta, e um digita o código do outro
 const vincForm=n=>'<details'+(n?' open':'')+'><summary class="note">Seu par já tem conta? Digite o código dele</summary><div style="display:flex;flex-direction:column;gap:10px;margin-top:8px">'+(n?'<label class="field" for="v-nome">Como seu par te chama?<input id="v-nome" type="text" maxlength="20" value="'+esc((state.session.user.user_metadata||{}).nome||'')+'"></label>':'')+'<label class="field" for="v-cod">Código<input id="v-cod" type="text" maxlength="14" autocapitalize="characters" autocomplete="off"></label><div class="note">Seu par cria o código em Conta, no botão Chamar meu par. Os dois espaços viram um só, e o que você já guardou passa a ser dos dois.</div><button class="btn" data-action="vincula" style="align-self:flex-start">Vincular</button><div class="note" id="vnote" role="status"></div></div></details>';
 async function vincula(btn){
@@ -2263,8 +2326,8 @@ function openConta(){
   const c=state.casal,ad=state.eu&&state.eu.admin,h=(t,x)=>'<h3 style="font-size:1.05rem">'+t+'</h3>'+x;
   $('#modal').innerHTML='<div class="ov" data-action="closeov"><div class="sheet" id="contas" role="dialog" aria-modal="true" aria-label="Conta"><div class="row" style="margin:0;justify-content:space-between"><h2>Conta</h2><button class="btn" data-action="close">Fechar</button></div>'
   +(state.semCasais?'':h('Vocês','<div class="pitem"><b>'+(state.so?esc(state.who):P1+' e '+P2)+'</b><span class="note">'+(state.so?'Falta o seu par':'Só vocês dois veem este espaço')+'</span></div>'+(state.so?'<button class="btn primary" data-action="convgera" data-v="par" style="align-self:flex-start">'+ic('heart')+'Chamar meu par</button>'+vincForm():''))
-  +(ad?h('Outros casais','<div class="note">Cria um espaço novo, separado do de vocês. Você não vê o que tem nele pelo app.</div><button class="btn" data-action="convgera" data-v="casal" style="align-self:flex-start">'+ic('plus')+'Convidar outro casal</button>'):'')+'<div id="convres"></div>')
-  +h('Seus dados','<div class="acts" style="margin:0"><button class="btn" data-action="export">Exportar dados</button></div>'+(c&&!c.protegido?'<details><summary class="note">Sobre os dados e como apagar</summary><div style="display:flex;flex-direction:column;gap:10px;margin-top:8px"><div>'+PRIVA+'</div>'+(c.apagar_em?'':'<button class="btn" data-action="apagapede" style="align-self:flex-start">Apagar tudo</button>')+'</div></details>':''))
+  +(ad?h('Outros casais','<div class="note">Cria um espaço novo, separado do de vocês. Você não vê o que tem nele pelo app.</div><button class="btn" data-action="convgera" data-v="casal" style="align-self:flex-start">'+ic('plus')+'Convidar outro casal</button><details><summary class="note">Alguém esqueceu a senha?</summary><div style="display:flex;flex-direction:column;gap:10px;margin-top:8px"><label class="field" for="s-mail">E-mail da conta dessa pessoa<input id="s-mail" type="email" inputmode="email" autocomplete="off"></label><button class="btn" data-action="senhagera" style="align-self:flex-start">Gerar código</button><div class="note" id="snote" role="status"></div><div id="senhares"></div></div></details>'):'')+'<div id="convres"></div>')
+  +h('Seus dados','<div class="acts" style="margin:0"><button class="btn" data-action="export">Exportar dados</button><button class="btn" data-action="baixafotos">Baixar fotos e vídeos</button></div><div class="note" id="fnote" role="status"></div><div class="acts" id="fres" style="margin:0"></div>'+(c&&!c.protegido?'<details><summary class="note">Sobre os dados e como apagar</summary><div style="display:flex;flex-direction:column;gap:10px;margin-top:8px"><div>'+PRIVA+'</div>'+(c.apagar_em?'':'<button class="btn" data-action="apagapede" style="align-self:flex-start">Apagar tudo</button>')+'</div></details>':''))
   +'<a class="note" href="termos.html" target="_blank" rel="noopener">Termos de uso e privacidade</a><button class="btn" data-action="logout" style="justify-content:center">Sair deste aparelho</button><div class="note" id="cnote" role="status"></div></div></div>';
 }
 async function convGera(t){
@@ -2524,8 +2587,12 @@ document.addEventListener('click',e=>{
     case 'avteste':(DEMO?avExemplo():avFn('teste').then(r=>{if(!r.ok)throw new Error('o aviso não chegou no serviço do celular')})).then(()=>toast('Teste enviado')).catch(x=>toast('Não deu: '+x.message));break;
     case 'conta':openConta();break;
     case 'convite':renderConvite();break;
-    case 'convvolta':conv='';renderLogin();break;
+    case 'convvolta':conv='';senhaCod='';renderLogin();break;
     case 'vincula':vincula(el);break;
+    case 'senhaver':senhaCod='';renderSenha();break;
+    case 'senhasalva':senhaSalva();break;
+    case 'senhagera':senhaGera();break;
+    case 'baixafotos':baixaFotos();break;
     case 'convcria':convCria();break;
     case 'convgera':convGera(v);break;
     case 'convmanda':convManda(v);break;

@@ -388,4 +388,6 @@ Gostos (16/12/2026): migração `gostos_do_casal`, tabela `gostos` (uma linha po
 
 Senha por e-mail: telas prontas e desligadas (`EMAILOK=false`). Para ligar: SMTP próprio no Supabase, modelo Reset password com `{{ .Token }}` e trocar para `true`.
 
+Convidar outro casal: só o primeiro casal (migração `convite_so_primeiro_casal`). Para os outros, o botão aparece desligado, com Em breve.
+
 Descartado por agora: Sesc nas sugestões e trilha sonora da retrospectiva.

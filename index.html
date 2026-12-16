@@ -207,6 +207,12 @@ a.btn{text-decoration:none}a.btn:not(.primary){color:var(--ink)}
 .lmid{display:block;max-width:100%;max-height:52vh;margin:0 auto;border-radius:10px;border:2px solid var(--line)}
 #l-pad{width:100%;aspect-ratio:4/3;background:#FFFDF7;border:2px solid var(--line);border-radius:12px;touch-action:none;display:block}
 .rec{animation:pisca 1s infinite}@keyframes pisca{50%{opacity:.55}}
+#luz{position:relative;z-index:0;height:min(64vh,560px);min-height:340px;width:100%;background:#0B0D1A!important}
+#luz .leaflet-control-attribution{background:rgba(11,13,26,.8);color:#9AA3C7}#luz .leaflet-control-attribution a{color:#C9D0EE}
+.luz1,.luz2,.luz3{filter:drop-shadow(0 0 4px #FFC94D)}.luz2{filter:drop-shadow(0 0 7px #FFD76A)}.luz3{filter:drop-shadow(0 0 11px #FFE9A8)}
+.acende{animation:acende 2.2s ease-out}@keyframes acende{0%{opacity:0}12%{opacity:1}20%{opacity:.15}34%{opacity:1}42%{opacity:.4}60%{opacity:1}}
+.luznome{background:none!important;border:0!important;box-shadow:none!important;color:#2A2131;font-weight:800;font-size:.68rem;padding:0;text-shadow:0 0 3px #FFF3C4,0 0 3px #FFF3C4}.luznome::before{display:none}
+.semen{border:2px solid var(--line);border-radius:18px;background:var(--surface);padding:16px;box-shadow:3px 3px 0 var(--line);display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
 .promptbox{width:100%;min-width:0;font:inherit;font-size:.8rem;border:2px solid var(--line);border-radius:10px;padding:8px;background:var(--surface);color:var(--ink)}
 </style>
 
@@ -236,6 +242,7 @@ a.btn{text-decoration:none}a.btn:not(.primary){color:var(--ink)}
 <symbol id="i-lock" viewBox="0 0 24 24"><path d="M5 11h14v9H5zM8 11V8a4 4 0 0 1 8 0v3M12 15v2"/></symbol>
 <symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM6 11a6 6 0 0 0 12 0M12 17v4"/></symbol>
 <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l1-5L16 4l4 4L9 19z"/></symbol>
+<symbol id="i-bat" viewBox="0 0 24 24"><path d="M3 8h15v8H3zM21 11v2M6 11v2"/></symbol>
 <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 21h4"/></symbol>
 </defs></svg>
 
@@ -281,7 +288,7 @@ const BAIRROS={'pinheiros':[36,54],'vila madalena':[32,52],'consolação':[50,49
 
 const SB=supabase.createClient('https://oqdirzumtwisqmvlaare.supabase.co','sb_publishable_uPHjYFqHPkKUEGqLIib3vA_BnKYElkq');
 const PEOPLE=['Henrique','Verônica'];
-let state={lem:[],tranc:[],lemErr:'',promId:null,aba:'sug',radar:[],radarErr:'',confirmRad:false,dq:'14',dgratis:false,dperto:false,dn:12,posts:[],drafts:{},confirmPost:null,feed:[],show18:false,homes:{},editHome:false,mapView:null,items:[],loaded:false,session:null,who:'',view:'lista',fopen:false,types:[],status:[],price:'',maxMin:120,sel:null,month:{y:today.getFullYear(),m:today.getMonth()},day:null,pick:null,open:null,confirmDel:null};
+let state={mapa:'pinos',nd:null,lem:[],tranc:[],lemErr:'',promId:null,aba:'sug',radar:[],radarErr:'',confirmRad:false,dq:'14',dgratis:false,dperto:false,dn:12,posts:[],drafts:{},confirmPost:null,feed:[],show18:false,homes:{},editHome:false,mapView:null,items:[],loaded:false,session:null,who:'',view:'lista',fopen:false,types:[],status:[],price:'',maxMin:120,sel:null,month:{y:today.getFullYear(),m:today.getMonth()},day:null,pick:null,open:null,confirmDel:null};
 let tt;function toast(m){let el=$('#toast');if(!el){el=document.createElement('div');el.id='toast';el.className='toast';document.body.appendChild(el)}el.textContent=m;el.hidden=false;clearTimeout(tt);tt=setTimeout(()=>{el.hidden=true},3800)}
 const GEO={'pinheiros':[-23.5667,-46.6917],'vila madalena':[-23.5528,-46.6914],'consolação':[-23.5534,-46.6563],'consolacao':[-23.5534,-46.6563],'santa cecília':[-23.5393,-46.6522],'santa cecilia':[-23.5393,-46.6522],'barra funda':[-23.5266,-46.6665],'perdizes':[-23.5336,-46.6783],'morumbi':[-23.6,-46.723],'paulista':[-23.5614,-46.6559],'centro':[-23.5505,-46.6333],'bixiga':[-23.5565,-46.6469],'liberdade':[-23.5586,-46.635],'ibirapuera':[-23.5874,-46.6576],'vila mariana':[-23.589,-46.634],'cidade universitária':[-23.5614,-46.7316],'usp':[-23.5614,-46.7316],'guarulhos':[-23.4543,-46.5333],'santo andré':[-23.6639,-46.5383],'são bernardo':[-23.6914,-46.5646],'são caetano':[-23.6229,-46.5548]};
 function approx(row){const low=((row.bairro||'')+' '+(row.place||'')).toLowerCase();for(const b in GEO){if(low.includes(b))return GEO[b]}return [-23.5505,-46.6333]}
@@ -289,6 +296,7 @@ async function load(){
   const [r,a,c,fd,ps,cm,ck,rd,lm,lt]=await Promise.all([SB.from('rolezinhos').select('*').order('created_at',{ascending:false}),SB.from('avaliacoes').select('*'),SB.from('casas').select('*'),SB.from('feed').select('*').order('data',{ascending:true,nullsFirst:false}),SB.from('posts').select('*').order('created_at',{ascending:false}).limit(200),SB.from('comentarios').select('*').order('created_at',{ascending:true}),SB.from('curtidas').select('*'),SB.from('radar').select('*').order('nome'),SB.from('lembrancas').select('*').order('created_at',{ascending:false}).limit(500),SB.rpc('lembrancas_trancadas')]);
   if(r.error||a.error){toast('Não consegui carregar: '+(r.error||a.error).message);return}
   const rat={};a.data.forEach(x=>{(rat[x.rolezinho_id]=rat[x.rolezinho_id]||{})[x.autor||'?']={n:x.nota||0,c:x.comentario||''}});
+  const luzA=JSON.stringify(state.items.map(i=>[i.id,i.status,i.bairro,i.lat,i.lng]));
   state.items=r.data.map(row=>{const ap=approx(row),gok=row.lat!=null&&row.lng!=null;return {id:row.id,name:row.name,type:row.type,status:row.status,date:row.data||undefined,time:row.horario||undefined,place:row.place||'',bairro:row.bairro||'',price:row.price,priceVal:row.price_val||'',link:row.link||'',tags:row.tags||[],lat:gok?+row.lat:ap[0],lng:gok?+row.lng:ap[1],geo:gok,added:row.autor||'',ratings:rat[row.id]||{}}});
   state.homes={};((c&&c.data)||[]).forEach(x=>{if(x.lat!=null&&x.autor)state.homes[x.autor]={lat:+x.lat,lng:+x.lng,bairro:x.bairro||''}});
   state.feed=((fd&&fd.data)||[]);
@@ -300,7 +308,7 @@ async function load(){
   else state.posts=ps.data.map(p=>Object.assign({},p,{coms:cm.data.filter(x=>x.post_id===p.id),likes:ck.data.filter(x=>x.post_id===p.id)}));
   await signAll(state.posts.flatMap(mediaOf).map(m=>m.path));
   state.loaded=true;
-  if(state.view==='feed'&&before!==null&&before===state.posts.map(p=>p.id).join())state.posts.forEach(refreshFoot);else if(!(state.view==='mural'&&lemIgual))render();
+  if(state.view==='feed'&&before!==null&&before===state.posts.map(p=>p.id).join())state.posts.forEach(refreshFoot);else if(!(state.view==='mural'&&lemIgual)&&!(LZ&&luzA===JSON.stringify(state.items.map(i=>[i.id,i.status,i.bairro,i.lat,i.lng]))))render();
   geocodeMissing();
 }
 let chan=null,dt;
@@ -917,8 +925,8 @@ async function sendPost(){
   if(err){if(up.length)await box.remove(up.map(x=>x.path));if(go)go.disabled=false;say('Não consegui postar: '+err);return}
   clearComp();state.view='feed';closeModal();toast('Postado!');await load();
 }
-const TODO=['Mapa de raspadinha: cada bairro se revela depois de um rolê','Modo sem energia: uma opção só, perto e barata','Plano B para cada rolê combinado','Avisos no celular, quando o app for instalável','Sesc e casas de show nas sugestões do Descobrir','Comprimir os vídeos antes de subir, para caber mais','Tempos de deslocamento reais, e não por distância','Instalar no celular como aplicativo'];
-const FEITO=['Feed com fotos, vídeos, curtidas e comentários','Edição de rolês','Mural livre, com lembranças, promessas de bar e cápsulas','Descobrir com agendas lidas direto dos sites','Lista A gente segue, para feiras e festivais','Importação dos Salvos do Google Maps','Galeria com 370 temas','Preencher um rolê pelo link do TikTok ou Instagram'];
+const TODO=['Dia livre: cada um marca quando pode e o app cruza','Plano B para cada rolê combinado','Emenda: o que mais dá para fazer ali perto','Convite surpresa','Quanto gastamos','Neste dia: o que vocês fizeram um ano atrás','Avisos no celular, quando o app for instalável','Sesc e casas de show nas sugestões do Descobrir','Comprimir os vídeos antes de subir, para caber mais','Tempos de deslocamento reais, e não por distância','Instalar no celular como aplicativo'];
+const FEITO=['Mapa que acende a cada bairro visitado','Modo sem energia','Feed com fotos, vídeos, curtidas e comentários','Edição de rolês','Mural livre, com lembranças, promessas de bar e cápsulas','Descobrir com agendas lidas direto dos sites','Lista A gente segue, para feiras e festivais','Importação dos Salvos do Google Maps','Galeria com 370 temas','Preencher um rolê pelo link do TikTok ou Instagram'];
 function openTodo(){$('#modal').innerHTML='<div class="ov" data-action="closeov"><div class="sheet" role="dialog" aria-modal="true" aria-label="O que ainda falta"><div class="row" style="margin:0;justify-content:space-between"><h2>* O que ainda falta</h2><button class="btn" data-action="close">Fechar</button></div><ul class="todo">'+TODO.map(t=>'<li>'+t+'</li>').join('')+'</ul><h2>O que já entrou</h2><ul class="todo feito">'+FEITO.map(t=>'<li>'+t+'</li>').join('')+'</ul></div></div>'}
 
 // ---------- descobrir
@@ -986,11 +994,11 @@ async function loadAgenda(){
   await Promise.all(ks.map(async k=>{
     try{novo[k]=juntar(await (k==='ccsp'?lerCCSP():lerTribe(k)))}catch(e){falhas.push(k);return}
     AG.it=AG.it.filter(x=>x.fk!==k).concat(novo[k]);
-    if(state.view==='descobrir')render();
+    if(state.view==='descobrir'||(state.view==='sorteio'&&state.nd&&!state.nd.k))render();
   }));
   AG={t:Date.now(),dia:iso(today),it:AG.it,falhas};agBusy=false;
   try{localStorage.setItem(AGK,JSON.stringify(AG))}catch(e){}
-  if(state.view==='descobrir')render();
+  if(state.view==='descobrir'||(state.view==='sorteio'&&state.nd&&!state.nd.k))render();
 }
 function periodo(){
   if(state.dq==='hoje')return [iso(today),iso(today)];
@@ -1352,8 +1360,53 @@ function cardHTML(i){
 function mapHTML(){
   return '<div class="mapwrap"><div id="lmap" role="region" aria-label="Mapa dos rolês"></div></div><div class="legend"><span><span class="dot" style="background:var(--accent)"></span>Quero ir</span><span><span class="dot" style="background:var(--warn)"></span>Combinado</span><span><span class="dot" style="background:var(--ok)"></span>Já fui</span><span>Toque num ponto para ver os tempos</span></div><div class="mapbtns"><button class="btn" data-action="edithome">Mudar meu ponto de partida</button></div><div class="sel" id="mapsel"></div>';
 }
+// ---------- mapa que acende. Distritos: GeoSampa (Prefeitura de SP). Cidades: IBGE
+const AREAS=[["Pirituba",0,"~wAxw@?ABE@A@C@?D?DB?@HFAH?@LD@?@@@?B?@@@?@?JB@?@?B@D@B?B@B@@?DBDB@@?@@?DB?@@??@DBDI@CB?@@@?B?@@B@?@A?DFB?@F?@?BA@?@A@?@?@?B?@?@?@@@?@@@@B@@@@EHA?A?C?KBA@AAMAA?E?IDGB?@A?AFORA?CDGJABIHA@CB?@ORKEm@@RuAMc@JGBc@JQBK"],["São Domingos",0,"d}Abz@Z?f@T@NSf@g@HEL?@?D?@IPi@HA?S@U@?@KFCF?@?@OIGINS?ABC@AHI@CFKBE@?NS@G@??AFCHED?@?L@@@@AJCB?@?@?DIAAAAACAA?AAA?A?A?A?C?A?A@A?A"],["Jaraguá",0,"~wAxw@EECAC??AGI?GDI?A@?BAFGAIA?AAC?A??ACEODAA@?AU?A?C?C@Q?ACIA?EADQVC@??NLBH?FB@D?@@@JD?@B?@@FG@A?AAA?AA?BAJ?@?@C@D?B@?DGRG@?@?@?B?B@TF?@@@@@B@@J@B?D@@@?D?B@N?@?F?@?D?D@JPDh@LFBPR@AhAOHALg@U[??C?AAGC?EG@??ACAAAC?A?AAC?ABEHEC?AA??AECA??AAAECECA?CACAC?EACAA?A?KCA?A?AAC?A?AAA?ME?A@IIG?AECE?A?ABA@CD"],["Brasilândia",0,"hxAxx@KEg@FOTGd@[?ID@DO@COSAYK@[Pc@CSDIWe@AWQGCGDGP@\\i@@O\\NF^PMTBLID@@?BH?@AP?B?B?@@TA?@@NEBD?@@?B?@@@?@HGFC@A??@EH?FFH?@B?B@DDLR"],["Freguesia do Ó",0,"fwAp~@q@?M@So@?[m@g@MWXJR@BNNAAEHEZ?Fe@NUf@GJDKPCb@KFLb@"],["Casa Verde",0,"zqAj{@P`@CRIFX`@@\\cAHOE?]c@KPc@JGHSP]LFJE"],["Cachoeirinha",0,"vrAfz@LVAFUAQDCCKDMGQICSDKUEJSEORY?]FE@UO[LGHADMRGRUN?ROAN]h@QAEFBFPF@VVd@EHBRQb@"],["Limão",0,"fuAr~@kATA]Ya@HGBSQa@PET@@Gl@f@?Z"],["Vila Guilherme",0,"zjAj`AO?WPEGA}@FOOWNG@UFC@@B?B@D?@?B@@?@?@?@?B?B?DA@?@?N`@?ZTLG\\]N"],["Vila Maria",0,"riA|`ASH[EiBUIKAg@LKJ]XP`@a@VAf@RNVGN@|@"],["Vila Medeiros",0,"biAn}@g@SW@a@`@YQGUBYNIJY@?DM@A?A@?@EHBH?XN@@@@B@@??@@?DBB@?@@?B@@??@@?@B@??@@@?@@@@@?@@@?@?@@??@?@@??@@@@?@?BB@?B@@?GBAT"],["Artur Alvim",0,"jz@n`AVFZ?DD@??@EFRR\\OKRCDMVPADB@?FTE@A?w@PA?C?A?A??AA?AAA@C?EC?ACGQ_@?AAGBC?I?AA??CAC?A?A?A?A?A?A?A@??A?A?A?A?A@A?A?A?A?A@A?A"],["Penha",0,"xdAj`ACD?@EFA@CDCHC?A@KDABSCE?w@EA?MACAG?A?AAc@KGAG@A?C@KFA@A?A@]NSSDG?AVW`AI`@SbB?DQJ?BQNR@f@"],["Cangaíba",0,"b`Af_Am@Q{@KAQ?A?EHI@ABE?C?AFK@?FC@AHCEI]GBC@C@?FK?A?A?AA??AZDLKIE@IXF|@p@FG?NF@HE?Nh@^EJ@NJBFGCPK?EP"],["Vila Matilde",0,"r}@jaA@A@?@AJGBA@?FAF@b@J@@@?F?B@L@@?v@DD?RB?@A?CF_@N[FEBIFA@e@ZCDWQc@CGUA?ECQ@LWBE"],["Ponte Rasa",0,"jz@n`A?A?A?A@??A?A?E@A?A?A?A?A?AFg@@?l@@@?DA@?B?@A@?z@Jl@Pa@RaAHWVA?EE[?"],["Ermelino Matarazzo",0,"x|@h~@A?A@C?A?E@A?m@AA?i@_@JSCQECJUEGh@OnA??@@??@?@?@GJA?ABCB\\FDHIBA@GBA?GJ?@?BCDA@IH?D?@"],["Vila Curuçá",0,"nu@l|@C@A@C?A?A?A?A@C?A@A@?@A@?@AB?BAD?@?B?@BH@B?@@@@@BD?@@B@??@AFA??@A@?@?@A??@?@?@?@AB?@?@@B?@?@A?@B?@?@@@?@?@ABCQG?E?IDA?A??@C?AAEACFMDKDA??@EBSFCAA?CAAACAA?A?AAC?CAA??CTc@CORg@C_@"],["Itaim Paulista",0,"rp@r`AGM_@A?CKBMQWC@IGE[AC[FUHCb@}@j@RXXd@@B^Sf@BN"],["Guaianases",0,"ns@peAEGOBSC_Ad@g@EO_@N@\\KF_@FCXStAYL\\GXH\\KJ"],["Lajeado",0,"xt@n`A@?@??@?@@??@?@@??@A??@AB?@A??@?@A??@?@A@?@AB?@?@YVuAXYR?GK@OITa@F]OC]YJI^@FL?B@?B@B?@@@?@?B@@@B@@?B@RGDC?A@?JELEBGD@@@B??A@?@?HED?F?"],["Barra Funda",0,"tuAp~@@@CH?@A?Qd@A?GHA?A?QNA@YN_@DCFABOy@UQ?CbAIjAU"],["Perdizes",0,"ttAn`A?FF?RXTFAXQN}@XE@GM]OK]@CBG^EXO@APO@?"],["Vila Leopoldina",0,"|xA`bA@e@Xo@VHl@@JHLRI`@u@n@a@a@"],["Jaguara",0,"n}Az|@DPNFHRWXAJQB?JW@KIm@AWI?A?A?ABGJG?ATARA@?h@IHQ?A?E?A"],["Lapa",0,"`yAt~@FHNH?@Yn@Ad@_@CYP]B@YUGSYG??GFI@?Pe@@??ABIAAp@?l@A"],["Jaguaré",0,"x|At`ATAPPA|@GVKRAAA?A?CAC?A@GFED?AA?A?I?CAAAc@OGSJIt@o@"],["República",0,"|nAzaAZN@FBB?J?BEP?@CHEDA?G@A?A@A??@GACKDQAAMWAAAG?K?AA?"],["Santa Cecília",0,"|qAbbA]P_@@CCAG[OAAPSPC?CVe@TP"],["Sé",0,"vnAndAe@@EGECHo@EODALABA@?@??@?J@F@@LV@@EP"],["Bela Vista",0,"xoAzcAb@NLPg@`@A?A@EBABA?A@A@A?CBC@A?Cm@IUF@?A@?@A@?FA@?DE"],["Bom Retiro",0,"vpAv_AWd@?BQBQR@@YBA?C@M@E@CGACBKAi@?Eh@CP?t@E"],["Cambuci",0,"jmAhdAOh@Hr@C?A?E?C?C?A?A?A?CB?A@A?A?AA?AA?AA?A??AA??A?AA??AA?A??A?A?AAAAAA??CAA?A?A?AA?CAGAA@A@A?AAAAA?CA?@A?AAVq@|@C"],["Consolação",0,"nsA~cAi@PIAOLMQc@O?ADQ?C?K^A\\QJ\\\\N"],["Liberdade",0,"vnAndAHTBl@C@A?A@E@C?C@A?A?A?A??@@?A?A??@A@?@?@?@A@A?A?A?C@A?A?A??AA??AE?A?A?Is@Ni@DF"],["Mooca",0,"njAzeA[x@[@S]ME?MPCLMUk@f@i@h@Hh@DSZ"],["Pari",0,"jlAz_AX@?D@h@CJc@BMGYYBOP?"],["Tatuapé",0,"bhA`aAWrAIH]Da@@CBA?A?E@A?A@A?A?CA?I?A?CBO@??A@I?A@?@G?ABM?A?AC?AAG?UEA??A@CJE@AB?BIBE@ADG?ABE"],["Água Rasa",0,"tgArfAQPw@NA??AE?A?AAA?A?C@?AAA?A?A?A?A?A?AAEEOEKRMBAHENK@AJKCK\\EHIRPTj@MLQB"],["Belém",0,"zjAj`ACNXXOLOb@i@Ig@h@SQVsAZDRIVQ"],["Brás",0,"dmAddA}@BR[i@ENc@NMLFb@C@BBFDN"],["Carrão",0,"pcAzaA@?TDF?@@B??@?@CL?@AFA??@AH?@A?CN?B?@?Ha@AGV_@@QFDJINEC?AOOAAIWQMBEd@[@AHGDCZG^OBG"],["Vila Formosa",0,"bfAddABJKJA@OJIDC@SLDJDNI@A?A@C?C@A?A?C??@I@A?C@C?A?E@G@EBC@?@A?A@A?A??@A??@A??@A@A?A?A?AAA?A?A?A?A??@A?A?A??@A??AAA?AAAGQFEB?NI@?@A?ACEAAEAHOEKPG^AFW`@@B@@?@?@A@?DA@?@?BC"],["Aricanduva",0,"faAhfAD@@@BD?@A@A?OHC?GDFP@@?@@@?@A@A?A?A?A?A?A?C?A?A?AAA?A?A@A?A@A?A?A@?@A?A@A?A?A?A?AAA?A?A@C@A@A@A??@A?C@A?A?A?A@Sg@?OH_@p@s@PLHV@@NN?@"],["São Mateus",0,"j~@vhA?@?@?@?@?@?@EBA?A@A?A@A?ABA@A?A?A@?AA?G?AAA??AA?C?A@?@@??B?@@@?@@??F@FA@?@?@?@?@@@?@?@?@@@?@BBG?CAKCGAC?CAMDAD?@@?@?@??@A@?@?@?@A@?@AD?@A??@A@?@?@?@?@?D?@?@?@?@?@@BK?IIKa@YFKHc@KGQPi@FG@MFBJIZA`@SRCHQn@U?N"],["São Rafael",0,"b{@~lAMFSr@_@AYLMCm@JKGa@CEQEa@LQf@YNAb@YFPb@JJIXGJ`@"],["Iguatemi",0,"zw@fkAc@XO@g@XMPD`@ULERIOSCEO]OFSGMK@IEMY@O@A@??A@A@?BC?A@?@??A@??A@?@A@??A@A@CDA?A@?@??AHC@?@AFABG?A@?BK@?FO@?DAB@@?@@@?D@@?H@@?J@BA^EBCD?@?@DDAl@DLNFAGF"],["Vila Prudente",0,"riAtgAMXQTC@?@CBA@?@A@CBCDEDCBCDA@A@ASuAp@WU@A?A?A?A?C?AAA?AA??AA??A?A@??A@?A??A?A?A?A@?@ABA@??A@??A@?@??A@?@?@A?A@?@?@A@?@??A@A@??A@??A@A@A@?@C@ABG@A@C?A?A@C@CA?A?AAE??A?Av@OPQLDR\\"],["São Lucas",0,"jeAtgA?@?@D?@@@?@?ABAB?@?@ABA@CFA@ABA?A@A@?@A??@A?A@?@A?A?A@A?A??@A@A?A??@A?A??@A??@A?C@A@A??@?@?@?@@?A??@A??@?@@??@@??@@@?@?B?@?@?@A@SCo@b@m@AFKKQDGLECEHE^MOa@FO@A?A@??A@??A@?@?@A@??ABADCFADA@?B?BA@?HA?AB?@?@?BAB?@A@?HA@D?@?@?@?@?@?@@@?@BA@?@?@@@?D??@"],["Morumbi",0,"rvApfAL@B@FH?@RTNF@??@@?@?F@@@NDGH?@Eb@B@DD@@@?BDAD@B?B?@?B@?BF@@@Be@?WRg@DCFg@cCRi@"],["Rio Pequeno",0,"v}AzcADPRLEFFHVBDT^BFLC?EH?@A??@A?A@?@?@?@A??@A?A@?@A??@A??@A?A@C?A?A?A?A?A?A?A?A?EBE@A@A?A?C?A??@A?A?A?A?A?A?A?C@A?A?C@A?[KCUMBYSK?TS?MHEECDQH?@?@??@DEFG@AB?B@@?@?@@"],["Vila Sônia",0,"pyAjhABQf@\\HSdAD?@?@A@?@A@?BA??@A@@??@B?D@@@@?@?@@@??@B@@@?@IPc@RJNE\\ABOGA?K@CASFECAAECGA?AECA?CCACAACGA??C?A?CAC@ECEA?AAEECADc@?A"],["Butantã",0,"~{AxdAEPDBID?LURJ?XRLCBTZJE?eAEIRg@]CPOEAAGAA?A??AA?OGSU?AGICAMANe@XQBAjAe@FRb@N@@"],["Raposo Tavares",0,"x`BxfAJAHJLBJRr@FCJDBGHL`@ERBNc@CEMMFGEMDWKIBGGKDIMW?[U?AAACA?AA?AAA?A?AAEAC??AA?@A?A@??C@A?A@A?A?AD?@?BA@?@?BA@?@?@?@?@?@?@??A@?B?@?@?@ADADC@?@?@?@?@?@?@?@?B?@A@??A@??A@??A@A@??A@??A?A?A@A@??A@??ADI"],["Pinheiros",0,"ruAbcAPl@\\XOd@QNSh@_@YS?]M\\c@GIVa@SU"],["Alto de Pinheiros",0,"dvArbA\\CXQ^BXB`@`@KHkAd@C@YP]YQm@"],["Itaim Bibi",0,"tvAnlAc@RUBACEE?ACCCGA??AEGACA??CAAA?AC?AA??A?AAA?CCI?AY_BB[\\LR?^X"],["Jardim Paulista",0,"tsA|cARTW`@FH]b@CZaAo@A??AAACA?AA?AAEEf@a@NMH@h@Q"],["Campo Limpo",0,"~|A`kA`@Xb@p@ZJBPf@TTZAHKKk@TAIo@Z]a@GIc@K?AAGUY`@cA@C"],["Capão Redondo",0,"`bBfpAJnAP`@F\\OT?RICA?EEC@CAA??C?ACC?AAC?ADK?AAAA@A?ODA@?@C?KAKUAEAAAIIEMJ?@A@EBAC?AEG?AIIACACAA?A?CACAE?A?A?C@?OU?AEICMA?AC?ACO@AP?\\`@n@[@Hj@U"],["Vila Andrade",0,"~yAlkABB@?DB?@F@DB@@DBRGB@JA@?NFa@bATXw@JOBA?G?GOq@w@i@YBGf@EVS"],["Jardim Ângela",0,"vbB`vAH?BFc@HCNF`@NHD\\A\\I^K@MXYJCHGGKB@N_@FIGEo@GQe@Dg@NO?]OKS?a@f@IR[JIZISi@VEBGSYFQOO?Wb@CDOFE@B?B?@@@@B@BHH?@DF?@@BDC@A?ALKHD@H@@@DJTJ@B??A@ANE@?@A@@?@EJ?@@B?@BB?@?B@?B@BADD@?"],["Jardim São Luís",0,"x}A`pAQ?A@BN?@@B@?BLDH?@NTA??B?@?@@DGDENc@B?VNNGPRXCFWDRh@[HKHSZg@HE[[i@Ps@FaBIGMm@?AG?JMDGDGBI?G?AF?@?NCv@K@F?@b@J"],["Socorro",0,"byApwA]@YMO?[gAx@yAb@_@F??@Ll@HFG`B"],["Cidade Dutra",0,"pzAl{AW^APDLKDDFEPDDo@DGFAa@Sm@u@cAESMN@PGJWWg@KSi@JKJk@v@QLIZg@ZfAN?XL\\AZh@DZ?`@"],["Grajaú",0,"~wA`_BA`@i@tBFn@Wz@K~@IFQ?CIOBAKIEg@Bc@LSCw@i@[EAa@_@a@GU?{BrAaBd@wBJW`@QRh@f@JVVFKAQLODRt@bARl@"],["Marsilac",0,"fkAdpBxBVJc@RWLa@zDG`GkAVDVGDhBj@Fl@EHUTEANKHBNZt@UpBKA]DINQKI@U\\[DDVG@?HQHGCSFDLMNAJSAFRH?CHJLBPH?ADHF@LHBEHHHJ?BHONQOMBEGUCKWG@EIQAEGS@WNGECBCGOBGGMJMCEDKCMSMD]IKUGDQAGLMDmACGRM@QZi@KKMI@WQNIFi@WOc@IKMKAKHCSGCAIFAOOBKNMOKDWGM`@CDWSC?KGJACDQECBSGKLCBW"],["Parelheiros",0,"d_Bp}A@THLXDDPH?@Mf@d@CVQLH@CHRNFTNF?LNPwALa@Pm@f@JXKFFXd@BVCA^OV?f@WFWEaGjA{DFM`@SVKb@yBWACTQFg@?m@EGFYE]`Ae@D_AZDv@h@RBb@Mf@CHD@JNCBHP?HGJ_AV{@Go@h@uB@a@FGn@EEEDQEGJEEM@QV_@\\NN?f@Od@EFPDn@"],["Cidade Tiradentes",0,"ns@peAL\\KLK?ELC^JTGNA?CJA??@CFG@A@A?IB?@A?A??@E@ABA@?@A?A@A??@A??@A?A??@CBA?A@?@A?A@ANGEAKPUOOMB_@IGg@GGKD?IZa@WQTOf@D~@e@RBNC"],["Perus",0,"nwA`s@Hi@XBJMAQFKh@KLS~@FJIVEBBJCACLF@FH?@`@p@BCRLDI@C?A?E?A?CBA@?@SR@@CJ?@A?KHI?A?A??AA??@A??@A?C@?@A??@?@A?CFBBA?@DEB?@@@@@AD@?A@?DEAE?A?G?A?O?CAE?A?AA?EACAKCAAAAA?AUGCAC?A?A?A?SFEFA??CAEABA?K?C@@??@@@?@A@GFAAC??AKEAA?AAEGCI?MC?O"],["Anhanguera",0,"d~A~t@?E@AA?@EAAAA?ADCAE@?CCBG@??A?A@??ABA@??A@??A@??@@?@?H?JI@??ABKAARS?A@ABC@?D?@?B?HALECCL?@IPDADJ?BEEINOD@EBPD@Dh@?HHFCL^OJKVNPCLi@h@M|@IL?VUXBLE@]o@WVa@?BPOF@iASACQMGEi@"],["Sapopemba",0,"xaA~gAGNN`@_@LIDBDMDEFJPGJe@R[ZYG[DYIIBAC?A?A?A?A?A?E?A?A?A?A@A?A@??A@E?A@A?A?A?A@A?AA?A?A??A@ELEB@B?F@JBB@F?CC?AAA?A?A?AAA?A?A?A?A@AAG?GA??AAA?A?CA??A@AB?@??@@?@@F?@??@@A@?@?@A@C@?@A@?@A@?DC?A?A?A?A?A?A@A@?@?@?BA@??A@?@A@ABA@A@?@?@@@?@?@?@?@A@??A@A@?@?@A@?@A@?@?@@@?@?B?@?@?@?@?@?@?@A@??A@?@?@??A@?@?@?@?@?@@@?@?"],["Sacomã",0,"pgAnkAHC@?D?@A@?@?FA@?@?@ABCFE@??A@??ABA@A@A@A@?@A?A@A?A@?@??@@??@@??@@?@??@@?@?A?@?@?@??@@??@@??@@?@@?@@??@?@@@@D?@?@@@?@@@?@?@@@@B?@@@?B@@BF?@@@?@@@?@@@?@@@A??@?@?@A@A??@?@A@@?A??@?@?@?@A??@?@A@?@?@A@?@?@?@?@?@@??@@??@?@@@@??@?@?@?@?@@?@B@@@?B??@?@CB?@A??@?@?@@??@@D@@AF?@@@@D?@AD?B?@?@FH?@@?IFi@OkAk@CODWMWFM"],["Cursino",0,"|jAnkABITEFk@PQJ\\BFJV?@@@?@CX@F?BFh@@d@IAKf@BDRC@PJAAZORJHGRMOA[Q@GMMAA??AGI?A?A?C@E?AAEAA?A@GAAAE?AA??A?A?A@??ABC?A?AC?A?AAACA??A?A?A?A?AA?AA?A?AA??AA??A?A?A?A?A@A?A?A@A?A?A@??A?A?A?A@?A?@A?A?A@?@A?A?A?A@?AA?AAA?AAA?AAA?ACGAA?CAA?AACAA?A"],["Ipiranga",0,"flAjgAOJDDLLDTQPGj@UDCHAA?AAA?A?AAEAA?A?AA??AAAA??AA??AA??AA?A?A?@?A?A??AA?A??AA??AA??AA?A??@A@?@A@A?A@A@A@C@?@A??@A?GDCBA@A?A?G@A?A?A@E?A?IBC]@A@ABEBCDEBEBC@A?A@ABC?ABAPULYZy@@@@??AB@@?@@@@@?@A@AF@B@@??@?@?@@@?B@?@@@@?@?@?@@?@??@@??@?@@??@@?@??@@@@??@?@A@"],["Moema",0,"psA~jA?@A@A@A@A@?@A?A@A@C?A@A?A@A??@GB?@E@A?A@A?A?C@C@A??@A??AMMAACCCCAAAAEEAAAAAA?A?A?AAC?A?A?C?E?A?C?A?A?AAA?C?A?C?A?CACA?AA@??A?A?A?AA??AA?AA@EAC?AA??A@A?A?A@A@A?A@??A@C@A@A?A?A?A?A?AAI?A?A@?BA@A@??A@A`An@"],["Saúde",0,"|lA~iAlBE?@?@?B?@?D?B?@?@@B?@?@?@@@@@@@DD@@@@BBBB@@LL?@@?[LQ`@KBCDSIo@?Gi@?CAGBY?AAA?AKW"],["Vila Mariana",0,"bpA~eADD@@@??@B@@@?@@?A@?@A?A@C@A??@?@@H?@?@?@?@?@A@A@AB?@A??@A@A@?@?@A@?@@??@@BAD@@@??@@??@?@?@?@A?@@@?@B?B?@?B?@?B@@?@mBDK]EUMMEENKBC@?@?@?B?B?D?@?B?@?@?D??@@??@@?@?@?BA@?@?@?@A?A?A?A@A?A@?@?A??A@?@?@?@?BAB?DA@A@?BA@?BABC@?@A@A@?@CDC@A"],["Pedreira",0,"drAxxAa@PKVi@CUGg@e@UAWU?G\\K?KPE@KLEEGBIJEDB?@@@LB@?@?@?@@@??@@?@??A?A?A@??A@?@?@A?A@AFA@?@@?A?A@?@E@A@?@ABE?CB@ZN@?@?@A@?@?@?@?@?@?@?@?@A@?@?@?@?@?@ABDPLB?RFDB?@?@BB?@@?@?@@?Bw@PKj@"],["Cidade Ademar",0,"jnAhuAG_@SWJMHFfA]NKTE^g@J_@@CLPNP?B?B?@?@?@?@?@A@?B?B?FA@AD?@?BC?A@A@A?A@A?A??@A?A??BA??@A?A??@A?C?ABA??@A?A@?@@?@?@?@@A@?@A??@@@?@?B@@?B?@?B?@?BA??@?@?@?@?@?@?B?@@??@?D?@A??@A@A?A?A?A?A?A@A?A?A?A?A?A?A?A?A@A?A?[OCA?BCDA@A?A@ADA??@?@AAA?G@A@?@A@A?A??@A??@?@?@A?A??AA?AAA?A?A?MCAA?A"],["Jaçanã",0,"beA|{@@y@b@y@?SSo@AULMEI@??A@??A@?@??A@?@??@@?@??@A??@A@?@?@A??@?@?@A??@?@A@?@@@@?@AB@@?@??A@@@?@?@??@@?@?@?@?@?@?@??@?@?@@?A@?@?@A@?@?@A@A@@??@?@?@@??@@??@@??@?@?@A@@??@@??@@@?@@??B?@@??@@@?@@?@@@??@@@@??@@??@@??@@??@@@?@@??A@@@@A@A?A?A?A?A@A?A?A?@@@?@@@?@@@??@@??@@@?@@??@?@@??@@@@B@??@@?@?@?@A@?@??@@??@@??@@?@B@?@?@?@@?@A??@A?A??@A?A@A?A?A?A?AA?@A??@?@A@A?A@?@A??@A??@A?A@A@A@A@?@A??@?@?@@BA@A?A@AAYOI?ICADA??@A@ELA?KX"],["Tremembé",0,"zeAvt@EKFa@CKg@Y?UNMy@u@EIB_@_@YEW`@WZ?NXf@ZNRj@M@Pn@`@^JGZZFJLJVCJLDEXZB?GJACVR@PRH@?D?@?@?@?B?@?BA??@ABA?@@?@?@?@A?A??@A@?@?@@@?@B@?@?@@??@DB@@@@@@@B@@@@?@?@A@A?A?A@?@@??@?@?@?@?@@??@A@?@?@A??@A@?@A??@A@A@?@?@?@?@A??@A?A?A?A?A??@A@A??@?@?@A?A@C@?@A@GCE?A@A?I?A?E@A?E?GGKB?@C@A?EAOCKDOFA?EB?AAAA?A?A?ACA??AA??AA??AA?A?A@A?A?A??AA?ACAA?AA??A?AA??AAA?AA??AA?AAA?AAA?AA@?@?@?@A@?@?@?@?@AAAAA?@A??AAA?AA??AA??AA??AA?AA?AA?AAA??AAA?AA??A?CA??AAA?AA??AA?@A?A?A?AA??AA??AA??A?A?AA?@A@A?A?A@A?A?A@AA??A?A?AA?A?A?A?A?A?A??AA?A?A?AA?@A?A?CAA@A?AA?A@A?A?A@??A?A?A@??A?A@A?A@??AA?A??AA?A??@A?A??@A??@"],["Mandaqui",0,"jpAb|@k@IOKg@KMFAK?AA?AC?AA??AAAACAA?A?AA??A@?@@?A@?@?@?@A@??@?A@?@?@?@A@?@?@?@?@??A@?@?@??AA??A?A?A@??A@?@?B?@??A?A?A@A?AA??AA??A?A?AA??AA??A@A?A?A?A@??A?A?A@?@A?A@?@?@?@?@??A@??A?A?A?A@A@A?A@??A@A?A@??A?A@A?AA??A?A?A?A?AA??A@A@?@?@A?A?AAAAAACAAAAAAEC?AA??A?ACA?AAA?A?A@A?A@?@??A?A?AAA@?@C?A@??C?A?C?A?A?A?EREn@DLFMFNZATGD?\\SXDNKRTDEJBRPH"],["Santana",0,"vpAr_Au@DQ?i@BYAF]UM?[Oa@AECG?AAA@AB?@?HGDA?ACAGI?A\\EF?@JLGf@JNJj@HIRKFQb@b@J?\\"],["Tucuruvi",0,"|iAl|@A?CAA?CCA?A?AA?AA??A?AA??A?AAA?AAAAA?AAA?AA?ACA??AA?CAA??ACAECA??AA?CAAA@A@?@AAC?A?A?A@??A@A@A@A@A@??A@??A@??A@A@?@A?A?A@??A@@@?@?@?@?@A@??A@?@??A@?DC@?NGJENBD@@?BA?AJCFFD?@?DA@?H?@?@AD?FB@A?ABA@A?@?@?@A@?@@??@@??@?@?@@??@@??@A@?@?@?@A?C?A?A??@A??@?@?@@??@A?A?A??@A?A?A?A?A?A@A?A?A??@?AA?A@A?A?A??@AAA??@@??@?@@@@B@@?@@??@@B@??@G?]D?@FHB@?@E@IFA?C?A@@@?@BF@DA?A?E@C?C?A?A?A?A?CAA?E?CAC?"],["Santo Amaro",0,"tvAnlAh@Xp@v@FN?@?FCHEFEFKLc@^aBu@WDOQMQ@??A@A?A@??A@A@?@A@A@??A?C@A?C?A@??A?A@?@A?A?A@??A@?BC@A@?@A@A@A@??A@A@??A?ABE@A@A@??ATC"],["Campo Grande",0,"~uA|tA[f@MH?CAAA?A??ACC?A?AECSGC?QMCE?A@??A?E?AA??A?C?A?A?A?A?A?A@??C?A?C?A?CAA?C?AAA?A@??A@AAAA?A?A??A@A@??A@?@CB?@??A@?@??A@??C@?@??A@?@?@A@?@A@AB??C?A@E@A?G?C?C@A?A?A?A?A?A?C?CVE`Bt@"],["Campo Belo",0,"ztAfmA?@A?A@A@CD?@?@A?A@?@A?A@A@A@A?A@CBA??@A??@?@A@A??@?@A??@?BA@?B?@A?A@A@A?A@?@A??@A@?@A?ABe@[MP]KIOBMIEJCPa@ZM?A@?BABA@?@?@A@?DA?AFC?A@?@A@?@AB?@A@A@??A@A@A@A@A?A?@BH?B@@?@?@@??@@B@?@@?B@?@BDF?@@?BFBB?@DD"],["Jabaquara",0,"tmAtmAn@?RHBEHDCLHN\\JLQd@ZK^_@f@UDOJgA\\IGAAFSKINS@[K@AQSBCEJg@H@"],["Vila Jacuí",0,"nz@r_AA??@A@?@A@A?A?A@A?A?A?A?A?A??AAAA??AAA?AAAAAE?A?A?AAA?A?A?A?A?A?A?A?A?A?A?C?A?A?A?A?A?A?A??AA?A?A??AA?A??AA?A?A?A?A?A?E?C?A?A??AA?A?A??AAA?A?A@A?A?A@??A?C@??A@C@A?A@A?A?A@C@?@A?E?A?A?C?A?AFA@?@@B?@A?A@C@??@@@@?@@@?@@@?AIAA?AACCCAA?C?A@A?A?ABE?AHSn@EDFKTDBBPKRh@^"],["São Miguel",0,"nu@l|@?C?A?AAA?A?G?ABE@ABA@A@?@?@A@?@A?AAA?CbAHIR?@CD?@?@A@?@?B@@BB@B?@@@@HA?AAA?AAA?AA?AA?AB?@A@C?AAA?G@?@?@?B?@?@?DA@A?AB?@?@A@?@A@AB?@A??B?@A??@?@A@?@?@@@?@AF@L?@?D?@BPi@EGDA??A?AA??A?AA?A?@C?A?AAA?A?AAC@??A?AAC?A?A@C?A?A?A?A@??A?A@A?A@?@G?AA?AC?ACEAAAA?AACCI?A?C?A@E?C@C?A@A?A@A@AB?@A@?@?@?B?@A"],["Jardim Helena",0,"tq@v|@e@AYYk@SNc@FBADHCB\\PEVTJBJGFB@IAGGADGCABIDFBCAGH?IILGNF?FFGFF^IJDBPRICJTD?B@@?@A@A?A@A?A?A@C@A@CD?@?F?@@@?@?@?B"],["Cidade Líder",0,"v}@tcAb@BVPq@r@I^o@TSUK[GBSEA]_@MM[?A?A@A@?D@@?@@@??A?@@?@?@?B?@?@??@@?@?@?F?P?BF?@DBB?@A@@@??@@?@?B?@?v@Q@?"],["Parque do Carmo",0,"tx@tiAG@MOm@EEUAKJe@?ABEBMAC?CAIAK?G@EAE@?@?@?@?@?@?@?@?@?@?@?@A@??A@?@A@?@A@??A@?@??A@?@A@??A@?@?@A@A@?@?@A@?@A@?@?LZ^L@\\RDFCJZRTIPSBa@R[@KHGC"],["José Bonifácio",0,"zs@lbAXW@?@@H@@??@@?@@B?@@@?@@@?@@?@@@?@@??@@??@?@?@?@?BA@?@@?@?@?@@@?@@@@@?@?@@?@@?@??@@??@?@?@A@?@?@?@?B?B?@?@?@?@?@?@?@?@?@?@@?@?@DAD?F@J@H?B@BCLCD?@Kd@@JDTE@AEA?E?CB_@DC@KAA?IAA?EAA?AAA?CAE@A?KUB_@DMJ?JMM]NAJKI]FY"],["Itaquera",0,"xz@xcAQ?G?A?A?A??AA?A?C?A?A?A??A?@A?AAA?EAA?A@?@?@A?A?A@A?A@A?A?A@A@A?A??@A?A@A??@A?A??@A?A@A?A@A??@A?A@A?A?A?A?A?A?A?A?A?A?A?A?A??A?A?A?A?A?A?A?A?A?A?C?C?A?A?A@A?A?A?AA??AA?A??AAAA?A?AAAAA?AAA?A?A??A@A?C?A?A?A?AA??AA??AAA?AAAA?AAA?AAC?AAA??AA?IAAAA??A?A@C?A@A?A?A@??A?A@??A@C?A@??AFEh@DCQ?A?E?AAM@G@?@?@??@@?@?B?D?@?@?@?@?@?@??@@?@??@@?@?@??@@?@?@?@?@?@?@?B?@?@?@?@?@?@?@?@?@?@?@?@@@?@?D?@@@@?@@@?@@?@@?@@?@?@?@?@?@?@A@?@?@A?A@A?A@??@?@?@?@?@A@?D?@?@A??@?@?@?@?@A@?@?@?@?@A@?@?@?@?@?@A??@?@?@?@?@?@?@@B?B@??@?HCB@F?@"],["Arujá",1,"z]rq@jJ{GdCbCq@tGaJ["],["Barueri",1,"`cBvy@nAh@jNZrAj@sCx@mG~BiDcBgAcE"],["Biritiba Mirim",1,"pHr_Aj@fFWjKvAdDkBbAsK{CaDXiAkCx@gH`Ci@nBsF`GxA"],["Caieiras",1,"trAdl@vLk@lDoAAxG}Iq@eGvB"],["Cajamar",1,"zeBhh@x@kD`Be@lHlDe@dGeLhC?qA"],["Carapicuíba",1,"njBbcA~@pAkF`A@wF"],["Cotia",1,"nlBteAjCIxGxCxApFzEgCbAnE}EbL}B~@kEaBQwC{D{GlAsCgKuAA?d@kB"],["Diadema",1,"fpAfzAyBb@cDgEvC}B"],["Embu das Artes",1,"xmBlrAuI`Aa@sC|@wCfKtA"],["Embu-Guaçu",1,"b`Bx~AjD?lEvBj@zBwAhFjE~DyEPyDkAgCmBu@cGzCmA"],["Ferraz de Vasconcelos",1,"zn@blA{BmDv@uFtBhAiAlFdAxA"],["Francisco Morato",1,"vnAb_@lLYxCv@gGxC"],["Franco da Rocha",1,"trAdl@gC_LHA~HvDfGyCtEzAy@jDmDnA"],["Guararema",1,"a@|_AwB{Ag@uDxIaGzFyH~EhCJpD{AnEuHbBbArEqAbB"],["Guarulhos",1,"fi@vh@pAuFfFbD|BnC~Iv@xBrEQjI{F}AaMEmBwCp@uG"],["Itapecerica da Serra",1,"ftB``BiGnAmEwBkD?~AiItIaAzDzG"],["Itapevi",1,"pwBh}@vB^pCnHeEjAyGyC`AgE"],["Itaquaquecetuba",1,"zk@pu@lBvCsArCoCYgD_AcAmF"],["Jandira",1,"|rBb_AaAfEkCH_AqA"],["Juquitiba",1,"|pBvsBzC{@vHeHbJNbDnI`CWFvGsRxBi@`BuN[kAqEiHwENmAxDjA"],["Mairiporã",1,"trAhs@eFEm@qBaGcB_Jw@}BoCvBmDrGaCjKg@rAvBfC~K"],["Mauá",1,"hp@pkAhBvB~FmAi@zJgIeEe@mE"],["Mogi das Cruzes",1,"x`@tt@bAlFaBrDtA|BgBvD^fHzEhFmDfBgDoCwFDyGoAwAeDVkKk@gFcAsEtHcBzAoEKqDfJxF"],["Osasco",1,"deB~_AAvFe@jBeEiFx@sHjBI"],["Pirapora do Bom Jesus",1,"dtBdg@bLxBUlIiGi@iDwC"],["Poá",1,"~j@tfAyAqGnCX@@"],["Ribeirão Pires",1,"hz@vxAsDxDw@wBuIiBrEkJd@lE"],["Rio Grande da Serra",1,"tt@p~A{DC}EmCJoAtIhB"],["Salesópolis",1,"mIbrAyFkA_BpBqE^kIoEzDmBN}FjD{DrHe@zCvAbFa@vBzAoBrFaCh@"],["Santa Isabel",1,"z]rq@gJyF_FiCpCwAlAoDzIaFbGnCdEjEqAtF"],["Santana de Parnaíba",1,"`cBvy@vAaEdLiChDvChGh@iDzGwB_@sAk@kN["],["Santo André",1,"r{@zlAzFcAhAlDgEzELxBwL~H_HgCoFk@lDgBT_A|ElCzDBrDyD"],["São Bernardo do Campo",1,"fpAfzAcBfEkA`UqB?iHqEsJcJvL_IMyBfE{EbAc@bCbAwC|BbDfE"],["São Caetano do Sul",1,"ncAvjAlChCcAb@"],["São Lourenço da Serra",1,"rzBbcB|CpDwHdH{Cz@kE_EvAiFk@{BhGoA"],["Suzano",1,"zn@blAsEjJKnAU~@{EiF_@gHfBwDuA}B`BsDfD~@xApG"],["Taboão da Serra",1,"~cBbkA}@vCz@wC"],["Vargem Grande Paulista",1,"tyBdjAdEkAnBtD{EfC"]].map(([n,c,...r])=>({n,cid:!!c,r:r.map(t=>{let x=0,y=0,i=0;const o=[],v=()=>{let b,s=0,k=0;do{b=t.charCodeAt(i++)-63;k|=(b&31)<<s;s+=5}while(b>=32);return k&1?~(k>>1):k>>1};while(i<t.length){x+=v();y+=v();o.push([y/2000-23,x/2000-46])}return o})}));
+const dentro=(la,ln,a)=>a.r.some(p=>{let d=false;for(let i=0,j=p.length-1;i<p.length;j=i++)if((p[i][0]>la)!==(p[j][0]>la)&&ln<(p[j][1]-p[i][1])*(la-p[i][0])/(p[j][0]-p[i][0])+p[i][1])d=!d;return d});
+const AREAN=Object.fromEntries(AREAS.map(a=>[norm(a.n),a]));
+function areaDe(i){
+  // vale primeiro o bairro que a pessoa escreveu, depois a posição no mapa
+  const b=norm(i.bairro);if(AREAN[b])return AREAN[b];
+  if(i.geo){const a=AREAS.find(a=>dentro(i.lat,i.lng,a));if(a)return a}
+  if(!b)return null;
+  const g=GEO[(i.bairro||'').trim().toLowerCase()];return g?AREAS.find(a=>dentro(g[0],g[1],a))||null:null;
+}
+function luzes(){const on={},quase={},sem=[];state.items.forEach(i=>{const a=areaDe(i);if(i.status==='fui'){if(a)(on[a.n]=on[a.n]||[]).push(i);else sem.push(i)}else if(a)(quase[a.n]=quase[a.n]||[]).push(i)});return {on,quase,sem}}
+let LZ=null;
+const segMapa=()=>'<div class="seg" role="group" aria-label="Tipo de mapa" style="grid-template-columns:1fr 1fr;margin-bottom:12px">'+[['pinos','Rolês'],['luz','Luzes']].map(x=>'<button data-action="mapa" data-v="'+x[0]+'" aria-pressed="'+(state.mapa===x[0])+'">'+x[1]+'</button>').join('')+'</div>';
+function luzHTML(){
+  if(!state.loaded)return segMapa()+'<div class="empty">Carregando…</div>';
+  const {on,quase,sem}=luzes(),n=Object.keys(on),d=n.filter(x=>!AREAN[norm(x)].cid).length,c=n.length-d,prox=Object.keys(quase).filter(x=>!on[x]);
+  return segMapa()+'<div style="margin-bottom:10px"><h2 style="font-size:1.3rem">'+(n.length?d+' de 96 bairros acesos':'A cidade está apagada')+'</h2><div class="note">'+(n.length?(c?'E '+c+(c===1?' cidade vizinha acesa. ':' cidades vizinhas acesas. '):''):'O primeiro rolê que vocês marcarem como Já fui acende a primeira luz. ')+'Cada rolê no mesmo lugar deixa a luz mais forte.</div></div><div class="mapwrap"><div id="luz" role="region" aria-label="Mapa das luzes"></div></div>'
+  +(n.length?'<div class="row" style="margin-top:12px">'+n.sort().map(x=>'<button class="chip" data-action="luzver" data-v="'+esc(x)+'"><span class="dot" style="background:#FFD76A"></span>'+esc(x)+(on[x].length>1?' '+on[x].length:'')+'</button>').join('')+'</div>':'')
+  +(prox.length?'<p class="note" style="margin-top:10px">Quase acendendo: '+prox.sort().map(esc).join(', ')+'. Vocês já têm rolê salvo por lá.</p>':'')
+  +(sem.length?'<p class="note">Sem bairro para acender: '+sem.map(i=>esc(i.name)).join(', ')+'. Edite o rolê e coloque o bairro.</p>':'');
+}
+function drawLuz(){
+  const el=$('#luz');if(!el)return;
+  if(typeof L==='undefined'){el.innerHTML='<div class="empty" style="margin:12px">Não consegui carregar o mapa. Confira a conexão.</div>';return}
+  const {on,quase}=luzes();let vi=null;try{vi=JSON.parse(localStorage.getItem('nr-luz')||'null')}catch(e){}
+  const novas=vi?Object.keys(on).filter(x=>!vi.includes(x)):[];
+  LZ=L.map(el,{zoomSnap:.25,minZoom:8.5,maxZoom:14,attributionControl:true});LZ.attributionControl.setPrefix(false);LZ.attributionControl.addAttribution('Bairros: GeoSampa. Cidades: IBGE');
+  // as acesas por último, para o brilho ficar por cima
+  AREAS.slice().sort((a,b)=>((on[a.n]||[]).length?1:0)-((on[b.n]||[]).length?1:0)).forEach(a=>{
+    const k=Math.min(3,(on[a.n]||[]).length),q=quase[a.n];
+    const p=L.polygon(a.r,k?{color:'#FFF3C4',weight:1,fillColor:['','#E9A93A','#FFC94D','#FFE08A'][k],fillOpacity:1,className:'luz'+k+(novas.includes(a.n)?' acende':'')}:{color:q?'#C79A45':'#2C345A',weight:q?1.5:.8,dashArray:q?'4 4':null,fillColor:a.cid?'#10142A':'#171D3A',fillOpacity:1}).on('click',()=>verLuz(a.n)).addTo(LZ);
+    if(k)p.bindTooltip(esc(a.n),{permanent:true,direction:'center',className:'luznome'});
+  });
+  const nomes=()=>el.querySelectorAll('.luznome').forEach(x=>{x.style.display=LZ&&LZ.getZoom()>=11?'':'none'});
+  const ac=AREAS.filter(a=>on[a.n]).flatMap(a=>a.r.flat()),cap=L.latLngBounds(AREAS.filter(a=>!a.cid&&!/^(Marsilac|Parelheiros|Grajaú)$/.test(a.n)).flatMap(a=>a.r.flat()));
+  LZ.fitBounds(cap,{padding:[6,6],animate:false});LZ.setMaxBounds(L.latLngBounds(AREAS.flatMap(a=>a.r.flat())).pad(.15));LZ.on('zoomend',nomes);nomes();
+  setTimeout(()=>{if(LZ)LZ.invalidateSize()},60);
+  if(novas.length)toast(novas.length===1?novas[0]+' acendeu!':novas.length+' bairros acenderam!');
+  try{localStorage.setItem('nr-luz',JSON.stringify(Object.keys(on)))}catch(e){}
+}
+function verLuz(n){
+  const {on,quase}=luzes(),l=on[n]||[],q=quase[n]||[],ph=l.flatMap(i=>photosOf(i.id));
+  $('#modal').innerHTML='<div class="ov" data-action="closeov"><div class="sheet" role="dialog" aria-modal="true" aria-label="'+esc(n)+'"><div class="row" style="margin:0;justify-content:space-between"><h2>'+esc(n)+'</h2><button class="btn" data-action="close">Fechar</button></div><div class="note">'+(l.length?(l.length===1?'Um rolê acendeu esta luz.':l.length+' rolês acenderam esta luz.'):q.length?'Apagado, mas por pouco.':'Ainda apagado. Vocês nunca fizeram um rolê aqui.')+'</div>'+(ph.length?'<div class="strip">'+ph.map(m=>mediaTag(m.path)).join('')+'</div>':'')+(l.length?'<div class="list">'+l.map(cardHTML).join('')+'</div>':'')+(q.length?'<h3 style="font-size:1.05rem">Para '+(l.length?'deixar mais forte':'acender')+'</h3><div class="list">'+q.map(cardHTML).join('')+'</div>':'')+(!l.length&&!q.length?'<div><button class="btn primary" data-action="luzadd" data-v="'+esc(n)+'">Adicionar um rolê aqui</button></div>':'')+'</div></div>';
+}
 let LM=null,LL=null;
-function destroyMap(){if(LM){try{const c=LM.getCenter();state.mapView={lat:c.lat,lng:c.lng,z:LM.getZoom()};LM.stop();LM.remove()}catch(e){}LM=null;LL=null}}
+function destroyMap(){if(LZ){try{LZ.remove()}catch(e){}LZ=null}if(LM){try{const c=LM.getCenter();state.mapView={lat:c.lat,lng:c.lng,z:LM.getZoom()};LM.stop();LM.remove()}catch(e){}LM=null;LL=null}}
 const cv=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim()||'#888';
 function drawMap(list){
   const el=$('#lmap');if(!el)return;
@@ -1376,7 +1429,7 @@ function drawMap(list){
     const col=cv(STATUS[i.status].c.slice(4,-1));
     L.circleMarker([i.lat,i.lng],{radius:isSel?12:8,color:line,weight:2,fillColor:col,fillOpacity:on?.95:.25,opacity:on?1:.35}).bindTooltip(esc(i.name)+(i.geo?'':' (local aproximado)')).on('click',()=>{state.sel=state.sel===i.id?null:i.id;renderResults()}).addTo(LL)});
   if(sel)hs.forEach(n=>{const h=state.homes[n];L.polyline([[h.lat,h.lng],[sel.lat,sel.lng]],{color:acc,weight:2,dashArray:'6 6'}).addTo(LL)});
-  if(state.needFit&&pts.length){LM.fitBounds(pts,{padding:[30,30],maxZoom:13});state.needFit=false}
+  if(state.needFit&&pts.length){LM.fitBounds(pts,{padding:[30,30],maxZoom:13,animate:false});state.needFit=false}
   const ms=$('#mapsel');if(ms)ms.innerHTML=sel?cardHTML(sel)+linksHTML(sel):'';
 }
 
@@ -1540,8 +1593,45 @@ function agendaHTML(){
 }
 function gcal(i){const d=parseISO(i.date),e=new Date(d);e.setDate(e.getDate()+1);const f=x=>x.getFullYear()+pad(x.getMonth()+1)+pad(x.getDate());return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(i.name)+'&dates='+f(d)+'/'+f(e)+'&location='+encodeURIComponent(i.place||'')}
 
+// ---------- modo sem energia: uma opção só
+const CANSA={feira:15,show:20,caminhada:60,workshop:15,brecho:10,teatro:5,exposicao:5,sebo:5,parque:0,cinema:0,cafe:0,bar:0};
+function ndTempo(f){
+  const h=mins(state.homes.Henrique,f),v=mins(state.homes['Verônica'],f),de=state.nd.de;
+  const t=de==='h'?h:de==='v'?v:h==null?v:v==null?h:Math.max(h,v);return t==null?null:t;
+}
+function ndOpcoes(){
+  const hj=iso(today),ag=new Date(),hm=pad(ag.getHours())+':'+pad(ag.getMinutes()),o=[];
+  state.items.filter(i=>i.status!=='fui'&&(!i.date||i.date===hj)).forEach(i=>o.push({k:'i'+i.id,nome:i.name,tipo:i.type,t:i.geo?ndTempo(i):null,preco:i.price,quando:i.date?'Hoje'+(i.time?' · '+i.time:''):(i.time||'Sem data marcada'),onde:[i.place,i.bairro].filter(Boolean).join(', '),item:i}));
+  const fora=new Set(state.items.map(i=>norm(i.name)).concat(state.feed.filter(f=>f.status!=='novo'&&(f.data||'9999')>=hj).map(f=>norm(f.titulo))));
+  AG.it.filter(x=>x.hs[hj]!==undefined&&!fora.has(norm(x.titulo))&&!(x.dias.length===1&&x.hs[hj]&&x.hs[hj]<hm)).forEach(x=>{const L=LUG[x.fk];o.push({k:'a'+x.k,nome:x.titulo,tipo:x.tipo,t:ndTempo(L),preco:x.preco,quando:'Hoje'+(x.hs[hj]?' · '+x.hs[hj]:''),onde:L.n+', '+L.b,ag:x})});
+  // longe ou desconhecido demais nem entra
+  return o.filter(x=>x.t!=null&&x.t<=(state.nd.de==='c'?70:45)).map(x=>Object.assign(x,{p:x.t+(x.preco==='pago'?25:x.preco==='gratis'?0:8)+(CANSA[x.tipo]==null?10:CANSA[x.tipo])})).sort((a,b)=>a.p-b.p||a.nome.localeCompare(b.nome));
+}
+function ndHTML(){
+  const nd=state.nd,fim='<button class="linkb" data-action="ndsair" style="align-self:center">Sair do modo sem energia</button>';
+  const casa='<div class="chips">'+[['c','Cada um da sua casa'],['h','Da casa do Henrique'],['v','Da casa da Verônica']].map(x=>'<button class="chip" data-action="ndde" data-v="'+x[0]+'" aria-pressed="'+(nd.de===x[0])+'">'+x[1]+'</button>').join('')+'</div>';
+  if(nd.pizza)return '<div class="semen"><h2>'+(nd.vazio?'Nada perto o bastante hoje.':'Então pede uma pizza.')+'</h2><div>'+(nd.vazio?'Pede uma pizza. ':'')+'Ficar em casa também conta.</div><div class="acts" style="margin:0"><button class="btn primary" data-action="ndlem">Guardar a noite no mural</button></div></div>'+fim;
+  if((agVelha()||agBusy)&&!AG.it.length){if(!agBusy)setTimeout(loadAgenda,0);return casa+'<div class="empty" style="margin:12px 0">Procurando uma coisa fácil…</div>'+fim}
+  if(agVelha()&&!agBusy)setTimeout(loadAgenda,0);
+  const l=ndOpcoes(),x=nd.k&&l.find(y=>y.k===nd.k)||l[0];
+  if(!x)return casa+'<div class="semen" style="margin-top:12px"><h2>Nada perto o bastante hoje.</h2><div>Pede uma pizza. Ficar em casa também conta.</div><div class="acts" style="margin:0"><button class="btn primary" data-action="ndlem">Guardar a noite no mural</button></div></div>'+fim;
+  nd.k=x.k;const t=TY[x.tipo]||TY.workshop;
+  return casa+'<div class="semen" style="margin-top:12px"><div class="row" style="margin:0"><span class="tile" style="background:var(--c'+t.c+')">'+ic(t.i)+'</span><div style="flex:1;min-width:0"><h2 style="font-size:1.3rem;overflow-wrap:anywhere">'+esc(x.nome)+'</h2><div class="meta">'+esc(x.quando)+'</div></div></div><div>'+esc(x.onde)+'</div><div class="times">Uns '+x.t+' min'+(nd.de==='c'?' para quem está mais longe':'')+(x.preco==='gratis'?' · Grátis':x.preco==='pago'?' · Pago':'')+'</div><div class="acts" style="margin:0"><button class="btn primary" data-action="ndbora">Bora</button><button class="btn" data-action="ndnao">Nem isso</button></div></div>'+fim;
+}
+async function ndBora(){
+  if(ndBusy)return;const x=ndOpcoes().find(y=>y.k===state.nd.k);if(!x)return;ndBusy=true;const hj=iso(today);let err=null,id=x.item&&x.item.id;
+  if(x.item)err=(await SB.from('rolezinhos').update({status:'combinado',data:hj}).eq('id',id)).error;
+  else{
+    const a=x.ag,L=LUG[a.fk],r=await SB.from('rolezinhos').insert({name:a.titulo,type:TY[a.tipo]?a.tipo:'workshop',status:'combinado',data:hj,horario:a.hs[hj]||null,place:L.n+', '+L.e,bairro:L.b,price:a.preco||'?',price_val:a.preco_val||null,link:a.link||null,tags:[],lat:L.lat,lng:L.lng,autor:state.who}).select().single();
+    err=r.error;if(!err)id=r.data.id;
+  }
+  ndBusy=false;if(err){toast('Não consegui salvar: '+err.message);return}
+  state.nd=null;state.view='lista';await load();render();openDetail(id);toast('Combinado para hoje. Vai com calma.');
+}
+let ndBusy=false;
 function sorteioHTML(){
-  let h='<div class="dice"><button class="btn primary" data-action="spin">'+ic('dice')+'Sortear um rolê<span style="font-weight:600;font-size:.78rem">entre os que queremos ir</span></button><button class="btn" data-action="routine">'+ic('star')+'Sair da rotina<span style="font-weight:600;font-size:.78rem">uma categoria nova</span></button></div><div id="out">';
+  if(state.nd)return ndHTML();
+  let h='<div class="dice"><button class="btn primary" data-action="spin">'+ic('dice')+'Sortear um rolê<span style="font-weight:600;font-size:.78rem">entre os que queremos ir</span></button><button class="btn" data-action="routine">'+ic('star')+'Sair da rotina<span style="font-weight:600;font-size:.78rem">uma categoria nova</span></button><button class="btn" data-action="nd" style="grid-column:1/-1">'+ic('bat')+'Tô sem energia<span style="font-weight:600;font-size:.78rem">uma opção só, perto e fácil</span></button></div><div id="out">';
   const p=state.pick;
   if(!p)h+='<div class="empty">Indeciso? Sorteie e vá.</div>';
   else if(p.kind==='item'){const i=byId(p.id);if(i){const t=TY[i.type]||TY.workshop,tr=trav(i);h+='<div class="result"><span class="tile" style="background:var(--c'+t.c+')">'+ic(t.i)+'</span><h2>'+esc(i.name)+'</h2><div class="meta">'+esc(whenText(i))+' · '+esc(i.bairro)+'</div><div class="times">'+timesText(i)+'</div><button class="btn" data-action="open" data-id="'+i.id+'">Ver detalhes</button></div>'}}
@@ -1553,10 +1643,11 @@ function sorteioHTML(){
 function render(){
   destroyMap();renderNav();const v=state.view;let h='';
   if(v==='mural')h=muralHTML();
-  else if(v==='lista'||v==='mapa'){h=homeBanner()+(v==='lista'?avisoLem()+remindersHTML():'')+filterHTML()+'<div id="results"></div>'+(v==='lista'?'<div class="row" style="margin-top:18px"><button class="btn" data-action="imp">Importar do Maps</button><button class="btn" data-action="export">Exportar dados</button></div>':'')}
+  else if(v==='mapa'&&state.mapa==='luz')h=luzHTML();
+  else if(v==='lista'||v==='mapa'){h=(v==='mapa'?segMapa():'')+homeBanner()+(v==='lista'?avisoLem()+remindersHTML():'')+filterHTML()+'<div id="results"></div>'+(v==='lista'?'<div class="row" style="margin-top:18px"><button class="btn" data-action="imp">Importar do Maps</button><button class="btn" data-action="export">Exportar dados</button></div>':'')}
   else if(v==='feed')h=feedHTML();else if(v==='agenda')h=agendaHTML();else if(v==='descobrir')h=descobrirHTML();else h=sorteioHTML();
   $('#main').innerHTML=h;
-  if(v==='lista'||v==='mapa'){mlabel();renderResults()}
+  if(v==='mapa'&&state.mapa==='luz')drawLuz();else if(v==='lista'||v==='mapa'){mlabel();renderResults()}
 }
 function renderResults(){
   const el=$('#results');if(!el)return;if(!state.loaded){el.innerHTML='<div class="empty">Carregando os rolês…</div>';return}const v=state.view,list=state.items.filter(pass);
@@ -1710,7 +1801,7 @@ document.addEventListener('click',e=>{
   const a=el.dataset.action,v=el.dataset.v,id=el.dataset.id;
   const tog=(arr,x)=>arr.includes(x)?arr.filter(y=>y!==x):arr.concat(x);
   switch(a){
-    case 'tab':state.view=v;state.sel=null;render();window.scrollTo(0,0);break;
+    case 'tab':state.nd=null;state.view=v;state.sel=null;render();window.scrollTo(0,0);break;
     case 'login':doLogin();break;
     case 'logout':SB.auth.signOut();break;
     case 'iam':iam(el.dataset.n);break;
@@ -1741,6 +1832,15 @@ document.addEventListener('click',e=>{
     case 'imp':openImp();break;
     case 'impgo':impGo();break;
     case 'imptodos':{const l=imp.ls[+el.dataset.n],q=norm(imp.q),v=l.its.filter(x=>!x.dup&&(!q||norm(x.name).includes(q))),on=!v.every(x=>x.sel);v.forEach(x=>{x.sel=on});l.ab=true;drawImp();break}
+    case 'mapa':state.mapa=v;state.sel=null;render();break;
+    case 'luzver':verLuz(v);break;
+    case 'luzadd':openAdd();$('#f-bairro').value=v;break;
+    case 'nd':state.nd={de:'c'};render();break;
+    case 'ndde':state.nd={de:v};render();break;
+    case 'ndbora':ndBora();break;
+    case 'ndnao':state.nd.pizza=true;render();break;
+    case 'ndsair':state.nd=null;render();break;
+    case 'ndlem':openLem();$('#l-txt').value='Noite de pizza em casa';break;
     case 'lemnew':openLem();break;
     case 'lemtipo':lm.tipo=v;if(v==='capsula'&&lm.prazo==='3'&&!lm.mexeu)lm.prazo='12';else if(v==='promessa'&&lm.prazo==='12'&&!lm.mexeu)lm.prazo='3';desenhaLem();break;
     case 'lemprazo':lm.prazo=v;lm.mexeu=true;desenhaLem();break;

@@ -20,6 +20,14 @@ Diário do projeto. Se uma conversa se perder, comece por aqui.
 | Temas | 370 paletas do projeto tinted-theming (licença MIT) |
 | Preencher pelo link | TikTok e Instagram: lê a legenda e, se faltar lugar ou data, analisa o vídeo |
 
+## 16/12/2026
+
+| Entrou | Observação |
+|---|---|
+| Mapa que acende | Na aba Mapa, opção Luzes. 96 distritos de SP e 38 cidades vizinhas. Vale primeiro o bairro escrito no rolê, depois a posição |
+| Modo sem energia | Na aba Sorteio. Uma opção só: perto, barata e pouco cansativa. Se recusar, pizza |
+| Preencher pelo link | Chave configurada e testada com um TikTok real |
+
 ## Decisões
 
 - Só duas pessoas usam. O cadastro de novos usuários fica desligado no Supabase.
@@ -28,14 +36,18 @@ Diário do projeto. Se uma conversa se perder, comece por aqui.
 - A chave do Supadata fica no segredo `SUPADATA_API_KEY` das Edge Functions. Nunca neste repositório, que é público.
 
 - O Mural não espelha mais a Lista. Uma foto de um dia legal vale tanto quanto a de um rolê.
+- O mapa acende em vez de raspar. A versão raspadinha foi descartada.
 - Cápsulas e promessas ficam trancadas no banco: antes da data, o app não consegue ler o texto nem o arquivo, nem de quem guardou.
 
 ## O que falta
 
 - [ ] Testar a importação com um arquivo real do Takeout
-- [ ] Mapa de raspadinha: cada distrito se revela depois de um rolê
-- [ ] Modo sem energia: uma opção só, perto e barata
+- [ ] Dia livre: cada um marca quando pode e o app cruza
 - [ ] Plano B para cada rolê combinado
+- [ ] Emenda: o que mais dá para fazer ali perto
+- [ ] Convite surpresa
+- [ ] Quanto gastamos
+- [ ] Neste dia: o que vocês fizeram um ano atrás
 - [ ] Avisos no celular, quando o app for instalável
 - [ ] Sesc e casas de show nas sugestões do Descobrir
 - [ ] Comprimir os vídeos antes de subir

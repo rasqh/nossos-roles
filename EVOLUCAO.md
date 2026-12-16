@@ -33,6 +33,7 @@ Diário do projeto. Se uma conversa se perder, comece por aqui.
 | Modo demonstração | Link com `?demo` no fim, ou o botão na tela de entrada. Casal inventado, tudo em memória, sem conexão com o Supabase |
 | Convite surpresa | Na Agenda ou dentro de um rolê "Quero ir". Um presente flutua em todas as abas: quem recebe vê um pop-up com dia, hora e dica; quem criou vê o plano organizado. O lugar fica trancado no banco até a hora escolhida |
 | Gastos | Aba própria, sem ligação com os rolês: total do mês, por categoria, por quem pagou e últimos 6 meses. O sorteio foi para dentro do Descobrir |
+| Avisos no celular | Função `avisar`, relógio `avisos-roles` a cada 5 minutos e tabela `aparelhos`. Chaves e registro de envios no esquema `interno`, que o app não lê. Falta confirmar num celular de verdade |
 | Instalar no celular | `manifest.json`, `sw.js` e `icones/`. Abre em tela cheia e mesmo com internet ruim. No Android, recebe posts compartilhados do TikTok e do Instagram. A demonstração instala como outro app (`manifest-demo.json`) |
 | Rotas | Um botão só em cada rolê, que abre no Google Maps, Waze, Moovit ou Uber. O app não mostra mais previsão de tempo; a distância serve só para ordenar e filtrar |
 
@@ -56,7 +57,6 @@ Diário do projeto. Se uma conversa se perder, comece por aqui.
 ## O que falta
 
 - [ ] Neste dia: o que vocês fizeram um ano atrás
-- [ ] Avisos no celular: prontos e testados. Falta rodar o `avisos.sql`; o botão aparece sozinho depois
 - [ ] Retrospectiva do mês e do ano
 - [ ] Sesc e casas de show nas sugestões do Descobrir
 - [ ] Comprimir os vídeos antes de subir

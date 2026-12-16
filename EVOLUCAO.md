@@ -38,6 +38,7 @@ Diário do projeto. Se uma conversa se perder, comece por aqui.
 | Neste dia | Cartão na Lista e no Feed com o que aconteceu há 1, 3 e 6 meses e há cada ano |
 | Câmera na hora | Tirar foto e Filmar, no Mural e no Feed, só no celular |
 | Vídeo menor | Até 1280 px, no próprio aparelho, com a biblioteca Mediabunny em `lib/`. Se não der, sobe o original quando couber em 50 MB. O local gravado pela câmera é removido dos vídeos convertidos |
+| Outros casais | App pronto. Falta rodar `casais.sql` e publicar as funções `entrar` e `ler-link`. Cada linha ganha `casal_id`, e uma regra restritiva por cima das outras separa tudo. Entrada só por convite: o admin cria o do casal, e cada casal chama o par |
 | Instalar no celular | `manifest.json`, `sw.js` e `icones/`. Abre em tela cheia e mesmo com internet ruim. No Android, recebe posts compartilhados do TikTok e do Instagram. A demonstração instala como outro app (`manifest-demo.json`) |
 | Rotas | Um botão só em cada rolê, que abre no Google Maps, Waze, Moovit ou Uber. O app não mostra mais previsão de tempo; a distância serve só para ordenar e filtrar |
 
@@ -60,7 +61,6 @@ Diário do projeto. Se uma conversa se perder, comece por aqui.
 
 ## O que falta
 
-- [ ] Outros casais usando, cada um no seu espaço (decidido que sim)
 
 ## Para refazer o banco
 

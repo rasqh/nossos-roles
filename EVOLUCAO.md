@@ -392,4 +392,6 @@ Convidar outro casal: só o primeiro casal (migração `convite_so_primeiro_casa
 
 Perfil, agendas e recados (16/12/2026): migração `perfil_agendas_recados`. Foto e apelido em `membros`; o nome segue assinando os dados. Tabela `agendas` lida pela função `ler-agenda` (schema.org, calendário do WordPress e .ics; respeita robots.txt, 30 testes por dia, 5 por casal, relida a cada 6 h). Tabela `recados`: só o primeiro casal lê, em Caixa de entrada. Ajuda no ? de cada parte: textos em `AJ`, no `index.html`.
 
+Faça a sua versão (16/12/2026): `faca-o-seu.html` é o passo a passo e `nossos-roles-base.zip` é a base para os amigos copiarem, com banco vazio e sem endereço, chave ou dado nosso. Licença MIT. A base é gerada a partir dos arquivos do app: ao mudar o app, gerar de novo.
+
 Descartado por agora: Sesc nas sugestões e trilha sonora da retrospectiva.

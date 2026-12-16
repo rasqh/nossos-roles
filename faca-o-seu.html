@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Faça a sua versão do Nossos Rolês</title><meta name="description" content="O app inteiro, com o banco vazio, para você copiar, mudar e chamar de seu. De graça."><link rel="icon" href="icones/icone-192.png">
+<meta property="og:title" content="Faça a sua versão do Nossos Rolês"><meta property="og:description" content="O app inteiro para copiar e mudar do seu jeito, de graça."><meta property="og:image" content="https://rasqh.github.io/nossos-roles/icones/icone-512.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&family=Nunito:wght@400;700;800&display=swap">
+<style>:root{--bg:#FFF3F5;--s:#fff;--i:#2A2131;--m:#6B5C75;--a:#D42A46;--k:#CDEBC5;--c:#FFE29A}@media(prefers-color-scheme:dark){:root{--bg:#1B1720;--s:#26202D;--i:#F3EEF7;--m:#B9AEC4;--a:#FF8FA3;--k:#28402F;--c:#4A3A16}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--i);font:17px/1.6 Nunito,system-ui,sans-serif}main{max-width:760px;margin:0 auto;padding:28px 18px 60px}h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.2;text-wrap:balance}h1{font-size:clamp(2rem,7vw,2.9rem);margin:0 0 12px}h2{margin:44px 0 10px;font-size:1.6rem}h3{margin:30px 0 8px;font-size:1.2rem}li{margin:6px 0}ol,ul{padding-left:24px}a{color:var(--a);font-weight:700}
+code{background:var(--c);border-radius:6px;padding:1px 6px;font-size:.88em;overflow-wrap:anywhere}.tb{overflow-x:auto;border:2px solid var(--i);border-radius:14px;background:var(--s)}table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid #8885}tr:last-child td{border:0}th{font-size:.85rem;color:var(--m)}
+.bts{display:flex;flex-wrap:wrap;gap:10px}.bt{font:800 1rem Nunito,sans-serif;color:var(--i);background:var(--s);border:2px solid var(--i);border-radius:999px;padding:11px 18px;min-height:44px;text-decoration:none;cursor:pointer;box-shadow:3px 3px 0 var(--i)}.bt.p{background:#D42A46;color:#fff}.bt:focus-visible{outline:3px solid var(--a);outline-offset:3px}
+blockquote{margin:12px 0;padding:12px 16px;background:var(--s);border:2px dashed var(--i);border-radius:14px}.cx{margin-top:48px;padding:6px 20px 14px;background:var(--k);border:2px solid var(--i);border-radius:18px}.cx h2{margin:14px 0 6px}</style></head><body><main>
+<h1>Faça a sua versão do Nossos Rolês</h1>
+<p>O Nossos Rolês é um caderno de rolês a dois, criado por Henrique e Verônica. Esta é a <strong>base</strong> dele: o app inteiro, com o banco vazio, para você copiar, mudar e chamar de seu. É de graça, e não é preciso pedir autorização.</p>
+<p><strong>A sua versão é só sua.</strong> Ela fica na sua conta e no seu banco. Nada dela passa pelo app original, e nenhum dado de lá vem junto.</p>
+<p class="bts"><a class="bt p" href="nossos-roles-base.zip" download>Baixar a base (.zip)</a><a class="bt" href="./?demo">Ver demonstração</a><button class="bt" id="m">Mandar para um amigo</button></p><h2>O que você vai usar</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Serviço</th>
+<th>Para quê</th>
+<th>Custo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://github.com">GitHub</a></td>
+<td>Guardar os arquivos e deixar o site no ar</td>
+<td>Grátis</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://supabase.com">Supabase</a></td>
+<td>Contas, banco de dados, fotos e funções</td>
+<td>Grátis: 1 GB de arquivos e 2 projetos ativos</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://supadata.ai">Supadata</a></td>
+<td>Ler links do TikTok e do Instagram</td>
+<td>Opcional. 100 créditos grátis por mês</td>
+</tr>
+</tbody>
+</table></div>
+<p>No plano grátis, o Supabase pausa o projeto depois de uma semana sem uso. Você reativa pelo painel. Não deixe parado por meses, e baixe uma cópia de vez em quando em <strong>Perfil</strong>. Os limites podem mudar: confira nos sites.</p>
+<p>Reserve de uma a duas horas, de preferência no computador.</p>
+<h2>O que vem no pacote</h2>
+<ul>
+<li><code>site/</code>: o app. Tudo está no <code>index.html</code>, sem nada para instalar.</li>
+<li><code>banco.sql</code>: monta o banco inteiro de uma vez.</li>
+<li><code>funcoes/</code>: quatro programas pequenos que rodam no Supabase.</li>
+<li><code>LICENCA.txt</code>: licença MIT. Pode tudo; só mantenha o aviso junto.</li>
+</ul>
+<p>Quer só espiar? Abra o <code>site/index.html</code> depois de publicado com <code>?demo</code> no fim do endereço. A demonstração funciona antes mesmo de ligar o banco.</p>
+<h2>Passo a passo</h2>
+<h3>1. Ponha o site no ar</h3>
+<ol>
+<li>Crie uma conta no GitHub e um repositório novo, <strong>público</strong>. O nome vira parte do endereço. Exemplo: <code>nossos-passeios</code>.</li>
+<li>Em <strong>Add file &gt; Upload files</strong>, arraste <strong>o conteúdo</strong> da pasta <code>site</code>, não a pasta em si. Toque em <strong>Commit changes</strong>.</li>
+<li>Em <strong>Settings &gt; Pages</strong>, escolha a branch <code>main</code>, pasta <code>/ (root)</code>, e salve.</li>
+<li>Em alguns minutos, seu app abre em <code>https://SEU-USUARIO.github.io/nossos-passeios/</code>. Ele vai dizer "Falta ligar o banco". É isso mesmo.</li>
+</ol>
+<h3>2. Crie o banco</h3>
+<ol>
+<li>Crie uma conta no Supabase e um projeto novo, na região <strong>South America (São Paulo)</strong>. Guarde a senha do banco num lugar seguro.</li>
+<li>Olhe o endereço do painel: <code>supabase.com/dashboard/project/abcdefghijklmnopqrst</code>. Essas 20 letras são o <strong>código do seu projeto</strong>.</li>
+<li>Abra o <code>banco.sql</code> num editor de texto e troque <code>SEU-PROJETO</code>, na linha 4, por esse código.</li>
+<li>No painel, abra o <strong>SQL Editor</strong>, cole o arquivo inteiro e toque em <strong>Run</strong>. Se aparecer um aviso de operação destrutiva, pode confirmar: o banco está vazio.</li>
+<li>No fim aparece <strong>SEU CONVITE</strong>, com 12 letras e números. Copie. É com ele que você entra, e ele vale 30 dias.</li>
+<li>Em <strong>Authentication &gt; Sign In / Providers</strong>, desligue <strong>Allow new users to sign up</strong>. Assim só entra quem tem convite.</li>
+</ol>
+<h3>3. Ligue o site ao banco</h3>
+<ol>
+<li>No Supabase, em <strong>Settings &gt; API Keys</strong>, copie a chave <strong>publishable</strong>, que começa com <code>sb_publishable_</code>.</li>
+<li>No GitHub, abra o <code>config.js</code>, toque no lápis e preencha as duas linhas: o endereço <code>https://CODIGO.supabase.co</code> e a chave.</li>
+<li>Salve com <strong>Commit changes</strong>.</li>
+</ol>
+<p><strong>Nunca</strong> coloque no site a chave <code>sb_secret_</code> nem a <code>service_role</code>. Com elas, qualquer pessoa leria tudo. A publishable é pública mesmo: quem protege os dados são as regras do banco.</p>
+<h3>4. Publique as funções</h3>
+<p>Em <strong>Edge Functions &gt; Deploy a new function &gt; Via Editor</strong>, crie as quatro. Para cada uma: dê o nome <strong>exatamente</strong> como na tabela, apague o exemplo, cole o arquivo da pasta <code>funcoes</code> e publique.</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Nome</th>
+<th>O que faz</th>
+<th>Verify JWT</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>entrar</code></td>
+<td>Cria contas por convite</td>
+<td><strong>Desligado</strong></td>
+</tr>
+<tr>
+<td><code>avisar</code></td>
+<td>Manda os avisos para o celular</td>
+<td><strong>Desligado</strong></td>
+</tr>
+<tr>
+<td><code>ler-link</code></td>
+<td>Lê links do TikTok e do Instagram</td>
+<td>Ligado</td>
+</tr>
+<tr>
+<td><code>ler-agenda</code></td>
+<td>Lê a programação dos sites</td>
+<td>Ligado</td>
+</tr>
+</tbody>
+</table></div>
+<p>O <strong>Verify JWT</strong> fica nos detalhes de cada função, depois de publicada. Confira de novo sempre que publicar outra versão.</p>
+<p>Em <strong>Edge Functions &gt; Secrets</strong>, crie:</p>
+<ul>
+<li><code>SITE</code>: o começo do endereço do seu app, sem barra no fim. Exemplo: <code>https://seu-usuario.github.io</code>.</li>
+<li><code>SUPADATA_API_KEY</code>: só se for usar o Supadata.</li>
+</ul>
+<h3>5. Entre</h3>
+<ol>
+<li>Abra o seu app e toque em <strong>Tenho um convite</strong>.</li>
+<li>Use o código do passo 2. Quem entra primeiro vira quem cuida do app.</li>
+<li>Em <strong>Perfil</strong>, toque em <strong>Chamar meu par</strong> e mande o convite.</li>
+<li>No celular, use <strong>Instalar</strong> ou <strong>Adicionar à tela inicial</strong> e ligue os avisos em Perfil.</li>
+</ol>
+<h3>6. Antes de convidar outras pessoas</h3>
+<p>Leia e adapte o <code>termos.html</code>. Ele é um modelo e fala no nome de quem cuida do app, que agora é você. Guardar dados dos outros é responsabilidade sua.</p>
+<h2>Deixe com a sua cara</h2>
+<p>Tudo isto está no <code>site/index.html</code>. Use a busca do editor:</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Quero mudar</th>
+<th>Procure por</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>O nome do app</td>
+<td><code>Nossos Rolês</code>, aqui e no <code>manifest.json</code></td>
+</tr>
+<tr>
+<td>As cores</td>
+<td><code>:root</code>, ou crie um tema novo</td>
+</tr>
+<tr>
+<td>Os tipos de rolê</td>
+<td><code>const TYPES=</code></td>
+</tr>
+<tr>
+<td>As agendas lidas sozinhas</td>
+<td><code>const LUG=</code></td>
+</tr>
+<tr>
+<td>As opções de gostos</td>
+<td><code>const GOS=</code></td>
+</tr>
+<tr>
+<td>Os textos de ajuda</td>
+<td><code>const AJ=</code></td>
+</tr>
+<tr>
+<td>Os nomes da demonstração</td>
+<td><code>'Caio','Bia'</code></td>
+</tr>
+<tr>
+<td>Os ícones</td>
+<td>os arquivos da pasta <code>icones</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Mora em outra cidade? Procure por <code>São Paulo</code> e <code>GEO=</code>. As datas usam o fuso de São Paulo: no <code>banco.sql</code> e nas funções, procure por <code>Sao_Paulo</code>, <code>-03</code> e <code>3 * 36e5</code>.</p>
+<h3>Com a ajuda do Claude</h3>
+<p>Não sabe programar? Nem precisa. Abra uma conversa, anexe o arquivo que quer mudar e cole:</p>
+<blockquote id="pd">
+<p>Tenho uma versão própria do app Nossos Rolês, um caderno de passeios para casais. É um site de um arquivo só (index.html), com Supabase e GitHub Pages. Quero mudar o seguinte: [conte a sua ideia]. Explique em português simples, sem supor que eu programo. Mude só o necessário, mantenha as regras de segurança do banco e a demonstração funcionando, e me diga como testar. Nunca me peça senhas nem a chave secreta.</p>
+</blockquote><p><button class="bt" id="c">Copiar o pedido</button></p>
+<h3>Para quem programa</h3>
+<ul>
+<li>Sem build e sem framework: <code>index.html</code> com JavaScript puro, supabase-js e Leaflet.</li>
+<li>Cada linha do banco tem <code>casal_id</code>. Uma política restritiva (<code>so do meu casal</code>) vale por cima de todas as outras. <strong>Tabela nova precisa das duas coisas</strong>, e precisa entrar na lista da função <code>vincular</code>.</li>
+<li>O que é secreto, como cápsula e surpresa, fica trancado no banco, não na tela. O app só recebe a data.</li>
+<li><code>demoSB()</code> imita o banco em memória. Função nova no app pede a versão dela lá.</li>
+<li>O <code>pg_cron</code> chama <code>avisar</code> a cada 5 minutos, só quando há algo a mandar. As chaves de push nascem sozinhas na primeira vez.</li>
+<li>"Esqueci minha senha" funciona por código que você gera em Perfil. Para mandar por e-mail, configure um SMTP no Supabase, ponha <code>{{ .Token }}</code> no modelo Reset password e troque <code>EMAILOK</code> para <code>true</code>.</li>
+</ul>
+<h2>Deu errado?</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>O que aparece</th>
+<th>O que costuma ser</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>"Falta ligar o banco"</td>
+<td>O <code>config.js</code> ainda tem o texto de exemplo, ou o site não atualizou. Espere uns minutos</td>
+</tr>
+<tr>
+<td>"Troque SEU-PROJETO" ao rodar o banco</td>
+<td>Faltou trocar a linha 4 do <code>banco.sql</code></td>
+</tr>
+<tr>
+<td>"already exists" ao rodar o banco</td>
+<td>Ele já rodou uma vez. Para recomeçar, crie outro projeto</td>
+</tr>
+<tr>
+<td>"Sem resposta do servidor" no convite</td>
+<td>A função <code>entrar</code> não foi publicada, tem outro nome, ou o Verify JWT está ligado</td>
+</tr>
+<tr>
+<td>Não consigo entrar de jeito nenhum</td>
+<td>Confira se o <code>SITE</code> é igual ao começo do endereço, sem barra no fim</td>
+</tr>
+<tr>
+<td>O app parou depois de semanas</td>
+<td>O Supabase pausou o projeto. Reative pelo painel</td>
+</tr>
+</tbody>
+</table></div>
+<p>Perdeu o convite antes de entrar? No SQL Editor, rode <code>select codigo from public.convites where usado_por is null;</code></p>
+<section class="cx"><h2>Conte para a gente</h2><p><b>Não esqueça de compartilhar com Henrique e Verônica as melhorias que pensou para a sua versão do aplicativo!</b></p><p>Quem tem conta no app original encontra a caixa em <b>Perfil &gt; Faça a sua versão</b>. O recado chega só para os dois.</p><p class="bts"><a class="bt p" href="./">Abrir o app</a></p></section>
+</main><script>
+const q=(i,f)=>document.getElementById(i).addEventListener('click',f),cp=async(t,b)=>{const a=b.textContent;try{await navigator.clipboard.writeText(t);b.textContent='Copiado'}catch(e){b.textContent='Não deu para copiar'}setTimeout(()=>b.textContent=a,1800)};
+q('c',e=>cp(document.getElementById('pd').innerText.trim(),e.target));
+q('m',async e=>{const u=location.href.split('#')[0],t='Dá para ter o seu próprio Nossos Rolês, de graça e do seu jeito: ';if(navigator.share){try{await navigator.share({text:t+u});return}catch(x){if(x.name==='AbortError')return}}cp(t+u,e.target)});
+</script></body></html>

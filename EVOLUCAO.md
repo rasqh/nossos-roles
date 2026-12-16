@@ -16,7 +16,7 @@ Diário do projeto. Se uma conversa se perder, comece por aqui.
 | Lembranças | Objeto (foto, áudio, desenho, texto, link), promessa de bar (volta para cobrar) e cápsula (trancada até a data) |
 | Descobrir | Lê as agendas de MIS, Cinemateca, Cultura Artística, Museu do Futebol e CCSP. Guarda por 6 horas |
 | A gente segue | Feiras e festivais que saem no Instagram, com próxima data |
-| Importar do Maps | Lê o arquivo do Google Takeout (opção Salvos) no próprio aparelho |
+| Importar do Maps | Lê o arquivo do Google Takeout (opção Salvos) no próprio aparelho. Testado com um arquivo real. Um botão marca só o que tem cara de rolê |
 | Temas | 370 paletas do projeto tinted-theming (licença MIT) |
 | Preencher pelo link | TikTok e Instagram: lê a legenda e, se faltar lugar ou data, analisa o vídeo |
 
@@ -31,6 +31,8 @@ Diário do projeto. Se uma conversa se perder, comece por aqui.
 | Plano B | Uma reserva para cada rolê, com troca em um toque |
 | Preencher pelo link | Chave configurada e testada com um TikTok real |
 | Modo demonstração | Link com `?demo` no fim, ou o botão na tela de entrada. Casal inventado, tudo em memória, sem conexão com o Supabase |
+| Convite surpresa | Na Agenda ou dentro de um rolê "Quero ir". Quem recebe vê dia, hora e dica. O lugar fica trancado no banco até a hora escolhida, e abrir o convite põe o rolê na lista |
+| Quanto gastamos | Em cada rolê e na Agenda: total do mês, por tipo, por quem pagou e últimos 6 meses. Não calcula dívida entre os dois |
 
 ## Decisões
 
@@ -48,9 +50,6 @@ Diário do projeto. Se uma conversa se perder, comece por aqui.
 
 ## O que falta
 
-- [ ] Testar a importação com um arquivo real do Takeout
-- [ ] Convite surpresa
-- [ ] Quanto gastamos
 - [ ] Neste dia: o que vocês fizeram um ano atrás
 - [ ] Avisos no celular, quando o app for instalável
 - [ ] Sesc e casas de show nas sugestões do Descobrir
@@ -180,6 +179,95 @@ alter table public.rolezinhos add column if not exists plano_b jsonb;
 alter table public.rolezinhos add column if not exists grupo uuid;
 
 alter publication supabase_realtime add table public.livres;
+notify pgrst, 'reload schema';
+```
+
+```sql
+-- Nossos Rolês, pacote 3: convite surpresa e gastos. Só cria coisas novas, não apaga nem altera nada que já existe.
+create table public.surpresas (
+  id uuid primary key default gen_random_uuid(),
+  created_at timestamptz not null default now(),
+  user_id uuid not null default auth.uid(),
+  autor text,
+  -- o que a outra pessoa pode saber antes
+  dia date not null,
+  horario text not null check (horario ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$'),
+  dica text check (length(dica) <= 300),
+  revela_em timestamptz not null,
+  resposta text check (resposta in ('topo', 'nao')),
+  -- o segredo
+  nome text not null check (length(nome) between 1 and 200),
+  tipo text not null default 'workshop',
+  place text, bairro text, link text,
+  price text not null default '?' check (price in ('gratis', 'pago', '?')),
+  price_val text, lat numeric, lng numeric,
+  recado text check (length(recado) <= 1000),
+  rolezinho_id uuid references public.rolezinhos (id) on delete set null,
+  aberta_em timestamptz
+);
+alter table public.surpresas enable row level security;
+-- quem organiza sempre vê. A outra pessoa só depois da hora marcada
+create policy "surp le" on public.surpresas for select to authenticated using (user_id = auth.uid() or revela_em <= now());
+create policy "surp cria" on public.surpresas for insert to authenticated with check (user_id = auth.uid());
+create policy "surp muda" on public.surpresas for update to authenticated using (user_id = auth.uid() and aberta_em is null) with check (user_id = auth.uid());
+create policy "surp apaga" on public.surpresas for delete to authenticated using (user_id = auth.uid());
+revoke all on public.surpresas from anon, authenticated;
+grant select, delete on public.surpresas to authenticated;
+grant insert (autor, dia, horario, dica, revela_em, nome, tipo, place, bairro, link, price, price_val, lat, lng, recado, rolezinho_id) on public.surpresas to authenticated;
+grant update (dia, horario, dica, revela_em, nome, tipo, place, bairro, link, price, price_val, lat, lng, recado, rolezinho_id) on public.surpresas to authenticated;
+
+-- mudou o dia ou a hora, a resposta anterior não vale mais
+create function public.surpresa_remarcada() returns trigger language plpgsql set search_path = '' as
+  $$ begin if new.dia <> old.dia or new.horario <> old.horario then new.resposta := null; end if; return new; end $$;
+create trigger surpresa_remarcada before update on public.surpresas for each row execute function public.surpresa_remarcada();
+
+create function public.surpresas_lacradas() returns table (id uuid, autor text, dia date, horario text, dica text, revela_em timestamptz, resposta text)
+language sql stable security definer set search_path = '' as
+  $$ select s.id, s.autor, s.dia, s.horario, s.dica, s.revela_em, s.resposta from public.surpresas s where s.user_id <> auth.uid() and s.revela_em > now() order by s.dia $$;
+
+create function public.responder_surpresa(qual uuid, r text) returns boolean
+language sql volatile security definer set search_path = '' as
+  $$ with x as (update public.surpresas set resposta = r where id = qual and user_id <> auth.uid() and aberta_em is null and r in ('topo', 'nao') returning 1) select exists (select 1 from x) $$;
+
+-- abrir coloca o rolê na lista dos dois, uma vez só. Passado o dia, quem organizou também pode
+create function public.abrir_surpresa(qual uuid) returns uuid
+language plpgsql volatile security definer set search_path = '' as $$
+declare s public.surpresas; r uuid;
+begin
+  update public.surpresas set aberta_em = now() where id = qual and aberta_em is null and revela_em <= now()
+    and auth.uid() is not null and (user_id <> auth.uid() or dia < public.hoje_sp()) returning * into s;
+  if s.id is null then return null; end if;
+  update public.rolezinhos set status = 'combinado', data = s.dia, horario = s.horario where id = s.rolezinho_id returning id into r;
+  if r is null then
+    insert into public.rolezinhos (created_by, autor, name, type, status, data, horario, place, bairro, price, price_val, link, lat, lng)
+    values (s.user_id, s.autor, s.nome, s.tipo, 'combinado', s.dia, s.horario, s.place, s.bairro, s.price, s.price_val, s.link, s.lat, s.lng) returning id into r;
+    update public.surpresas set rolezinho_id = r where id = s.id;
+  end if;
+  return r;
+end $$;
+
+revoke execute on function public.surpresa_remarcada(), public.surpresas_lacradas(), public.responder_surpresa(uuid, text), public.abrir_surpresa(uuid) from public, anon;
+grant execute on function public.surpresas_lacradas(), public.responder_surpresa(uuid, text), public.abrir_surpresa(uuid) to authenticated;
+
+create table public.gastos (
+  id uuid primary key default gen_random_uuid(),
+  created_at timestamptz not null default now(),
+  user_id uuid not null default auth.uid(),
+  autor text,
+  rolezinho_id uuid references public.rolezinhos (id) on delete set null,
+  dia date not null,
+  centavos integer not null check (centavos between 1 and 100000000),
+  descricao text check (length(descricao) <= 200),
+  pago_por text -- vazio quer dizer que dividiram
+);
+alter table public.gastos enable row level security;
+create policy "gastos le" on public.gastos for select to authenticated using (true);
+create policy "gastos cria" on public.gastos for insert to authenticated with check (user_id = auth.uid());
+create policy "gastos apaga" on public.gastos for delete to authenticated using (true);
+revoke all on public.gastos from anon, authenticated;
+grant select, insert, delete on public.gastos to authenticated;
+
+alter publication supabase_realtime add table public.surpresas, public.gastos;
 notify pgrst, 'reload schema';
 ```
 

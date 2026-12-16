@@ -390,4 +390,6 @@ Senha por e-mail: telas prontas e desligadas (`EMAILOK=false`). Para ligar: SMTP
 
 Convidar outro casal: só o primeiro casal (migração `convite_so_primeiro_casal`). Para os outros, o botão aparece desligado, com Em breve.
 
+Perfil, agendas e recados (16/12/2026): migração `perfil_agendas_recados`. Foto e apelido em `membros`; o nome segue assinando os dados. Tabela `agendas` lida pela função `ler-agenda` (schema.org, calendário do WordPress e .ics; respeita robots.txt, 30 testes por dia, 5 por casal, relida a cada 6 h). Tabela `recados`: só o primeiro casal lê, em Caixa de entrada. Ajuda no ? de cada parte: textos em `AJ`, no `index.html`.
+
 Descartado por agora: Sesc nas sugestões e trilha sonora da retrospectiva.

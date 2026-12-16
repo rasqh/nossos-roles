@@ -35,6 +35,9 @@ Diário do projeto. Se uma conversa se perder, comece por aqui.
 | Gastos | Aba própria, sem ligação com os rolês: total do mês, por categoria, por quem pagou e últimos 6 meses. O sorteio foi para dentro do Descobrir |
 | Avisos no celular | Função `avisar`, relógio `avisos-roles` a cada 5 minutos e tabela `aparelhos`. Chaves e registro de envios no esquema `interno`, que o app não lê. Confirmado no Android |
 | Retrospectiva | Do mês ou do ano, em telas cheias. Abre pelo Mural e por um botão na Lista entre 10/12 e 15/01. O resumo final vira imagem, sem os gastos. Sem trilha sonora por enquanto |
+| Neste dia | Cartão na Lista e no Feed com o que aconteceu há 1, 3 e 6 meses e há cada ano |
+| Câmera na hora | Tirar foto e Filmar, no Mural e no Feed, só no celular |
+| Vídeo menor | Até 1280 px, no próprio aparelho, com a biblioteca Mediabunny em `lib/`. Se não der, sobe o original quando couber em 50 MB. O local gravado pela câmera é removido dos vídeos convertidos |
 | Instalar no celular | `manifest.json`, `sw.js` e `icones/`. Abre em tela cheia e mesmo com internet ruim. No Android, recebe posts compartilhados do TikTok e do Instagram. A demonstração instala como outro app (`manifest-demo.json`) |
 | Rotas | Um botão só em cada rolê, que abre no Google Maps, Waze, Moovit ou Uber. O app não mostra mais previsão de tempo; a distância serve só para ordenar e filtrar |
 
@@ -57,9 +60,6 @@ Diário do projeto. Se uma conversa se perder, comece por aqui.
 
 ## O que falta
 
-- [ ] Neste dia: o que vocês fizeram um ano atrás
-- [ ] Sesc e casas de show nas sugestões do Descobrir
-- [ ] Comprimir os vídeos antes de subir
 - [ ] Outros casais usando, cada um no seu espaço (decidido que sim)
 
 ## Para refazer o banco
@@ -380,3 +380,6 @@ Deno.serve(async (req) => {
   }
 });
 ```
+
+
+Descartado por agora: Sesc nas sugestões e trilha sonora da retrospectiva.

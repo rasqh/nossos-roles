@@ -150,6 +150,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .rttop{width:100%;display:flex;gap:14px;align-items:center;text-align:left;background:#ffffff22;border-radius:16px;padding:12px 14px}.rttop>b{font-family:var(--display);font-size:2rem}.rttop strong{display:block;font-size:1.15rem}.rttop small{font-size:.9rem}.rtx{display:flex;gap:40px}.rtx span{display:flex;flex-direction:column;font-weight:800}.rtx b{font-family:var(--display);font-size:5rem;line-height:1}
 .rtf{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}.rtf.f1{grid-template-columns:1fr}.rtf img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;border:3px solid #fff;max-height:21vh}.rtf.f1 img{max-height:55vh}.rtf.f3 img:first-child,.rtf.f5 img:first-child{grid-column:1/-1;aspect-ratio:2}#rtimg{width:auto;height:auto;max-width:100%;max-height:calc(100vh - 190px);max-height:calc(100dvh - 190px);border-radius:16px;box-shadow:0 6px 24px #0006}
 @keyframes rtsobe{from{opacity:0;transform:translateY(18px)}}@media (prefers-reduced-motion:reduce){.rtt>div{animation:none}.rt{transition:none}}
+.nested{background:var(--c2);color:var(--chip-ink);border:2px solid var(--line);border-radius:16px;padding:12px;margin-bottom:12px;display:flex;flex-direction:column;gap:8px;box-shadow:3px 3px 0 var(--line)}.nested>b{display:flex;gap:6px;align-items:center}.nested button{display:flex;gap:12px;align-items:center;text-align:left;border:0;background:transparent;color:inherit;font:inherit;padding:0;min-width:0}.nested img,.nested i{width:60px;height:60px;border-radius:12px;border:2px solid var(--line);object-fit:cover;flex:none;display:grid;place-items:center}.nested span{display:flex;flex-direction:column;min-width:0}.nested strong{overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .laco .ic{width:64px;height:64px;stroke-width:1.6}.revela .btn:not(.primary){color:var(--ink)}@media (prefers-reduced-motion:reduce){#presente.chama{animation:none}}
 .fab .ic{width:28px;height:28px;stroke-width:2.4}
 .ov{position:fixed;inset:0;z-index:40;background:rgba(20,10,25,.55);display:flex;align-items:flex-end;justify-content:center}
@@ -327,6 +328,7 @@ const BAIRROS={'pinheiros':[36,54],'vila madalena':[32,52],'consolação':[50,49
 
 // ---------- demonstração: ?demo na URL. Casal inventado, tudo em memória, sem conexão com o Supabase
 function demoSB(){
+  const maisMesesDe=n=>{const y=today.getFullYear(),m=today.getMonth()+n;return iso(new Date(y,m,Math.min(today.getDate(),new Date(y,m+1,0).getDate())))};
   const H=iso(today),ate=d=>(d-today.getDay()+7)%7||7,sab=addDays(ate(6)),dom=addDays(ate(6)+1),ha=n=>addDays(-n),em=(n,h='19:40')=>new Date(addDays(-n)+'T'+h+':00').toISOString(),B='demo-bia',C='demo-caio',nome={[B]:P2,[C]:P1};
   const svg=s=>'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="800" height="800">'+s+'</svg>'),bola=(x,y,r,f)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+f+'"/>',cx=(x,y,w,h,f,r=0)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+f+'"/>',dp=(d,f,s='')=>'<path d="'+d+'" fill="'+f+'" '+s+'/>';
   const gente=(x,y,k)=>bola(x,y,15*k,'#2A2131')+dp('M'+(x-20*k)+' '+(y+75*k)+'v-35a20 20 0 0 1 '+40*k+' 0v35z','#2A2131')+bola(x+42*k,y+6*k,14*k,'#5B2333')+dp('M'+(x+22*k)+' '+(y+75*k)+'v-30a20 20 0 0 1 '+40*k+' 0v30z','#5B2333');
@@ -359,7 +361,7 @@ function demoSB(){
       R('d9','Parque da Água Branca','parque','fui',ha(52),'15:00','Av. Francisco Matarazzo, 455','Barra Funda',-23.529,-46.671,'gratis',B),
       R('d10','Show de rua na Paulista','show','fui',ha(10),'16:00','Avenida Paulista','Bela Vista',-23.5614,-46.6559,'gratis',C),
       R('d11','Museu do Ipiranga','exposicao','fui',ha(80),'13:00','Parque da Independência','Ipiranga',-23.5856,-46.6097,'?',B),
-      R('d12','Rodízio da Esquina','bar','fui',ha(33),'20:00','Rua inventada, 300','Pinheiros',-23.5667,-46.6917,'pago',C,{price_val:'70'}),
+      R('d12','Rodízio da Esquina','bar','fui',maisMesesDe(-1),'20:00','Rua inventada, 300','Pinheiros',-23.5667,-46.6917,'pago',C,{price_val:'70'}),
       R('d13','Centro Cultural São Paulo','teatro','fui',ha(110),'19:00','Rua Vergueiro, 1000','Liberdade',-23.571,-46.64,'?',B)],
     avaliacoes:[['d8',B,5,'Comi três guiozas e não me arrependo.'],['d8',C,4,'Cheio, mas vale.'],['d9',B,5,'Teve pavão!'],['d9',C,5,''],['d10',C,5,'O melhor domingo do mês.'],['d10',B,4,''],['d11',B,5,''],['d11',C,3,'Meu pé doeu.'],['d12',C,5,'Nove pedaços.'],['d12',B,4,'Ele passou mal.'],['d13',B,4,''],['d13',C,4,'']].map(x=>({rolezinho_id:x[0],user_id:x[1],autor:nome[x[1]],nota:x[2],comentario:x[3]})),
     casas:[{user_id:B,autor:P2,bairro:'Butantã',lat:-23.5719,lng:-46.7081},{user_id:C,autor:P1,bairro:'Tatuapé',lat:-23.5403,lng:-46.5766}],
@@ -937,7 +939,7 @@ const mediaTag=(path,ctrl)=>{const u=urlOf(path);if(!u)return '<span>Arquivo ind
 const photosOf=id=>state.posts.flatMap(p=>mediaOf(p).filter(m=>m.role===id));
 function feedHTML(){
   if(!state.loaded)return '<div class="empty">Carregando o feed…</div>';
-  return '<div class="bar"><button class="btn primary" data-action="newpost">'+ic('cam')+'Postar</button></div>'+(state.posts.length?'<div class="list" style="gap:16px">'+state.posts.map(postHTML).join('')+'</div>':'<div class="empty">Nenhuma foto ainda. Postem a primeira!</div>');
+  return '<div class="bar"><button class="btn primary" data-action="newpost">'+ic('cam')+'Postar</button></div>'+nesteDiaHTML()+(state.posts.length?'<div class="list" style="gap:16px">'+state.posts.map(postHTML).join('')+'</div>':'<div class="empty">Nenhuma foto ainda. Postem a primeira!</div>');
 }
 function postHTML(p){
   const ms=mediaOf(p),d=new Date(p.created_at);
@@ -996,7 +998,7 @@ function openPost(role){
   if(posting){toast('Espere o post atual terminar de subir.');return}
   clearComp();state.compRole=role||'';
   $('#modal').innerHTML='<div class="ov"><div class="sheet" role="dialog" aria-modal="true" aria-label="Novo post"><div class="row" style="margin:0;justify-content:space-between"><h2>Novo post</h2><button class="btn" data-action="close">Fechar</button></div>'
-  +'<label class="field" for="p-file">Fotos e vídeos (até 10, vídeo de até 50 MB)<input id="p-file" type="file" accept="image/*,video/*" multiple></label><div class="thumbs" id="thumbs"></div>'
+  +'<label class="field" for="p-file">Fotos e vídeos (até 10)<input id="p-file" type="file" accept="image/*,video/*" multiple></label>'+(celular?'<div class="chips">'+(celular?'<button class="btn" data-action="postcam" data-v="foto">'+ic('cam')+'Tirar foto</button><button class="btn" data-action="postcam" data-v="video">'+ic('cam')+'Filmar</button>':'')+'</div>':'')+'<input id="p-cam" type="file" hidden aria-label="Câmera"><div class="thumbs" id="thumbs"></div>'
   +'<label class="field" for="p-leg">Legenda<textarea id="p-leg" rows="3" maxlength="2000"></textarea></label>'
   +'<button class="btn primary" id="p-go" data-action="sendpost" style="justify-content:center;padding:12px">Postar</button><div class="note" id="pnote" role="status"></div></div></div>';
 }
@@ -1010,7 +1012,7 @@ function pickFiles(files){
   [...files].forEach(f=>{
     const vid=/^video\//.test(f.type)||isVid(f.name);
     if(!vid&&!/^image\//.test(f.type)){say.push(f.name+' não é foto nem vídeo.');return}
-    if(vid&&f.size>MAXV){say.push(f.name+' passa de 50 MB. Corte ou grave em qualidade menor.');return}
+    if(vid&&f.size>MAXB){say.push(f.name+' é grande demais. Corte um pedaço.');return}
     if(comp.length>=10){say.push('O limite é de 10 por post.');return}
     comp.push({f,vid,u:URL.createObjectURL(f),role:state.compRole||(comp[0]?comp[0].role:'')});
   });
@@ -1031,7 +1033,7 @@ async function sendPost(){
     say('Subindo '+(k+1)+' de '+items.length+'…');
     try{
       let body=c.f,ext='jpg',type='image/jpeg';
-      if(c.vid){const m=c.f.name.match(/\.(mp4|mov|webm|m4v)$/i);ext=m?m[1].toLowerCase():/webm/.test(c.f.type)?'webm':/quicktime/.test(c.f.type)?'mov':'mp4';type=c.f.type||'video/mp4'}
+      if(c.vid){body=await encolheVideo(c.f,say);const m=body.name.match(/\.(mp4|mov|webm|m4v)$/i);ext=m?m[1].toLowerCase():/webm/.test(body.type)?'webm':/quicktime/.test(body.type)?'mov':'mp4';type=body.type||'video/mp4';say('Subindo '+(k+1)+' de '+items.length+'…')}
       else body=await shrink(c.f).catch(()=>{throw new Error('não consegui ler '+c.f.name+'. Tente em JPG.')});
       const path=uid+'/'+crypto.randomUUID()+'.'+ext;
       const {error}=await box.upload(path,body,{contentType:type,cacheControl:'31536000'});if(error)throw error;
@@ -1048,8 +1050,8 @@ async function sendPost(){
   if(err){if(up.length)await box.remove(up.map(x=>x.path));if(go)go.disabled=false;say('Não consegui postar: '+err);return}
   clearComp();state.view='feed';closeModal();toast('Postado!');await load();
 }
-const TODO=['Neste dia: o que vocês fizeram um ano atrás','Programação do Sesc e casas de show no Descobrir','Comprimir os vídeos antes de subir, para caber mais','Outros casais usando, cada um no seu espaço'];
-const FEITO=['Retrospectiva do mês e do ano','Avisos no celular','Botão Rotas, com Google Maps, Waze, Moovit e Uber','Instalar no celular como aplicativo','Convite surpresa, com presente','Aba de gastos','Modo demonstração, com um casal inventado','Dia livre, na Agenda','Emenda e Plano B, dentro de cada rolê','Mapa que acende a cada bairro visitado','Modo sem energia','Feed com fotos, vídeos, curtidas e comentários','Edição de rolês','Mural livre, com lembranças, promessas de bar e cápsulas','Descobrir com agendas lidas direto dos sites','Lista A gente segue, para feiras e festivais','Importação dos Salvos do Google Maps','Galeria com 370 temas','Preencher um rolê pelo link do TikTok ou Instagram'];
+const TODO=['Outros casais usando, cada um no seu espaço'];
+const FEITO=['Câmera na hora, no Mural e no Feed','Neste dia: o que vocês fizeram há meses e anos','Vídeos menores antes de subir','Retrospectiva do mês e do ano','Avisos no celular','Botão Rotas, com Google Maps, Waze, Moovit e Uber','Instalar no celular como aplicativo','Convite surpresa, com presente','Aba de gastos','Modo demonstração, com um casal inventado','Dia livre, na Agenda','Emenda e Plano B, dentro de cada rolê','Mapa que acende a cada bairro visitado','Modo sem energia','Feed com fotos, vídeos, curtidas e comentários','Edição de rolês','Mural livre, com lembranças, promessas de bar e cápsulas','Descobrir com agendas lidas direto dos sites','Lista A gente segue, para feiras e festivais','Importação dos Salvos do Google Maps','Galeria com 370 temas','Preencher um rolê pelo link do TikTok ou Instagram'];
 function openTodo(){$('#modal').innerHTML='<div class="ov" data-action="closeov"><div class="sheet" role="dialog" aria-modal="true" aria-label="O que ainda falta"><div class="row" style="margin:0;justify-content:space-between"><h2>* O que ainda falta</h2><button class="btn" data-action="close">Fechar</button></div>'+(APP?'':'<button class="btn" data-action="instalar" style="align-self:flex-start">Instalar no celular</button>')+'<ul class="todo">'+TODO.map(t=>'<li>'+t+'</li>').join('')+'</ul><h2>O que já entrou</h2><ul class="todo feito">'+FEITO.map(t=>'<li>'+t+'</li>').join('')+'</ul></div></div>'}
 
 // ---------- descobrir
@@ -1710,7 +1712,7 @@ function openLem(tipo){
   if(lemBusy){toast('Espere a lembrança atual terminar de subir.');return}
   limpaLem();lm={tipo:tipo||'objeto',prazo:'3'};
   $('#modal').innerHTML='<div class="ov"><div class="sheet" role="dialog" aria-modal="true" aria-label="Guardar lembrança"><div class="row" style="margin:0;justify-content:space-between"><h2>Guardar lembrança</h2><button class="btn" data-action="close">Fechar</button></div><div id="l-tipo"></div>'
-  +'<div class="chips"><button class="btn" data-action="lemgrava" id="l-rec"></button><button class="btn" data-action="lemfoto">'+ic('cam')+'Foto ou vídeo</button><button class="btn" data-action="lempad">'+ic('pen')+'Desenhar</button></div><input id="l-file" type="file" accept="image/*,video/*" hidden aria-label="Foto ou vídeo"><div id="l-mid"></div>'
+  +'<div class="chips"><button class="btn" data-action="lemgrava" id="l-rec"></button>'+(celular?'<button class="btn" data-action="lemcam" data-v="foto">'+ic('cam')+'Tirar foto</button><button class="btn" data-action="lemcam" data-v="video">'+ic('cam')+'Filmar</button>':'')+'<button class="btn" data-action="lemfoto">'+(celular?'Da galeria':ic('cam')+'Foto ou vídeo')+'</button><button class="btn" data-action="lempad">'+ic('pen')+'Desenhar</button></div><input id="l-file" type="file" accept="image/*,video/*" hidden aria-label="Foto ou vídeo"><input id="l-cam" type="file" hidden aria-label="Câmera"><div id="l-mid"></div>'
   +'<label class="field" for="l-txt"><span id="l-txtl"></span><textarea id="l-txt" rows="3" maxlength="2000"></textarea></label>'
   +'<details><summary class="note">Música, link, dia ou rolê</summary><div class="thumbs" style="margin-top:8px"><label class="field" for="l-link">Link<input id="l-link" type="url" placeholder="Spotify, YouTube, o que for"></label><label class="field" for="l-dia">Dia<input id="l-dia" type="date" value="'+iso(today)+'"></label><label class="field" for="l-role">Foi em um rolê?<select id="l-role"><option value="">Não, só um dia legal</option>'+state.items.slice().sort((a,b)=>(b.status==='fui')-(a.status==='fui')).map(i=>'<option value="'+i.id+'">'+esc(i.name)+'</option>').join('')+'</select></label></div></details>'
   +'<div id="l-prazo"></div><button class="btn primary" data-action="lemsave" id="l-go" style="justify-content:center;padding:12px"></button><div class="note" id="lnote" role="status"></div></div></div>';
@@ -1733,7 +1735,7 @@ function poeMid(f,midia){if(lm.u)URL.revokeObjectURL(lm.u);lm.pad=false;lm.risco
 function pegaArq(f){
   if(!f||!lm)return;const vid=/^video\//.test(f.type)||isVid(f.name),n=$('#lnote');
   if(!vid&&!/^image\//.test(f.type)){n.textContent='Escolha uma foto ou um vídeo.';return}
-  if(vid&&f.size>MAXV){n.textContent='O vídeo passa de 50 MB. Corte ou grave em qualidade menor.';return}
+  if(vid&&f.size>MAXB){n.textContent='O vídeo é grande demais. Corte um pedaço.';return}
   n.textContent='';poeMid(f,vid?'video':'foto');
 }
 async function gravar(){
@@ -1772,7 +1774,7 @@ async function salvaLem(){
     if(f){
       let ext='jpg',type='image/jpeg',body=f;
       if(midia==='audio'){ext=/mp4/.test(f.type)?'m4a':/ogg/.test(f.type)?'ogg':'weba';type=f.type.split(';')[0]||'audio/mp4'}
-      else if(midia==='video'){const m=(f.name||'').match(/\.(mp4|mov|webm|m4v)$/i);ext=m?m[1].toLowerCase():'mp4';type=f.type||'video/mp4'}
+      else if(midia==='video'){body=await encolheVideo(f,say);const m=(body.name||'').match(/\.(mp4|mov|webm|m4v)$/i);ext=m?m[1].toLowerCase():'mp4';type=body.type||'video/mp4';say('Guardando…')}
       else body=await shrink(f).catch(()=>{throw new Error('não consegui ler essa foto. Tente em JPG.')});
       path=uid+'/'+crypto.randomUUID()+'.'+ext;
       const {error}=await box.upload(path,body,{contentType:type,cacheControl:'31536000'});if(error){path=null;throw error}
@@ -2142,6 +2144,58 @@ function avisoRetro(){
   return '<button class="btn" data-action="retro" data-v="'+p+'" style="width:100%;justify-content:center;margin-bottom:12px;padding:12px;background:#E3334E;color:#fff">'+ic('star')+'A retrospectiva de '+p+' está pronta</button>';
 }
 
+// ---------- vídeo: diminui no próprio aparelho antes de subir (até 1280 px, uns 2,5 Mbps)
+const MAXB=600*1024*1024;
+const pesado=f=>f.size>6e6||/\.mov$/i.test(f.name||'')||/quicktime/.test(f.type);
+async function encolheVideo(f,diz){
+  if(!pesado(f))return f;
+  const cabe=f.size<=MAXV;let trava=null;
+  try{
+    if(!('VideoEncoder' in window))throw new Error('este navegador não comprime vídeo');
+    diz('Preparando o vídeo…');
+    const M=await import('./lib/mediabunny-1.66.8.min.mjs');
+    try{trava=await navigator.wakeLock.request('screen')}catch(e){}
+    const input=new M.Input({source:new M.BlobSource(f),formats:M.ALL_FORMATS}),v=await input.getPrimaryVideoTrack();if(!v)throw new Error('não achei imagem no vídeo');
+    const seg=await input.computeDuration(),w=v.displayWidth,h=v.displayHeight,k=Math.min(1,1280/Math.max(w,h)),par=n=>Math.max(2,Math.round(n*k/2)*2),bits=Math.min(2.5e6,Math.floor(44e6*8/Math.max(seg,1))-128e3);
+    if(bits<4e5)throw new Error('o vídeo é longo demais. Corte para uns 10 minutos');
+    const target=new M.BufferTarget(),output=new M.Output({format:new M.Mp4OutputFormat({fastStart:'in-memory'}),target});
+    const fps=(await v.computePacketStats(120).catch(()=>({}))).averagePacketRate||30;
+    // sem etiquetas: o local e o modelo do celular que a câmera grava ficam de fora
+    const c=await M.Conversion.init({input,output,tags:{},video:Object.assign({codec:'avc',width:par(w),height:par(h),fit:'contain',bitrate:bits,forceTranscode:true},fps>33?{frameRate:30}:{}),audio:{}}); // o som vai copiado, sem converter
+    if(!c.isValid||!c.utilizedTracks.some(t=>t.type==='video'))throw new Error('este aparelho não consegue converter esse vídeo');
+    const som=await input.getPrimaryAudioTrack();if(som&&!c.utilizedTracks.some(t=>t.type==='audio'))throw new Error('este aparelho não consegue converter o som');
+    c.onProgress=p=>diz('Diminuindo o vídeo… '+Math.round(p*100)+'%. Deixe o app aberto.');
+    await c.execute();
+    const b=new File([target.buffer],(f.name||'video').replace(/\.\w+$/,'')+'.mp4',{type:'video/mp4'});
+    if(b.size>=f.size&&cabe&&!/\.mov$/i.test(f.name||''))return f;
+    if(b.size>MAXV)throw new Error('mesmo menor, passa de 50 MB');
+    return b;
+  }catch(e){
+    // não deu para diminuir: se couber, sobe como está
+    if(cabe)return f;
+    throw new Error('o vídeo passa de 50 MB e '+(/^(este|o vídeo|mesmo|não)/.test(e.message)?e.message:'não consegui diminuir')+'.');
+  }finally{if(trava)trava.release().catch(()=>{})}
+}
+
+// ---------- neste dia: o que aconteceu há 1, 3 ou 6 meses e há cada ano
+function nesteDia(){
+  const h=iso(today),alvos=[],y=today.getFullYear(),m=today.getMonth(),d=today.getDate();
+  const volta=n=>{const u=new Date(y,m-n+1,0).getDate();return iso(new Date(y,m-n,Math.min(d,u)))};
+  for(let a=10;a;a--)alvos.push([volta(a*12),a===1?'Há 1 ano':'Há '+a+' anos']);
+  alvos.push([volta(6),'Há 6 meses'],[volta(3),'Há 3 meses'],[volta(1),'Há 1 mês']);
+  const out=[];
+  for(const [k,t] of alvos){if(k>=h)continue;
+    state.items.filter(i=>i.status==='fui'&&i.date===k).forEach(i=>{const f=photosOf(i.id).find(x=>!isVid(x.path)&&urlOf(x.path));out.push({t,nome:i.name,sub:whenText(i),foto:f&&urlOf(f.path),at:'data-action="open" data-id="'+i.id+'"'})});
+    state.posts.filter(p=>iso(new Date(p.created_at))===k&&!mediaOf(p).some(x=>x.role&&out.some(o=>o.at.includes(x.role)))).forEach(p=>{const f=mediaOf(p).find(x=>!isVid(x.path)&&urlOf(x.path));out.push({t,nome:p.legenda||'Um post de '+(p.autor||'vocês'),sub:'No feed',foto:f&&urlOf(f.path),at:'data-action="irpost" data-id="'+p.id+'"'})});
+    state.lem.filter(l=>l.tipo==='objeto'&&lemDia(l)===k&&!(l.rolezinho_id&&out.some(o=>o.at.includes(l.rolezinho_id)))).forEach(l=>out.push({t,nome:l.texto||'Uma lembrança de '+(l.autor||'vocês'),sub:'No mural',foto:l.midia==='foto'?urlOf(l.path):'',at:'data-action="lemver" data-id="'+l.id+'"'}));
+  }
+  return out;
+}
+function nesteDiaHTML(){
+  if(!state.loaded)return '';const l=nesteDia();if(!l.length)return '';
+  return '<div class="nested"><b>'+ic('star')+'Neste dia</b>'+l.slice(0,4).map(x=>'<button '+x.at+'>'+(x.foto?'<img src="'+esc(x.foto)+'" alt="">':'<i>'+ic('heart')+'</i>')+'<span><small>'+x.t+'</small><strong>'+esc(x.nome)+'</strong><small>'+esc(x.sub)+'</small></span></button>').join('')+'</div>';
+}
+
 // ---------- modo sem energia: uma opção só
 const CANSA={feira:15,show:20,caminhada:60,workshop:15,brecho:10,teatro:5,exposicao:5,sebo:5,parque:0,cinema:0,cafe:0,bar:0};
 function ndTempo(f){
@@ -2209,7 +2263,7 @@ function render(){
   destroyMap();renderNav();presente();const v=state.view;let h='';
   if(v==='mural')h=muralHTML();
   else if(v==='mapa'&&state.mapa==='luz')h=luzHTML();
-  else if(v==='lista'||v==='mapa'){h=(v==='mapa'?segMapa():'')+homeBanner()+(v==='lista'?avisoInst()+avisoAv()+avisoRetro()+avisoLem()+avisoLivre()+remindersHTML():'')+filterHTML()+'<div id="results"></div>'+(v==='lista'?'<div class="row" style="margin-top:18px"><button class="btn" data-action="imp">Importar do Maps</button><button class="btn" data-action="export">Exportar dados</button></div>':'')}
+  else if(v==='lista'||v==='mapa'){h=(v==='mapa'?segMapa():'')+homeBanner()+(v==='lista'?avisoInst()+avisoAv()+avisoRetro()+nesteDiaHTML()+avisoLem()+avisoLivre()+remindersHTML():'')+filterHTML()+'<div id="results"></div>'+(v==='lista'?'<div class="row" style="margin-top:18px"><button class="btn" data-action="imp">Importar do Maps</button><button class="btn" data-action="export">Exportar dados</button></div>':'')}
   else if(v==='feed')h=feedHTML();else if(v==='agenda')h=agendaHTML();else if(v==='descobrir')h=descobrirHTML();else if(v==='gastos')h=gastosHTML();else h=abasHTML()+sorteioHTML();
   $('#main').innerHTML=h;
   if(v==='mapa'&&state.mapa==='luz')drawLuz();else if(v==='lista'||v==='mapa'){mlabel();renderResults()}
@@ -2440,6 +2494,8 @@ document.addEventListener('click',e=>{
     case 'lemtipo':lm.tipo=v;if(v==='capsula'&&lm.prazo==='3'&&!lm.mexeu)lm.prazo='12';else if(v==='promessa'&&lm.prazo==='12'&&!lm.mexeu)lm.prazo='3';desenhaLem();break;
     case 'lemprazo':lm.prazo=v;lm.mexeu=true;desenhaLem();break;
     case 'lemgrava':gravar();break;
+    case 'lemcam':case 'postcam':{const i=$(a==='lemcam'?'#l-cam':'#p-cam');i.accept=v==='video'?'video/*':'image/*';i.setAttribute('capture','environment');i.click();break}
+    case 'irpost':state.view='feed';render();{const p=document.querySelector('[data-post="'+id+'"]');if(p)p.scrollIntoView({block:'center'})}break;
     case 'lemfoto':$('#l-file').click();break;
     case 'lempad':paraGrav(true);poeMid(null);lm.pad=true;mostraMid();desenhaRec();break;
     case 'lemtira':poeMid(null);break;
@@ -2512,11 +2568,11 @@ document.addEventListener('change',async e=>{
   if(e.target.id==='av-feed'){const f=e.target.checked;if(!DEMO)avSub().then(x=>x&&SB.from('aparelhos').select('endpoint').eq('endpoint',x.endpoint).then(({data})=>data&&data[0]&&avGrava(x,f))).catch(()=>toast('Não consegui salvar essa opção'));return}
   if(e.target.id==='s-role'||e.target.id==='s-dia'){surpForm();return}
   if(e.target.id==='b-sel'){if(e.target.value)poeB(e.target.value);return}
-  if(e.target.id==='l-file'){pegaArq(e.target.files[0]);e.target.value='';return}
+  if(e.target.id==='l-file'||e.target.id==='l-cam'){pegaArq(e.target.files[0]);e.target.value='';return}
   if(e.target.id==='l-data'&&lm){lm.data=e.target.value;return}
   if(e.target.id==='i-file'){lerTakeout([...e.target.files]);return}
   if(e.target.dataset&&e.target.dataset.imp){const [a,b]=e.target.dataset.imp.split('.');imp.ls[a].its[b].sel=e.target.checked;imp.ls[a].ab=true;impCount();return}
-  if(e.target.id==='p-file'){pickFiles(e.target.files);e.target.value='';return}
+  if(e.target.id==='p-file'||e.target.id==='p-cam'){pickFiles(e.target.files);e.target.value='';return}
   if(e.target.dataset&&e.target.dataset.comp!=null){comp[+e.target.dataset.comp].role=e.target.value;return}
   if(e.target.dataset&&e.target.dataset.comment){const i=byId(state.open);if(!i)return;const cur=(i.ratings&&i.ratings[state.who])||{n:0,c:''};if(await saveRating(i,cur.n,e.target.value))toast('Comentário salvo')}
 });

@@ -57,6 +57,7 @@ h1,h2,h3{font-family:var(--display);font-weight:600;margin:0;text-wrap:balance}
 .who button{border:0;background:transparent;padding:6px 12px;font-weight:800;font-size:.8rem}
 .who button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
 .whol{font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:4px;text-align:right}
+.gchips{display:flex;flex-wrap:wrap;gap:8px}.gchips .chip{padding:7px 12px;font-size:.86rem}.gh{font-size:.95rem;margin:4px 0 0}.sec{font-size:1.02rem;margin:16px 0 8px}.pq{font-size:.78rem;font-weight:800;color:var(--muted);display:flex;gap:5px;align-items:center;margin-top:4px}
 .demo{background:var(--sky);color:var(--ink);border:2px dashed var(--line);border-radius:12px;padding:8px 12px;font-size:.82rem;margin-bottom:12px}
 .rem{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
 .rem div{background:var(--c2);color:var(--chip-ink);border:2px solid var(--line);border-radius:12px;padding:8px 12px;font-weight:700;font-size:.88rem;display:flex;gap:8px;align-items:center}
@@ -384,11 +385,12 @@ function demoSB(){
     membros:[{user_id:C,casal_id:'demo',nome:P1,admin:true,entrou:em(200)},{user_id:B,casal_id:'demo',nome:P2,admin:true,entrou:em(199)}],casais:[{id:'demo',protegido:false,apagar_em:null,apagar_por:null}],
     aparelhos:[],surpresas:[{id:'s1',user_id:B,autor:P2,dia:addDays(ate(6)+7),horario:'19:00',dica:'Vá com roupa confortável e com fome.',nome:'Aula de culinária a dois',tipo:'workshop',place:'Cozinha inventada, 12',bairro:'Pinheiros',recado:'Hoje quem cozinha é a gente!',revela_em:new Date(addDays(ate(6)+7)+'T18:00').toISOString(),resposta:null},{id:'s2',user_id:C,autor:P1,dia:addDays(1),horario:'20:00',dica:'Leve um casaco.',nome:'Cinema ao ar livre',tipo:'cinema',place:'Praça inventada',bairro:'Vila Mariana',lat:-23.589,lng:-46.634,recado:'Já separei a manta e a pipoca.',revela_em:em(1),resposta:'topo'}].map(x=>Object.assign({created_at:em(2),price:'?',price_val:null,link:null,lat:null,lng:null,rolezinho_id:null,aberta_em:null},x)),
     gastos:[[10,3200,'Comida: Pipoca e suco',C],[3,12000,'Ingresso: Girassol Elétrico',null],[8,2790,'Transporte: Uber na volta',B],[5,8990,'Presente: Aniversário da Lu',null],[24,8650,'Comida: Guiozas',null],[33,14980,'Comida: Rodízio',C],[33,2450,'Transporte:',B],[52,1800,'Comida: Água de coco',B],[80,6400,'Comida: Lanche',null],[110,5500,'Comida: Jantar depois da peça',B]].map((x,i)=>({id:'q'+i,created_at:em(x[0]),user_id:C,autor:P1,rolezinho_id:null,dia:ha(x[0]),centavos:x[1],descricao:x[2]})),
+    gostos:[{user_id:B,autor:P2,sim:['samba','mpb','parque','expo','cafe','feira','gratis','dia'],nao:['cheio','balada','esporte'],mais:'bolo de cenoura',menos:null},{user_id:C,autor:P1,sim:['mpb','rock','parque','bar','rua','cinema','expo','gratis'],nao:['danca','cedo'],mais:'guioza',menos:null}],
     livres:[[B,sab,'mtn'],[C,sab,'mt'],[B,dom,'tn'],[C,dom,'mtn'],[C,addDays(ate(6)+7),'mtn']].map(x=>({user_id:x[0],autor:nome[x[0]],dia:x[1],periodos:[...x[2]]}))
   };
   DB.lembrancas=DB.lembrancas.map(l=>Object.assign({midia:null,path:null,link:null,dia:null,rolezinho_id:null,abre_em:null,status:'guardada'},l));
   let eu=C;const meta={[B]:{nome:P2},[C]:{nome:P1}},user=()=>({id:eu,user_metadata:meta[eu]}),cp=x=>JSON.parse(JSON.stringify(x)),veda=l=>l.abre_em&&l.abre_em>H,lacra=s=>s.user_id!==eu&&new Date(s.revela_em)>new Date();
-  const PK={avaliacoes:['rolezinho_id','user_id'],casas:['user_id'],livres:['user_id','dia'],curtidas:['post_id','user_id']};
+  const PK={avaliacoes:['rolezinho_id','user_id'],casas:['user_id'],gostos:['user_id'],livres:['user_id','dia'],curtidas:['post_id','user_id']};
   const from=t=>{let op='select',row,f=[],ord=null,max=1e9,um=false;const q={
     select:()=>q,single(){um=true;return q},limit(n){max=n;return q},order(k,o){ord=[k,!o||o.ascending!==false];return q},eq(k,v){f.push(x=>x[k]===v);return q},gte(k,v){f.push(x=>x[k]>=v);return q},
     insert(r){op='insert';row=r;return q},upsert(r){op='upsert';row=r;return q},update(r){op='update';row=r;return q},delete(){op='delete';return q},
@@ -397,7 +399,7 @@ function demoSB(){
       if(op==='select'){data=DB[t].filter(ac);if(ord)data.sort((a,b)=>String(a[ord[0]]||'').localeCompare(String(b[ord[0]]||''))*(ord[1]?1:-1));data=data.slice(0,max)}
       else if(op==='update'){data=DB[t].filter(ac);data.forEach(x=>Object.assign(x,cp(row)))}
       else if(op==='delete')DB[t]=DB[t].filter(x=>!ac(x));
-      else{data=[].concat(row).map(r=>Object.assign({id:crypto.randomUUID(),created_at:new Date().toISOString()},['lembrancas','livres','casas','surpresas','gastos'].includes(t)?{user_id:eu}:{},t==='lembrancas'||t==='feed'?{status:t==='feed'?'novo':'guardada'}:{},cp(r)));
+      else{data=[].concat(row).map(r=>Object.assign({id:crypto.randomUUID(),created_at:new Date().toISOString()},['lembrancas','livres','casas','surpresas','gastos','gostos'].includes(t)?{user_id:eu}:{},t==='lembrancas'||t==='feed'?{status:t==='feed'?'novo':'guardada'}:{},cp(r)));
         if(op==='upsert'&&PK[t])DB[t]=DB[t].filter(x=>!data.some(d=>PK[t].every(k=>d[k]===x[k])));DB[t].push(...data)}
       return cp({data:um?(data||[])[0]||null:data,error:null})}).then(ok,no)}};return q};
   const bucket={upload:async(p,b)=>{FILES[p]=URL.createObjectURL(b);return {error:null}},download:async p=>({data:await fetch(FILES[p]).then(r=>r.blob()),error:null}),remove:async()=>({error:null}),createSignedUrls:async l=>({data:l.map(p=>({path:p,signedUrl:FILES[p]||''})),error:null})};
@@ -421,12 +423,13 @@ function demoSB(){
     auth:{getSession:async()=>({data:{session:{user:user()}}}),onAuthStateChange(){},updateUser:async o=>{Object.assign(meta[eu],o.data);return {error:null}},signOut:async()=>{location.href=location.pathname}}};
 }
 const SB=DEMO?demoSB():supabase.createClient('https://oqdirzumtwisqmvlaare.supabase.co','sb_publishable_uPHjYFqHPkKUEGqLIib3vA_BnKYElkq');
-let state={membros:[],eu:null,casal:null,so:false,semCasais:false,gmes:{y:new Date().getFullYear(),m:new Date().getMonth()},avOk:false,surp:[],lacr:[],surpErr:'',gastos:[],gasErr:'',livres:[],livErr:'',marcando:false,mapa:'pinos',nd:null,lem:[],tranc:[],lemErr:'',promId:null,aba:'sug',radar:[],radarErr:'',confirmRad:false,dq:'14',dgratis:false,dperto:false,dn:12,posts:[],drafts:{},confirmPost:null,feed:[],show18:false,homes:{},editHome:false,mapView:null,items:[],loaded:false,session:null,who:'',view:'lista',fopen:false,types:[],status:[],price:'',maxKm:40,sel:null,month:{y:today.getFullYear(),m:today.getMonth()},day:null,pick:null,open:null,confirmDel:null};
+let state={gostos:[],gosErr:'',dfora:false,membros:[],eu:null,casal:null,so:false,semCasais:false,gmes:{y:new Date().getFullYear(),m:new Date().getMonth()},avOk:false,surp:[],lacr:[],surpErr:'',gastos:[],gasErr:'',livres:[],livErr:'',marcando:false,mapa:'pinos',nd:null,lem:[],tranc:[],lemErr:'',promId:null,aba:'sug',radar:[],radarErr:'',confirmRad:false,dq:'14',dgratis:false,dperto:false,dn:12,posts:[],drafts:{},confirmPost:null,feed:[],show18:false,homes:{},editHome:false,mapView:null,items:[],loaded:false,session:null,who:'',view:'lista',fopen:false,types:[],status:[],price:'',maxKm:40,sel:null,month:{y:today.getFullYear(),m:today.getMonth()},day:null,pick:null,open:null,confirmDel:null};
 let tt;function toast(m){let el=$('#toast');if(!el){el=document.createElement('div');el.id='toast';el.className='toast';document.body.appendChild(el)}el.textContent=m;el.hidden=false;clearTimeout(tt);tt=setTimeout(()=>{el.hidden=true},3800)}
 const GEO={'pinheiros':[-23.5667,-46.6917],'vila madalena':[-23.5528,-46.6914],'consolação':[-23.5534,-46.6563],'consolacao':[-23.5534,-46.6563],'santa cecília':[-23.5393,-46.6522],'santa cecilia':[-23.5393,-46.6522],'barra funda':[-23.5266,-46.6665],'perdizes':[-23.5336,-46.6783],'morumbi':[-23.6,-46.723],'paulista':[-23.5614,-46.6559],'centro':[-23.5505,-46.6333],'bixiga':[-23.5565,-46.6469],'liberdade':[-23.5586,-46.635],'ibirapuera':[-23.5874,-46.6576],'vila mariana':[-23.589,-46.634],'cidade universitária':[-23.5614,-46.7316],'usp':[-23.5614,-46.7316],'guarulhos':[-23.4543,-46.5333],'santo andré':[-23.6639,-46.5383],'são bernardo':[-23.6914,-46.5646],'são caetano':[-23.6229,-46.5548]};
 function approx(row){const low=((row.bairro||'')+' '+(row.place||'')).toLowerCase();for(const b in GEO){if(low.includes(b))return GEO[b]}return [-23.5505,-46.6333]}
 async function load(){
-  const [r,a,c,fd,ps,cm,ck,rd,lm,lt,lv,sp,sl,gs,ap]=await Promise.all([SB.from('rolezinhos').select('*').order('created_at',{ascending:false}),SB.from('avaliacoes').select('*'),SB.from('casas').select('*'),SB.from('feed').select('*').order('data',{ascending:true,nullsFirst:false}),SB.from('posts').select('*').order('created_at',{ascending:false}).limit(200),SB.from('comentarios').select('*').order('created_at',{ascending:true}),SB.from('curtidas').select('*'),SB.from('radar').select('*').order('nome'),SB.from('lembrancas').select('*').order('created_at',{ascending:false}).limit(500),SB.rpc('lembrancas_trancadas'),SB.from('livres').select('*').gte('dia',iso(today)),SB.from('surpresas').select('*').order('dia'),SB.rpc('surpresas_lacradas'),SB.from('gastos').select('*').order('created_at',{ascending:false}).limit(2000),SB.from('aparelhos').select('endpoint').limit(1)]);
+  const [r,a,c,fd,ps,cm,ck,rd,lm,lt,lv,sp,sl,gs,ap,go]=await Promise.all([SB.from('rolezinhos').select('*').order('created_at',{ascending:false}),SB.from('avaliacoes').select('*'),SB.from('casas').select('*'),SB.from('feed').select('*').order('data',{ascending:true,nullsFirst:false}),SB.from('posts').select('*').order('created_at',{ascending:false}).limit(200),SB.from('comentarios').select('*').order('created_at',{ascending:true}),SB.from('curtidas').select('*'),SB.from('radar').select('*').order('nome'),SB.from('lembrancas').select('*').order('created_at',{ascending:false}).limit(500),SB.rpc('lembrancas_trancadas'),SB.from('livres').select('*').gte('dia',iso(today)),SB.from('surpresas').select('*').order('dia'),SB.rpc('surpresas_lacradas'),SB.from('gastos').select('*').order('created_at',{ascending:false}).limit(2000),SB.from('aparelhos').select('endpoint').limit(1),SB.from('gostos').select('*')]);
+  state.gostos=go.data||[];state.gosErr=go.error?go.error.message:'';
   if(r.error||a.error){toast(navigator.onLine===false?'Sem internet. Quando voltar, eu carrego.':'Não consegui carregar: '+(r.error||a.error).message);const el=$('#results');if(el&&!state.loaded)el.innerHTML='<div class="empty">Ainda não consegui carregar os rolês. <button class="btn" data-action="denovo">Tentar de novo</button></div>';return}
   const rat={};a.data.forEach(x=>{(rat[x.rolezinho_id]=rat[x.rolezinho_id]||{})[x.autor||'?']={n:x.nota||0,c:x.comentario||''}});
   const luzA=JSON.stringify(state.items.map(i=>[i.id,i.status,i.bairro,i.lat,i.lng]));
@@ -448,7 +451,7 @@ async function load(){
 }
 let chan=null,dt;
 const debLoad=()=>{clearTimeout(dt);dt=setTimeout(load,300)};
-function subscribe(){if(chan)return;chan=SB.channel('sync').on('postgres_changes',{event:'*',schema:'public',table:'rolezinhos'},debLoad).on('postgres_changes',{event:'*',schema:'public',table:'avaliacoes'},debLoad).on('postgres_changes',{event:'*',schema:'public',table:'casas'},debLoad).on('postgres_changes',{event:'*',schema:'public',table:'feed'},debLoad).on('postgres_changes',{event:'*',schema:'public',table:'posts'},debLoad).on('postgres_changes',{event:'*',schema:'public',table:'comentarios'},debLoad).on('postgres_changes',{event:'*',schema:'public',table:'curtidas'},debLoad).on('postgres_changes',{event:'*',schema:'public',table:'radar'},debLoad).on('postgres_changes',{event:'*',schema:'public',table:'lembrancas'},debLoad).on('postgres_changes',{event:'*',schema:'public',table:'livres'},debLoad).on('postgres_changes',{event:'*',schema:'public',table:'surpresas'},debLoad).on('postgres_changes',{event:'*',schema:'public',table:'gastos'},debLoad).on('postgres_changes',{event:'*',schema:'public',table:'membros'},refazCasal).on('postgres_changes',{event:'*',schema:'public',table:'casais'},refazCasal).subscribe()}
+function subscribe(){if(chan)return;chan=SB.channel('sync').on('postgres_changes',{event:'*',schema:'public',table:'rolezinhos'},debLoad).on('postgres_changes',{event:'*',schema:'public',table:'avaliacoes'},debLoad).on('postgres_changes',{event:'*',schema:'public',table:'casas'},debLoad).on('postgres_changes',{event:'*',schema:'public',table:'feed'},debLoad).on('postgres_changes',{event:'*',schema:'public',table:'posts'},debLoad).on('postgres_changes',{event:'*',schema:'public',table:'comentarios'},debLoad).on('postgres_changes',{event:'*',schema:'public',table:'curtidas'},debLoad).on('postgres_changes',{event:'*',schema:'public',table:'radar'},debLoad).on('postgres_changes',{event:'*',schema:'public',table:'lembrancas'},debLoad).on('postgres_changes',{event:'*',schema:'public',table:'livres'},debLoad).on('postgres_changes',{event:'*',schema:'public',table:'surpresas'},debLoad).on('postgres_changes',{event:'*',schema:'public',table:'gastos'},debLoad).on('postgres_changes',{event:'*',schema:'public',table:'gostos'},debLoad).on('postgres_changes',{event:'*',schema:'public',table:'membros'},refazCasal).on('postgres_changes',{event:'*',schema:'public',table:'casais'},refazCasal).subscribe()}
 function renderLogin(){
   if(conv){renderConvite();return}
   if(senhaCod){renderSenha();return}
@@ -475,7 +478,7 @@ function enter(n){
 }
 async function onSession(s){
   state.session=s;document.body.classList.toggle('out',!s);
-  if(!s){state.who='';state.loaded=false;state.items=[];state.feed=[];state.posts=[];state.radar=[];state.livres=[];state.surp=[];state.lacr=[];state.gastos=[];clearTimeout(surpT);state.lem=[];state.tranc=[];state.drafts={};state.homes={};for(const k in URLS)delete URLS[k];if(chan){SB.removeChannel(chan);chan=null}renderLogin();return}
+  if(!s){state.who='';state.loaded=false;state.items=[];state.feed=[];state.posts=[];state.radar=[];state.livres=[];state.surp=[];state.lacr=[];state.gastos=[];state.gostos=[];clearTimeout(surpT);state.lem=[];state.tranc=[];state.drafts={};state.homes={};for(const k in URLS)delete URLS[k];if(chan){SB.removeChannel(chan);chan=null}renderLogin();return}
   const nome=await achaCasal(s.user);if(state.session!==s)return;
   if(!nome&&state.semCasais){renderWho();return}
   if(!nome){semCasal(nome);return}
@@ -1062,16 +1065,20 @@ async function sendPost(){
   clearComp();state.view='feed';closeModal();toast('Postado!');await load();
 }
 const TODO=['Trilha sonora na retrospectiva','Programação do Sesc no Descobrir'];
-const FEITO=['Cópia das fotos e vídeos, em Conta','Senha nova por código','Um espaço para cada casal, com convite e vínculo de contas','Câmera na hora, no Mural e no Feed','Neste dia: o que vocês fizeram há meses e anos','Vídeos menores antes de subir','Retrospectiva do mês e do ano','Avisos no celular','Botão Rotas, com Google Maps, Waze, Moovit e Uber','Instalar no celular como aplicativo','Convite surpresa, com presente','Aba de gastos','Modo demonstração, com um casal inventado','Dia livre, na Agenda','Emenda e Plano B, dentro de cada rolê','Mapa que acende a cada bairro visitado','Modo sem energia','Feed com fotos, vídeos, curtidas e comentários','Edição de rolês','Mural livre, com lembranças, promessas de bar e cápsulas','Descobrir com agendas lidas direto dos sites','Lista A gente segue, para feiras e festivais','Importação dos Salvos do Google Maps','Galeria com 370 temas','Preencher um rolê pelo link do TikTok ou Instagram'];
+const FEITO=['O que vocês curtem: Sim e Não que guiam o Descobrir','Cópia das fotos e vídeos, em Conta','Senha nova por código','Um espaço para cada casal, com convite e vínculo de contas','Câmera na hora, no Mural e no Feed','Neste dia: o que vocês fizeram há meses e anos','Vídeos menores antes de subir','Retrospectiva do mês e do ano','Avisos no celular','Botão Rotas, com Google Maps, Waze, Moovit e Uber','Instalar no celular como aplicativo','Convite surpresa, com presente','Aba de gastos','Modo demonstração, com um casal inventado','Dia livre, na Agenda','Emenda e Plano B, dentro de cada rolê','Mapa que acende a cada bairro visitado','Modo sem energia','Feed com fotos, vídeos, curtidas e comentários','Edição de rolês','Mural livre, com lembranças, promessas de bar e cápsulas','Descobrir com agendas lidas direto dos sites','Lista A gente segue, para feiras e festivais','Importação dos Salvos do Google Maps','Galeria com 370 temas','Preencher um rolê pelo link do TikTok ou Instagram'];
 function openTodo(){$('#modal').innerHTML='<div class="ov" data-action="closeov"><div class="sheet" role="dialog" aria-modal="true" aria-label="O que ainda falta"><div class="row" style="margin:0;justify-content:space-between"><h2>* O que ainda falta</h2><button class="btn" data-action="close">Fechar</button></div>'+(APP?'':'<button class="btn" data-action="instalar" style="align-self:flex-start">Instalar no celular</button>')+'<ul class="todo">'+TODO.map(t=>'<li>'+t+'</li>').join('')+'</ul><h2>O que já entrou</h2><ul class="todo feito">'+FEITO.map(t=>'<li>'+t+'</li>').join('')+'</ul></div></div>'}
 
 // ---------- descobrir
 const hojeBR=()=>pad(today.getDate())+'/'+pad(today.getMonth()+1)+'/'+today.getFullYear();
 function feedPrompt(){
-  const quero=state.items.filter(i=>i.status!=='fui').map(i=>i.name).join('; ')||'nada';
-  const gost=state.items.filter(i=>Object.values(i.ratings||{}).some(r=>r.n>=4)).map(i=>i.name).join('; ');
-  const per=state.dq==='hoje'?'hoje, '+hojeBR():state.dq==='fds'?'o fim de semana de '+periodo().map(d=>d.split('-').reverse().join('/')).join(' a '):'os próximos 14 dias, a partir de '+hojeBR();
-  return 'Ache 5 rolês em São Paulo para '+per+(state.dgratis?', só gratuitos':'')+'. Priorize feiras, shows e brechós. Seja rápido: no máximo 3 buscas, e use "?" no que não achar de primeira.'+(gost?'\nA gente curtiu: '+gost+'.':'')+'\nNão repita: '+quero+'.\nResponda SÓ com uma lista JSON de objetos com: titulo, tipo (show, feira, exposicao, cinema, teatro, cafe, bar, parque, caminhada, sebo, brecho ou workshop), data (AAAA-MM-DD), horario, lugar, bairro, endereco, preco (gratis, pago ou ?), preco_val, link, fonte, adulto (true ou false), descricao (uma frase).';
+  // a estrutura é fixa; o recheio vem dos gostos e do histórico do casal
+  const {w}=pesos(),n=f=>GOS.filter(g=>f(w[g.id])).map(g=>g.l.toLowerCase().replace(/\bmpb\b/,'MPB')).join(', '),nomes=f=>state.items.filter(f).slice(0,12).map(i=>i.name).join('; '),tx=k=>state.gostos.map(g=>g[k]).filter(Boolean).join('; ');
+  const per=state.dq==='hoje'?'hoje, '+hojeBR():state.dq==='fds'?'o fim de semana de '+periodo().map(d=>d.split('-').reverse().join('/')).join(' a '):'os próximos 14 dias, a partir de '+hojeBR(),dois=state.gostos.length>1;
+  const L=[[dois?'Nós dois curtimos':'A gente curte',n(x=>dois?x.sim.length>1:x.sim.length&&!x.nao.length)],['Só um de nós curte',dois&&n(x=>x.sim.length===1&&!x.nao.length)],['Também amamos',tx('mais')],['Evite',n(x=>x.nao.length)],['Não pode ter',tx('menos')],
+    ['Pelo histórico, combina com a gente',n(x=>!x.sim.length&&!x.nao.length&&x.h>=1)],['Rolês que a gente amou',nomes(i=>Object.values(i.ratings).some(r=>r.n>=4))],['Rolês de que não gostamos',nomes(i=>Object.values(i.ratings).some(r=>r.n&&r.n<=2))],['Sugestões que já dispensamos',state.feed.filter(f=>f.status==='descartado').slice(-8).map(f=>f.titulo).join('; ')],['Não repita',nomes(i=>i.status!=='fui')]].filter(x=>x[1]).map(x=>x[0]+': '+x[1]+'.');
+  const sabe=state.gostos.length||L.some(x=>/amou|histórico/.test(x));
+  return 'Ache 5 rolês em São Paulo para '+per+(state.dgratis?', só gratuitos':'')+'. '+(sabe?'Escolha 4 que tenham a nossa cara e 1 surpresa, diferente do que a gente costuma fazer, mas sem cair no que é para evitar.':'Varie bastante os tipos de rolê.')+(L.length?'\n\n'+L.join('\n'):'')
+    +'\n\nSeja rápido: no máximo 3 buscas, e use "?" no que não achar de primeira.\nResponda SÓ com uma lista JSON de objetos com: titulo, tipo (show, feira, exposicao, cinema, teatro, cafe, bar, parque, caminhada, sebo, brecho ou workshop), data (AAAA-MM-DD), horario, lugar, bairro, endereco, preco (gratis, pago ou ?), preco_val, link, fonte, adulto (true ou false), descricao (uma frase, dizendo por que combina com a gente).';
 }
 // agendas abertas, lidas direto do site de cada lugar
 const DIAS=14,AGK='nr-agenda-1';
@@ -1140,6 +1147,84 @@ function periodo(){
   if(state.dq==='hoje')return [iso(today),iso(today)];
   if(state.dq==='fds'){const w=today.getDay();return w===0?[iso(today),iso(today)]:[addDays(6-w),addDays(7-w)]}
   return [iso(today),addDays(DIAS-1)];
+}
+// ---------- gostos. Cada um marca Sim e Não; o que o casal salva, dispensa e avalia também conta
+// id, nome, grupo, tipos de rolê, palavras no título ou na descrição, termo de busca
+const GOS=[
+ ['samba','Samba e pagode','Música',[],/\bsamba|pagode|\bchoro\b/,'roda de samba'],['mpb','MPB','Música',[],/\bmpb\b|musica brasileira|\bbossa/,'show MPB'],['rock','Rock e metal','Música',[],/\brock|heavy metal|\bpunk|hardcore/,'show de rock'],['indie','Indie e alternativo','Música',[],/\bindie|alternativ/,'show indie'],['rap','Rap e trap','Música',[],/\brap\b|\btrap\b|hip.?hop/,'show de rap'],['funk','Funk','Música',[],/\bfunk/,'baile funk'],['sertanejo','Sertanejo','Música',[],/sertanej/,'show sertanejo'],['eletro','Música eletrônica','Música',[],/eletronica|\btechno|\bhouse music|\bdjs?\b/,'festa de música eletrônica'],['forro','Forró','Música',[],/\bforro\b|\bxote|\bbaiao/,'forró'],['jazz','Jazz e blues','Música',[],/\bjazz|\bblues/,'jazz ao vivo'],['classica','Música clássica','Música',[],/orquestra|concerto|sinfoni|quarteto|recital|musica de camara/,'concerto de música clássica'],['show','Show ao vivo, no geral','Música',['show'],null,'shows'],
+ ['balada','Balada','Noite',[],/balada|\bfestas?\b/,'balada'],['karaoke','Karaokê','Noite',[],/karaok/,'karaokê'],['humor','Stand-up e comédia','Noite',[],/stand.?up|comedia|\bhumor/,'stand-up comedy'],
+ ['bar','Bares e restaurantes','Comer e beber',['bar'],null,'bares novos'],['cafe','Cafés e docerias','Comer e beber',['cafe'],/cafeteria|doceria|confeitaria/,'cafeterias'],['rua','Comida de rua e festivais','Comer e beber',[],/comida|gastronom|food/,'festival gastronômico'],['cerveja','Cerveja e vinho','Comer e beber',[],/cervej|vinho|\bchopp?e?\b/,'festival de cerveja ou vinho'],
+ ['cinema','Cinema','Arte e cultura',['cinema'],null,'mostra de cinema'],['teatro','Teatro','Arte e cultura',['teatro'],null,'peças de teatro'],['expo','Museus e exposições','Arte e cultura',['exposicao'],null,'exposições'],['danca','Dança','Arte e cultura',[],/\bdanca|\bbale\b|ballet/,'espetáculo de dança'],['livros','Livros e sebos','Arte e cultura',['sebo'],/\blivro|leitura|literat|poesia|\bsarau/,'feira de livros e saraus'],['papo','Palestras e conversas','Arte e cultura',[],/palestra|bate.?papo|\bdebate|\bconversa|encontro com/,'palestras e bate-papos'],
+ ['parque','Parques e piquenique','Ar livre',['parque'],null,'parques'],['trilha','Trilhas e natureza','Ar livre',[],/trilha|cachoeira|natureza/,'trilhas perto'],['andar','Andar pela cidade','Ar livre',['caminhada'],/caminhada|passeio a pe|visita guiada/,'passeio a pé guiado'],['pedal','Bicicleta e corrida','Ar livre',[],/\bbike|biciclet|\bpedal|corrida/,'passeio de bicicleta'],['esporte','Jogos e esportes','Ar livre',[],/futebol|esport|campeonato|\bskate/,'jogos e eventos esportivos'],['viagem','Bate e volta','Ar livre',[],/bate.e.volta|\bpraia/,'bate e volta saindo'],
+ ['feira','Feiras de arte e rua','Garimpar e criar',['feira'],null,'feiras de arte e artesanato'],['brecho','Brechós e antiguidades','Garimpar e criar',['brecho'],/brecho|antiguidade|vintage/,'brechós e bazares'],['oficina','Oficinas e cursos','Garimpar e criar',['workshop'],/oficina|\bcursos?\b/,'oficinas'],
+ ['geek','Anime, games e geek','Brincar',[],/\banime|\bgames?\b|\bgeek|cosplay|quadrinho/,'evento geek e anime'],['tabuleiro','Tabuleiro e escape','Brincar',[],/tabuleiro|\brpg\b|escape/,'luderia de jogos de tabuleiro'],['atracao','Parque de diversão','Brincar',[],/parque de diversa|parque tematico|roda.gigante/,'parque de diversões'],
+ ['gratis','De graça','Jeito de sair',[],null,'eventos gratuitos'],['dia','Programa de dia','Jeito de sair',[],null,''],['cedo','Acordar cedo','Jeito de sair',[],null,''],['noite','Ir até tarde','Jeito de sair',[],null,''],['calmo','Lugar tranquilo','Jeito de sair',[],null,''],['cheio','Lugar lotado','Jeito de sair',[],null,''],['pet','Levar o pet','Jeito de sair',[],/\bpets?\b|cachorr/,'passeio pet friendly'],['crianca','Com crianças','Jeito de sair',[],/infantil|crianca|familia/,'programa infantil']
+].map(x=>({id:x[0],l:x[1],g:x[2],t:x[3],re:x[4],q:x[5]}));
+const GO=Object.fromEntries(GOS.map(g=>[g.id,g])),semAc=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+// quais gostos um rolê toca
+function toca(x){
+  const t=semAc([x.titulo||x.name,x.descricao,(x.tags||[]).join(' ')].join(' ')),h=parseInt(x.horario||x.time,10),o=GOS.filter(g=>g.t.includes(x.tipo||x.type)||(g.re&&g.re.test(t))).map(g=>g.id);
+  if((x.preco||x.price)==='gratis')o.push('gratis');if(h>=0){if(h<10)o.push('cedo');if(h>=9&&h<17)o.push('dia');if(h>=22)o.push('noite')}return o;
+}
+const meuGosto=()=>state.session&&(state.gostos||[]).find(g=>g.user_id===state.session.user.id);
+let pesoK='',pesoV=null;
+function pesos(){
+  const k=JSON.stringify([state.gostos,state.items.map(i=>[i.name,i.type,i.status,i.ratings,i.tags,i.price,i.time]),state.feed.map(f=>[f.titulo,f.status])]);if(k===pesoK)return pesoV;
+  const w={},g=state.gostos||[],hab={},soma=(x,n)=>toca(x).forEach(i=>hab[i]=(hab[i]||0)+n);let notas=0,disp=0;
+  state.items.forEach(i=>{let n=i.status==='fui'?.6:.4;Object.values(i.ratings).forEach(r=>{if(r.n){notas++;n+=r.n>=4?1.2:r.n<=2?-1.6:0}});soma(i,n)});
+  state.feed.forEach(f=>{if(f.status==='descartado'){disp++;soma(f,-.8)}});
+  GOS.forEach(({id})=>{const s=g.filter(x=>(x.sim||[]).includes(id)),n=g.filter(x=>(x.nao||[]).includes(id)),h=Math.max(-2.5,Math.min(2.5,hab[id]||0));
+    w[id]={v:s.length*2-n.length*3+h*(s.length||n.length?.4:1),h,sim:s.map(x=>x.autor),nao:n.map(x=>x.autor)}});
+  pesoK=k;return pesoV={w,notas,disp,tem:g.some(x=>(x.sim||[]).length+(x.nao||[]).length)||state.items.length+disp>=5};
+}
+function gostoDe(f){
+  const {w}=pesos(),l=toca(f).map(id=>({id,v:w[id].v})).sort((a,b)=>b.v-a.v);if(!l.length)return {s:0,pq:''};
+  const bom=l.filter(x=>x.v>0),ruim=l[l.length-1],s=(bom[0]?bom[0].v:0)+bom.slice(1).reduce((t,x)=>t+Math.min(.5,x.v*.2),0)+Math.min(0,ruim.v),m=s>0?bom[0]:ruim,x=w[m.id],n=GO[m.id].l;
+  const pq=s>=1.5?(x.sim.length>1?'Vocês dois curtem: ':x.sim.length?x.sim[0]+' curte: ':'Parecido com o que vocês salvam: ')+n:s<=-1.5?(x.nao.length?x.nao.join(' e ')+(x.nao.length>1?' disseram':' disse')+' não para: ':'Vocês costumam dispensar: ')+n:'';
+  return {s,pq};
+}
+let gq=null;
+function gostoAviso(lista){
+  if(!state.loaded||state.gosErr||state.semCasais)return '';const eu=meuGosto();
+  if(!eu){if(lista){let v=null;try{v=LS.getItem('nr-gosto')}catch(e){}if(v)return ''}
+    return '<div class="demo"><b>O que vocês curtem?</b> Marque seus Sim e seus Não. O Descobrir passa a puxar para o lado de vocês.<div class="acts"><button class="btn primary" data-action="gosto">Responder</button>'+(lista?'<button class="btn" data-action="gostonao">Depois</button>':'')+'</div></div>'}
+  if(lista)return '';
+  const p=pesos(),n=(k,u,v)=>k?k+' '+(k===1?u:v):'',o=state.so||state.gostos.length>1?'':'<b>Falta '+esc(outro())+' responder.</b> ';
+  return '<div class="demo">'+o+'Aprendendo com '+[n(state.gostos.reduce((t,g)=>t+g.sim.length+g.nao.length,0),'gosto','gostos'),n(state.items.length,'rolê','rolês'),n(p.notas,'nota','notas'),n(p.disp,'dispensado','dispensados')].filter(Boolean).join(', ').replace(/, ([^,]*)$/,' e $1')+'.<div class="acts"><button class="btn" data-action="gosto">Nossos gostos</button></div></div>';
+}
+const gfolha=h=>{$('#modal').innerHTML='<div class="ov" data-action="closeov"><div class="sheet" id="gostos" role="dialog" aria-modal="true" aria-label="Gostos">'+h+'</div></div>'};
+function openGosto(){
+  const eu=meuGosto();if(!eu){gostoEdita();return}
+  const {w}=pesos(),nomes=f=>GOS.filter(g=>f(w[g.id])).map(g=>'<span class="chip">'+g.l+'</span>').join(''),b=(t,f)=>{const x=nomes(f);return x?'<h3 class="gh">'+t+'</h3><div class="gchips">'+x+'</div>':''},dois=state.gostos.length>1;
+  const tx=state.gostos.flatMap(g=>[g.mais&&'<b>'+esc(g.autor)+' ama:</b> '+esc(g.mais),g.menos&&'<b>'+esc(g.autor)+' não quer:</b> '+esc(g.menos)]).filter(Boolean).map(x=>'<div class="note">'+x+'</div>').join('');
+  gfolha('<div class="row" style="margin:0;justify-content:space-between"><h2>Nossos gostos</h2><button class="btn" data-action="close">Fechar</button></div>'
+    +(dois?b('Os dois curtem',x=>x.sim.length>1)+b('Um curte, o outro não',x=>x.sim.length&&x.nao.length):state.so?'':'<div class="note">Quando '+esc(outro())+' responder, aparece aqui no que vocês combinam.</div>')
+    +state.gostos.map(g=>b((g.user_id===eu.user_id?'Você curte':esc(g.autor)+' curte'),x=>x.sim.length===1&&x.sim[0]===g.autor&&!x.nao.length)).join('')+b('Melhor evitar',x=>x.nao.length&&!x.sim.length)+tx
+    +'<button class="btn primary" data-action="gostoedita" style="justify-content:center;padding:12px">Mudar minhas respostas</button>');
+}
+function gostoEdita(){const eu=meuGosto()||{};gq={sim:new Set(eu.sim||[]),nao:new Set(eu.nao||[]),mais:eu.mais||'',menos:eu.menos||'',p:'sim'};gostoTela()}
+function gostoTela(){
+  const s=gq.p==='sim',gr=[...new Set(GOS.map(g=>g.g))];
+  gfolha('<div class="row" style="margin:0;justify-content:space-between"><h2>'+(s?'O que você curte?':'E o que não rola?')+'</h2><button class="btn" data-action="close">Fechar</button></div>'
+    +'<div class="note">'+(s?'Passo 1 de 2. Toque em tudo que é um Sim para você. O que for tanto faz, deixe sem marcar.':'Passo 2 de 2. Toque no que é um Não para você. Se for só preguiça de vez em quando, deixe sem marcar.')+(state.so?'':' '+esc(outro())+' responde pela própria conta, e vê o que você marcou.')+'</div>'
+    +gr.map(n=>{const l=GOS.filter(g=>g.g===n&&(s||!gq.sim.has(g.id)));return l.length?'<h3 class="gh">'+n+'</h3><div class="gchips">'+l.map(g=>'<button class="chip" data-action="gostoq" data-v="'+g.id+'" aria-pressed="'+gq[gq.p].has(g.id)+'">'+g.l+'</button>').join('')+'</div>':''}).join('')
+    +'<label class="field" for="g-txt">'+(s?'Faltou algo que você ama?':'Mais alguma coisa que não pode ter?')+'<input id="g-txt" type="text" maxlength="160" placeholder="'+(s?'Ex.: comida coreana, aquarela':'Ex.: fila grande, lugar sem banheiro')+'" value="'+esc(s?gq.mais:gq.menos)+'"></label>'
+    +'<div class="acts" style="margin:0">'+(s?'':'<button class="btn" data-action="gostovolta">Voltar</button>')+'<button class="btn primary" data-action="'+(s?'gostosegue':'gostosalva')+'">'+(s?'Continuar':'Salvar')+'</button></div><div class="note" id="gonote" role="status"></div>');
+}
+const gostoGuarda=()=>{const e=$('#g-txt');if(e&&gq)gq[gq.p==='sim'?'mais':'menos']=e.value.replace(/\s+/g,' ').trim()};
+function gostoPasso(p){gostoGuarda();if(p==='nao')gq.sim.forEach(x=>gq.nao.delete(x));gq.p=p;gostoTela();$('#gostos').scrollTop=0}
+function gostoToca(v,el){if(!gq||!GO[v])return;const c=gq[gq.p],on=!c.has(v);on?c.add(v):c.delete(v);el.setAttribute('aria-pressed',on)}
+let gostoBusy=false;
+async function gostoSalva(){
+  if(gostoBusy||!gq)return;gostoGuarda();const n=$('#gonote');if(!gq.sim.size&&!gq.nao.size&&!gq.mais&&!gq.menos){n.textContent='Marque pelo menos uma coisa.';return}
+  gostoBusy=true;n.textContent='Salvando…';const {error}=await SB.from('gostos').upsert({user_id:state.session.user.id,autor:state.who,sim:[...gq.sim],nao:[...gq.nao],mais:gq.mais||null,menos:gq.menos||null,atualizado:new Date().toISOString()});gostoBusy=false;
+  if(error){const e=$('#gonote');if(e)e.textContent='Não consegui salvar: '+error.message;return}
+  gq=null;state.view='descobrir';state.aba='sug';state.dn=12;await load();toast('Gostos salvos');openGosto();
+}
+// atalhos de busca para o que as agendas não cobrem
+function buscaMais(){
+  const {w}=pesos(),q=state.dq==='hoje'?'hoje':state.dq==='fds'?'neste fim de semana':'nos próximos dias',l=GOS.filter(g=>g.q&&w[g.id].v>=1&&!w[g.id].nao.length).sort((a,b)=>w[b.id].v-w[a.id].v).slice(0,6);
+  return l.length?'<b>Procurar mais do que vocês curtem</b><div class="gchips">'+l.map(g=>'<a class="chip" style="color:inherit;text-decoration:none" target="_blank" rel="noopener" href="https://www.google.com/search?q='+encodeURIComponent(g.q+' em São Paulo '+q)+'">'+g.l+'</a>').join('')+'</div>':'';
 }
 function sugestoes(){
   const [a,b]=periodo(),hj=iso(today);
@@ -1306,12 +1391,14 @@ function descobrirHTML(){
   if(state.aba==='rad')return abasHTML()+radarHTML();
   if(agVelha()&&!agBusy)setTimeout(loadAgenda,0);
   const l=sugestoes(),ch=(a,v,on,t)=>'<button class="chip" data-action="'+a+'" data-v="'+v+'" aria-pressed="'+on+'">'+t+'</button>';
-  let h=abasHTML()+'<div class="chips" style="margin-bottom:8px">'+ch('dq','hoje',state.dq==='hoje','Hoje')+ch('dq','fds',state.dq==='fds','Fim de semana')+ch('dq','14',state.dq==='14','14 dias')+'</div><div class="chips" style="margin-bottom:10px">'+ch('dgratis','',state.dgratis,'Só grátis')+ch('dperto','',state.dperto,'Mais perto primeiro')+(state.feed.some(f=>f.status==='novo'&&f.adulto)?ch('toggle18','',state.show18,'Mostrar +18'):'')+'</div>';
+  let h=abasHTML()+gostoAviso()+'<div class="chips" style="margin-bottom:8px">'+ch('dq','hoje',state.dq==='hoje','Hoje')+ch('dq','fds',state.dq==='fds','Fim de semana')+ch('dq','14',state.dq==='14','14 dias')+'</div><div class="chips" style="margin-bottom:10px">'+ch('dgratis','',state.dgratis,'Só grátis')+ch('dperto','',state.dperto,'Mais perto primeiro')+(state.feed.some(f=>f.status==='novo'&&f.adulto)?ch('toggle18','',state.show18,'Mostrar +18'):'')+'</div>';
   const busca=agBusy||agVelha();
   h+='<div class="bar"><span class="count" role="status">'+(busca?'Atualizando as agendas…':l.length+(l.length===1?' sugestão':' sugestões'))+'</span>'+(busca?'':'<button class="linkb" data-action="agora">Atualizar</button>')+'</div>';
-  h+=l.length?'<div class="list">'+l.slice(0,state.dn).map(feedCard).join('')+'</div>'+(l.length>state.dn?'<button class="btn" data-action="dmais" style="margin-top:12px">Ver mais '+Math.min(12,l.length-state.dn)+'</button>':''):busca?'<div class="empty">Buscando rolês…</div>':'<div class="empty">Nada com esses filtros. Tente 14 dias.</div>';
+  const tem=pesos().tem,com=l.map(f=>tem?Object.assign({},f,gostoDe(f)):f),top=tem?com.filter(f=>f.s>=1.5):[],meio=tem?com.filter(f=>f.s>-1.5&&f.s<1.5):com,ruim=tem?com.filter(f=>f.s<=-1.5):[];if(!state.dperto)top.sort((a,b)=>Math.round(b.s)-Math.round(a.s));
+  const fila=top.concat(meio,state.dfora?ruim:[]),vis=fila.slice(0,state.dn),bloco=(t,g)=>{const x=vis.filter(f=>g.includes(f));return x.length?(tem&&(top.length||ruim.length)?'<h3 class="sec">'+t+'</h3>':'')+'<div class="list">'+x.map(feedCard).join('')+'</div>':''};
+  h+=l.length?bloco('A cara de vocês',top)+bloco(top.length?'Também está rolando':'O que está rolando',meio)+bloco('Foge do gosto de vocês',state.dfora?ruim:[])+(fila.length>state.dn?'<button class="btn" data-action="dmais" style="margin-top:12px">Ver mais '+Math.min(12,fila.length-state.dn)+'</button>':'')+(ruim.length?'<button class="linkb" data-action="dfora" style="margin-top:10px">'+(state.dfora?'Esconder o que foge do gosto':'Ver '+ruim.length+(ruim.length===1?' que foge':' que fogem')+' do gosto de vocês')+'</button>':''):busca?'<div class="empty">Buscando rolês…</div>':'<div class="empty">Nada com esses filtros. Tente 14 dias.</div>';
   if(!busca&&AG.falhas.length)h+='<p class="note">Sem resposta agora: '+AG.falhas.map(k=>LUG[k].n).join(', ')+'.</p>';
-  return h+'<div class="panel" style="margin-top:16px"><div class="note">Lemos as agendas de '+Object.values(LUG).map(x=>x.n).join(', ')+'.* Confira na fonte antes de ir.</div><div class="acts" style="margin:0"><a class="btn" target="_blank" rel="noopener" href="https://www.sescsp.org.br/editorial/emcartaz/">Guia do mês do Sesc</a><a class="btn" target="_blank" rel="noopener" href="https://www.sympla.com.br/eventos/sao-paulo-sp">Ver Sympla</a><button class="btn" data-action="askfeed">Pedir ao Claude</button></div></div>';
+  const bm=buscaMais();return h+(bm?'<div class="panel" style="margin-top:16px">'+bm+'</div>':'')+'<div class="panel" style="margin-top:16px"><div class="note">Lemos as agendas de '+Object.values(LUG).map(x=>x.n).join(', ')+'.* Confira na fonte antes de ir.</div><div class="acts" style="margin:0"><a class="btn" target="_blank" rel="noopener" href="https://www.sescsp.org.br/editorial/emcartaz/">Guia do mês do Sesc</a><a class="btn" target="_blank" rel="noopener" href="https://www.sympla.com.br/eventos/sao-paulo-sp">Ver Sympla</a><button class="btn" data-action="askfeed">Pedir ao Claude</button></div></div>';
 }
 function feedCard(f){
   const t=TY[f.tipo]||TY.workshop,id=f.k?'data-k="'+esc(f.k)+'"':'data-id="'+f.id+'"';
@@ -1321,7 +1408,7 @@ function feedCard(f){
   const gl={name:f.titulo,place:f.endereco||f.lugar,bairro:f.bairro,geo:f.lat!=null,lat:f.lat,lng:f.lng};
   const lnk=/^https?:\/\//i.test(f.link||'')?'<a class="btn" target="_blank" rel="noopener" href="'+esc(f.link)+'">Ver no site</a>':'';
   const tg=x=>'<span class="tag" style="background:var(--surface);border:1.5px solid var(--line);color:var(--ink)">'+x+'</span>';
-  return '<div class="role" style="cursor:default"><span class="tile" style="background:var(--c'+t.c+')">'+ic(t.i)+'</span><span style="min-width:0"><h3>'+esc(f.titulo)+'</h3><div class="meta">'+when+' · '+esc([f.lugar,f.bairro].filter(Boolean).join(', '))+'</div><div class="row"><span class="tag" style="background:var(--c'+t.c+')">'+t.l+'</span>'+tg(pr)+(ing?tg(ing):'')+(f.adulto?tg('+18'):'')+'</div>'+(f.descricao?'<div class="fdesc">'+esc(f.descricao)+'</div>':'')+'<div class="acts"><button class="btn primary" data-action="feedyes" '+id+'>Quero ir</button><button class="btn" data-action="feedno" '+id+'>Não curto</button>'+lnk+'</div>'+rotas(gl)+'</span></div>';
+  return '<div class="role" style="cursor:default"><span class="tile" style="background:var(--c'+t.c+')">'+ic(t.i)+'</span><span style="min-width:0"><h3>'+esc(f.titulo)+'</h3>'+(f.pq?'<div class="pq">'+ic(f.s>0?'heart':'bell')+esc(f.pq)+'</div>':'')+'<div class="meta">'+when+' · '+esc([f.lugar,f.bairro].filter(Boolean).join(', '))+'</div><div class="row"><span class="tag" style="background:var(--c'+t.c+')">'+t.l+'</span>'+tg(pr)+(ing?tg(ing):'')+(f.adulto?tg('+18'):'')+'</div>'+(f.descricao?'<div class="fdesc">'+esc(f.descricao)+'</div>':'')+'<div class="acts"><button class="btn primary" data-action="feedyes" '+id+'>Quero ir</button><button class="btn" data-action="feedno" '+id+'>Não curto</button>'+lnk+'</div>'+rotas(gl)+'</span></div>';
 }
 // marca no banco, para a sugestão sumir para os dois. Guarda o último dia, senão ela voltaria no dia seguinte
 const marcaAg=(f,status)=>SB.from('feed').insert({titulo:f.titulo,tipo:f.tipo,data:f.dias[f.dias.length-1],horario:f.horario,lugar:f.lugar,bairro:f.bairro,endereco:f.endereco,preco:f.preco,preco_val:f.preco_val,link:f.link,fonte:f.fonte,adulto:false,autor:state.who,status});
@@ -1495,9 +1582,9 @@ async function saveAdd(){
   if(!ed)state.view='lista';closeModal();toast(prom?'Promessa cumprida. Bora!':ed?'Rolê atualizado':'Rolê salvo');await load();
 }
 async function dadosTodos(){
-  const [r,a,p,c,lb,ga]=await Promise.all(['rolezinhos','avaliacoes','posts','comentarios','lembrancas','gastos'].map(t=>SB.from(t).select('*')));
-  if([r,a,p,c,lb,ga].some(x=>x.error))return null;
-  return {exportado_em:new Date().toISOString(),rolezinhos:r.data,avaliacoes:a.data,posts:p.data,comentarios:c.data,lembrancas:lb.data,gastos:ga.data};
+  const [r,a,p,c,lb,ga,go]=await Promise.all(['rolezinhos','avaliacoes','posts','comentarios','lembrancas','gastos','gostos'].map(t=>SB.from(t).select('*')));
+  if([r,a,p,c,lb,ga,go].some(x=>x.error))return null;
+  return {exportado_em:new Date().toISOString(),rolezinhos:r.data,avaliacoes:a.data,posts:p.data,comentarios:c.data,lembrancas:lb.data,gastos:ga.data,gostos:go.data};
 }
 async function exportData(){
   const d=await dadosTodos();if(!d){toast('Não consegui exportar.');return}
@@ -2289,7 +2376,30 @@ async function convCria(){
 
 // ---- senha nova: quem cuida do app gera um código, e ele só vale com o e-mail da conta
 let senhaCod=(()=>{const m=location.hash.match(/senha=([A-Z2-9]{12})/);if(m)history.replaceState(null,'',location.pathname+location.search);return m?m[1]:''})();
+// com o envio de e-mail ligado no Supabase, a pessoa resolve sozinha. Sem ele, vale o código gerado em Conta
+const EMAILOK=false;let senhaMail='';
+function renderSenhaMail(){
+  $('#userbox').innerHTML='';$('#main').innerHTML='<div class="login"><h2>Criar senha nova</h2>'+(senhaMail?'<div class="note">Se '+esc(senhaMail)+' tiver conta, chega um código em instantes. Olhe também o spam.</div><label class="field" for="e-cod">Código do e-mail<input id="e-cod" type="text" inputmode="numeric" maxlength="12" autocomplete="one-time-code"></label><label class="field" for="n-senha">Senha nova, com 8 caracteres ou mais<input id="n-senha" type="password" autocomplete="new-password"></label><button class="btn primary" data-action="mailtroca" style="justify-content:center;padding:12px">Salvar e entrar</button>'
+    :'<div class="note">Mandamos um código para o e-mail da sua conta.</div><label class="field" for="n-email">E-mail da conta<input id="n-email" type="email" autocomplete="username" inputmode="email"></label><button class="btn primary" data-action="mailmanda" style="justify-content:center;padding:12px">Mandar código</button>')
+    +'<div class="note" id="lmsg" role="status"></div>'+(senhaMail?'<button class="linkb" data-action="senhaver">Não chegou. Mandar de novo</button>':'')+'<button class="linkb" data-action="convvolta">Voltar</button></div>';
+}
+async function mailManda(){
+  if(convBusy)return;const m=$('#lmsg'),e=val('#n-email');if(!/^\S+@\S+\.\S+$/.test(e)){m.textContent='Confira o e-mail.';return}
+  convBusy=true;m.textContent='Mandando…';const {error}=await SB.auth.resetPasswordForEmail(e);convBusy=false;
+  if(error){m.textContent=error.status===429?'Espere um minuto e tente de novo.':'Não consegui mandar o e-mail agora. Tente mais tarde.';return}
+  senhaMail=e;renderSenhaMail();
+}
+async function mailTroca(){
+  if(convBusy)return;const m=$('#lmsg'),token=val('#e-cod').replace(/\D/g,''),password=$('#n-senha').value;
+  if(token.length<6){m.textContent='Digite o código que chegou no e-mail.';return}if(password.length<8){m.textContent='A senha precisa de 8 caracteres ou mais.';return}
+  convBusy=true;m.textContent='Salvando…';const g=await SB.auth.getSession(),s0=g.data&&g.data.session,v=s0?{data:{session:s0}}:await SB.auth.verifyOtp({email:senhaMail,token,type:'recovery'});
+  if(v.error||!v.data.session){convBusy=false;m.textContent='Código errado ou vencido. Peça outro.';return}
+  const {error}=await SB.auth.updateUser({password});convBusy=false;
+  if(error){m.textContent=/different|same/i.test(error.message)?'Escolha uma senha diferente da antiga.':'Escolha uma senha mais forte e tente de novo.';return}
+  senhaMail='';toast('Senha trocada');onSession(v.data.session);
+}
 function renderSenha(){
+  if(EMAILOK&&!senhaCod){renderSenhaMail();return}
   $('#userbox').innerHTML='';$('#main').innerHTML='<div class="login"><h2>Criar senha nova</h2><div class="note">'+(senhaCod?'O código já está aqui. Digite o e-mail da sua conta e escolha a senha.':'Peça um código para quem te convidou para o app. Ele vale 1 dia e só funciona com o e-mail da sua conta.')+'</div>'
   +'<label class="field" for="n-cod">Código<input id="n-cod" type="text" maxlength="14" autocapitalize="characters" autocomplete="off" value="'+senhaCod+'"></label><label class="field" for="n-email">E-mail da conta<input id="n-email" type="email" autocomplete="username" inputmode="email"></label><label class="field" for="n-senha">Senha nova, com 8 caracteres ou mais<input id="n-senha" type="password" autocomplete="new-password"></label>'
   +'<button class="btn primary" data-action="senhasalva" style="justify-content:center;padding:12px">Salvar e entrar</button><div class="note" id="lmsg" role="status"></div><button class="linkb" data-action="convvolta">Voltar</button></div>';
@@ -2418,7 +2528,7 @@ function render(){
   destroyMap();renderNav();presente();const v=state.view;let h='';
   if(v==='mural')h=muralHTML();
   else if(v==='mapa'&&state.mapa==='luz')h=luzHTML();
-  else if(v==='lista'||v==='mapa'){h=(v==='mapa'?segMapa():'')+homeBanner()+(v==='lista'?avisoCasal()+avisoInst()+avisoAv()+avisoRetro()+nesteDiaHTML()+avisoLem()+avisoLivre()+remindersHTML():'')+filterHTML()+'<div id="results"></div>'+(v==='lista'?'<div class="row" style="margin-top:18px"><button class="btn" data-action="imp">Importar do Maps</button><button class="btn" data-action="export">Exportar dados</button></div>':'')}
+  else if(v==='lista'||v==='mapa'){h=(v==='mapa'?segMapa():'')+homeBanner()+(v==='lista'?avisoCasal()+gostoAviso(true)+avisoInst()+avisoAv()+avisoRetro()+nesteDiaHTML()+avisoLem()+avisoLivre()+remindersHTML():'')+filterHTML()+'<div id="results"></div>'+(v==='lista'?'<div class="row" style="margin-top:18px"><button class="btn" data-action="imp">Importar do Maps</button><button class="btn" data-action="export">Exportar dados</button></div>':'')}
   else if(v==='feed')h=feedHTML();else if(v==='agenda')h=agendaHTML();else if(v==='descobrir')h=descobrirHTML();else if(v==='gastos')h=gastosHTML();else h=abasHTML()+sorteioHTML();
   $('#main').innerHTML=h;
   if(v==='mapa'&&state.mapa==='luz')drawLuz();else if(v==='lista'||v==='mapa'){mlabel();renderResults()}
@@ -2587,9 +2697,11 @@ document.addEventListener('click',e=>{
     case 'avteste':(DEMO?avExemplo():avFn('teste').then(r=>{if(!r.ok)throw new Error('o aviso não chegou no serviço do celular')})).then(()=>toast('Teste enviado')).catch(x=>toast('Não deu: '+x.message));break;
     case 'conta':openConta();break;
     case 'convite':renderConvite();break;
-    case 'convvolta':conv='';senhaCod='';renderLogin();break;
+    case 'convvolta':conv='';senhaCod='';senhaMail='';renderLogin();break;
     case 'vincula':vincula(el);break;
-    case 'senhaver':senhaCod='';renderSenha();break;
+    case 'senhaver':senhaCod='';senhaMail='';renderSenha();break;
+    case 'mailmanda':mailManda();break;
+    case 'mailtroca':mailTroca();break;
     case 'senhasalva':senhaSalva();break;
     case 'senhagera':senhaGera();break;
     case 'baixafotos':baixaFotos();break;
@@ -2619,6 +2731,14 @@ document.addEventListener('click',e=>{
     case 'copyfeed':copyFeed();break;
     case 'importfeed':importFeed();break;
     case 'feedyes':feedYes(id,el.dataset.k);break;
+    case 'gosto':openGosto();break;
+    case 'gostoedita':gostoEdita();break;
+    case 'gostoq':gostoToca(v,el);break;
+    case 'gostosegue':gostoPasso('nao');break;
+    case 'gostovolta':gostoPasso('sim');break;
+    case 'gostosalva':gostoSalva();break;
+    case 'gostonao':try{LS.setItem('nr-gosto','1')}catch(e){}render();break;
+    case 'dfora':state.dfora=!state.dfora;if(state.dfora)state.dn=Math.max(state.dn,200);render();break;
     case 'dq':state.dq=v;state.dn=12;render();break;
     case 'dgratis':state.dgratis=!state.dgratis;state.dn=12;render();break;
     case 'dperto':state.dperto=!state.dperto;render();break;

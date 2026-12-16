@@ -384,4 +384,8 @@ Deno.serve(async (req) => {
 
 Senha nova por código (16/12/2026): migração `senha_nova_por_codigo` e ação `senha` na função `entrar`. O admin gera o código em Conta; vale 1 dia, uma vez, só com o e-mail da conta, e desconecta os aparelhos antigos. Cópia das fotos: botão em Conta monta um zip no próprio aparelho, em partes de até 150 MB, sem as cápsulas trancadas.
 
+Gostos (16/12/2026): migração `gostos_do_casal`, tabela `gostos` (uma linha por pessoa, com Sim, Não e texto livre). Lista `GOS` e função `pesos()` no `index.html`: Sim vale 2, Não vale -3, e o histórico (salvos, notas, dispensados) vai de -2,5 a 2,5. O Descobrir separa em A cara de vocês, Também está rolando e o que foge do gosto, que fica guardado atrás de um botão. O Pedir ao Claude tem estrutura fixa e recheio dos gostos.
+
+Senha por e-mail: telas prontas e desligadas (`EMAILOK=false`). Para ligar: SMTP próprio no Supabase, modelo Reset password com `{{ .Token }}` e trocar para `true`.
+
 Descartado por agora: Sesc nas sugestões e trilha sonora da retrospectiva.

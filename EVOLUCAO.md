@@ -12,7 +12,8 @@ Diário do projeto. Se uma conversa se perder, comece por aqui.
 |---|---|
 | Feed | Fotos e vídeos (até 50 MB cada), legenda, curtidas, comentários, carrossel com o nome do rolê em cada foto |
 | Edição de rolês | Mudar o lugar refaz a posição no mapa |
-| Mural | Só o que já foi. A foto mais recente do rolê vira a capa |
+| Mural | Livre: vocês pregam o que quiserem, com ou sem rolê |
+| Lembranças | Objeto (foto, áudio, desenho, texto, link), promessa de bar (volta para cobrar) e cápsula (trancada até a data) |
 | Descobrir | Lê as agendas de MIS, Cinemateca, Cultura Artística, Museu do Futebol e CCSP. Guarda por 6 horas |
 | A gente segue | Feiras e festivais que saem no Instagram, com próxima data |
 | Importar do Maps | Lê o arquivo do Google Takeout (opção Salvos) no próprio aparelho |
@@ -26,9 +27,16 @@ Diário do projeto. Se uma conversa se perder, comece por aqui.
 - O IMS ficou de fora do Descobrir porque a agenda não diz a cidade.
 - A chave do Supadata fica no segredo `SUPADATA_API_KEY` das Edge Functions. Nunca neste repositório, que é público.
 
+- O Mural não espelha mais a Lista. Uma foto de um dia legal vale tanto quanto a de um rolê.
+- Cápsulas e promessas ficam trancadas no banco: antes da data, o app não consegue ler o texto nem o arquivo, nem de quem guardou.
+
 ## O que falta
 
 - [ ] Testar a importação com um arquivo real do Takeout
+- [ ] Mapa de raspadinha: cada distrito se revela depois de um rolê
+- [ ] Modo sem energia: uma opção só, perto e barata
+- [ ] Plano B para cada rolê combinado
+- [ ] Avisos no celular, quando o app for instalável
 - [ ] Sesc e casas de show nas sugestões do Descobrir
 - [ ] Comprimir os vídeos antes de subir
 - [ ] Tempos de deslocamento reais, e não por distância
@@ -69,6 +77,68 @@ do $$ begin
     alter publication supabase_realtime add table public.radar;
   end if;
 end $$;
+notify pgrst, 'reload schema';
+
+-- Nossos Rolês: Lembranças (objeto, promessa de bar e cápsula).
+-- Cria uma tabela e um espaço de arquivos novos. Não apaga nem altera nada que já existe.
+create table public.lembrancas (
+  id uuid primary key default gen_random_uuid(),
+  created_at timestamptz not null default now(),
+  user_id uuid not null default auth.uid(),
+  autor text,
+  tipo text not null default 'objeto' check (tipo in ('objeto', 'promessa', 'capsula')),
+  texto text check (length(texto) <= 2000),
+  midia text check (midia in ('foto', 'video', 'audio')),
+  path text unique,
+  link text,
+  dia date,
+  rolezinho_id uuid references public.rolezinhos (id) on delete set null,
+  abre_em date,
+  status text not null default 'guardada' check (status in ('guardada', 'aberta', 'cumprida', 'papo')),
+  check (tipo = 'objeto' or abre_em is not null),
+  check ((midia is null) = (path is null))
+);
+
+create function public.hoje_sp() returns date language sql stable set search_path = '' as
+  $$ select (now() at time zone 'America/Sao_Paulo')::date $$;
+
+alter table public.lembrancas enable row level security;
+-- antes da data, ninguém lê: nem quem guardou
+create policy "lem le" on public.lembrancas for select to authenticated using (abre_em is null or abre_em <= public.hoje_sp());
+create policy "lem cria" on public.lembrancas for insert to authenticated with check (user_id = auth.uid());
+create policy "lem muda" on public.lembrancas for update to authenticated using (true) with check (true);
+revoke all on public.lembrancas from anon, authenticated;
+grant select, insert on public.lembrancas to authenticated;
+grant update (status) on public.lembrancas to authenticated;
+
+-- o que o app pode saber do que está trancado: só o tipo, quem guardou e quando abre
+create function public.lembrancas_trancadas() returns table (id uuid, tipo text, autor text, abre_em date, created_at timestamptz, minha boolean)
+language sql stable security definer set search_path = '' as
+  $$ select l.id, l.tipo, l.autor, l.abre_em, l.created_at, l.user_id = auth.uid() from public.lembrancas l where l.abre_em > public.hoje_sp() order by l.abre_em $$;
+
+create function public.lembranca_trancada(arquivo text) returns boolean
+language sql stable security definer set search_path = '' as
+  $$ select exists (select 1 from public.lembrancas l where l.path = arquivo and l.abre_em > public.hoje_sp()) $$;
+
+-- cada um só apaga o que guardou, mesmo trancado. Devolve o arquivo para o app limpar
+create function public.apagar_lembranca(qual uuid) returns text
+language sql volatile security definer set search_path = '' as
+  $$ delete from public.lembrancas where id = qual and user_id = auth.uid() returning path $$;
+
+-- promessa vencida pode ser cobrada de novo mais para a frente
+create function public.adiar_lembranca(qual uuid, para date) returns boolean
+language sql volatile security definer set search_path = '' as
+  $$ with x as (update public.lembrancas set abre_em = para where id = qual and tipo = 'promessa' and status = 'guardada' and abre_em <= public.hoje_sp() and para > public.hoje_sp() returning 1) select exists (select 1 from x) $$;
+
+revoke execute on function public.hoje_sp(), public.lembrancas_trancadas(), public.lembranca_trancada(text), public.apagar_lembranca(uuid), public.adiar_lembranca(uuid, date) from public, anon;
+grant execute on function public.hoje_sp(), public.lembrancas_trancadas(), public.lembranca_trancada(text), public.apagar_lembranca(uuid), public.adiar_lembranca(uuid, date) to authenticated;
+
+insert into storage.buckets (id, name, public, file_size_limit) values ('lembrancas', 'lembrancas', false, 52428800);
+create policy "lem arq le" on storage.objects for select to authenticated using (bucket_id = 'lembrancas' and not public.lembranca_trancada(name));
+create policy "lem arq sobe" on storage.objects for insert to authenticated with check (bucket_id = 'lembrancas' and (storage.foldername(name))[1] = auth.uid()::text);
+create policy "lem arq apaga" on storage.objects for delete to authenticated using (bucket_id = 'lembrancas' and (storage.foldername(name))[1] = auth.uid()::text);
+
+alter publication supabase_realtime add table public.lembrancas;
 notify pgrst, 'reload schema';
 ```
 

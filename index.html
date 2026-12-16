@@ -2,8 +2,15 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Nossos Rolês</title>
+<meta name="theme-color" content="#FFF3F5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Rolês">
+<link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icones/icone-192.png">
+<script>/* a demonstração instala como outro app */(()=>{const l=document.createElement('link');l.rel='manifest';l.href=new URLSearchParams(location.search).has('demo')?'manifest-demo.json':'manifest.json';document.head.appendChild(l)})()</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;800&display=swap">
@@ -37,7 +44,7 @@
 }
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font-family:var(--text);font-size:15px;line-height:1.45}
-.wrap{max-width:720px;margin:0 auto;padding-block:16px 120px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:720px;margin:0 auto;padding-block:calc(16px + env(safe-area-inset-top,0px)) 120px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 h1,h2,h3{font-family:var(--display);font-weight:600;margin:0;text-wrap:balance}
@@ -398,7 +405,7 @@ const GEO={'pinheiros':[-23.5667,-46.6917],'vila madalena':[-23.5528,-46.6914],'
 function approx(row){const low=((row.bairro||'')+' '+(row.place||'')).toLowerCase();for(const b in GEO){if(low.includes(b))return GEO[b]}return [-23.5505,-46.6333]}
 async function load(){
   const [r,a,c,fd,ps,cm,ck,rd,lm,lt,lv,sp,sl,gs]=await Promise.all([SB.from('rolezinhos').select('*').order('created_at',{ascending:false}),SB.from('avaliacoes').select('*'),SB.from('casas').select('*'),SB.from('feed').select('*').order('data',{ascending:true,nullsFirst:false}),SB.from('posts').select('*').order('created_at',{ascending:false}).limit(200),SB.from('comentarios').select('*').order('created_at',{ascending:true}),SB.from('curtidas').select('*'),SB.from('radar').select('*').order('nome'),SB.from('lembrancas').select('*').order('created_at',{ascending:false}).limit(500),SB.rpc('lembrancas_trancadas'),SB.from('livres').select('*').gte('dia',iso(today)),SB.from('surpresas').select('*').order('dia'),SB.rpc('surpresas_lacradas'),SB.from('gastos').select('*').order('created_at',{ascending:false}).limit(2000)]);
-  if(r.error||a.error){toast('Não consegui carregar: '+(r.error||a.error).message);return}
+  if(r.error||a.error){toast(navigator.onLine===false?'Sem internet. Quando voltar, eu carrego.':'Não consegui carregar: '+(r.error||a.error).message);const el=$('#results');if(el&&!state.loaded)el.innerHTML='<div class="empty">Ainda não consegui carregar os rolês. <button class="btn" data-action="denovo">Tentar de novo</button></div>';return}
   const rat={};a.data.forEach(x=>{(rat[x.rolezinho_id]=rat[x.rolezinho_id]||{})[x.autor||'?']={n:x.nota||0,c:x.comentario||''}});
   const luzA=JSON.stringify(state.items.map(i=>[i.id,i.status,i.bairro,i.lat,i.lng]));
   state.items=r.data.map(row=>{const ap=approx(row),gok=row.lat!=null&&row.lng!=null;return {id:row.id,name:row.name,type:row.type,status:row.status,date:row.data||undefined,time:row.horario||undefined,place:row.place||'',bairro:row.bairro||'',price:row.price,priceVal:row.price_val||'',link:row.link||'',tags:row.tags||[],lat:gok?+row.lat:ap[0],lng:gok?+row.lng:ap[1],geo:gok,added:row.autor||'',planoB:row.plano_b||null,grupo:row.grupo||null,ratings:rat[row.id]||{}}});
@@ -439,7 +446,7 @@ async function iam(n){const {error}=await SB.auth.updateUser({data:{nome:n}});if
 function enter(n){
   state.who=n;applyTheme(currentTheme());
   $('#userbox').innerHTML='Oi, '+esc(n)+(DEMO?' <button class="btn" data-action="troca">Ver como '+esc(outro())+'</button>':'')+' <button class="btn" data-action="theme">Tema</button> <button class="btn" data-action="logout">Sair</button>';
-  subscribe();render();load();
+  subscribe();render();load().then(abreRecebido);
 }
 async function onSession(s){
   state.session=s;document.body.classList.toggle('out',!s);
@@ -869,9 +876,10 @@ function palVars(p){
 const palPor=n=>PALETAS.find(p=>p.n===n);
 function applyTheme(t){
   const r=document.documentElement.style;TKEYS.forEach(k=>r.removeProperty(k));r.colorScheme='';
-  if(!t)return;let v=null;
+  if(!t){corTopo();return}let v=null;
   if(t.preset&&ANTIGOS[t.preset])v=ANTIGOS[t.preset];else if(t.base&&palPor(t.base))v=palVars(palPor(t.base));else if(t.custom&&/^#[0-9a-f]{6}$/i.test(t.custom.bg||'')&&/^#[0-9a-f]{6}$/i.test(t.custom.accent||''))v=customVars(t.custom);
   if(v){for(const k in v)r.setProperty(k,v[k]);r.colorScheme=lumR(v['--bg'])<.18?'dark':'light'}
+  corTopo();
 }
 function localTheme(){try{return JSON.parse(LS.getItem('nr-tema')||'null')}catch(e){return null}}
 function currentTheme(){const m=state.session&&state.session.user&&state.session.user.user_metadata;return (m&&m.tema)||localTheme()}
@@ -1025,9 +1033,9 @@ async function sendPost(){
   if(err){if(up.length)await box.remove(up.map(x=>x.path));if(go)go.disabled=false;say('Não consegui postar: '+err);return}
   clearComp();state.view='feed';closeModal();toast('Postado!');await load();
 }
-const TODO=['Neste dia: o que vocês fizeram um ano atrás','Avisos no celular, quando o app for instalável','Sesc e casas de show nas sugestões do Descobrir','Comprimir os vídeos antes de subir, para caber mais','Tempos de deslocamento reais, e não por distância','Instalar no celular como aplicativo'];
-const FEITO=['Convite surpresa, na Agenda','Quanto gastamos, em cada rolê e na Agenda','Modo demonstração, com um casal inventado','Dia livre, na Agenda','Emenda e Plano B, dentro de cada rolê','Mapa que acende a cada bairro visitado','Modo sem energia','Feed com fotos, vídeos, curtidas e comentários','Edição de rolês','Mural livre, com lembranças, promessas de bar e cápsulas','Descobrir com agendas lidas direto dos sites','Lista A gente segue, para feiras e festivais','Importação dos Salvos do Google Maps','Galeria com 370 temas','Preencher um rolê pelo link do TikTok ou Instagram'];
-function openTodo(){$('#modal').innerHTML='<div class="ov" data-action="closeov"><div class="sheet" role="dialog" aria-modal="true" aria-label="O que ainda falta"><div class="row" style="margin:0;justify-content:space-between"><h2>* O que ainda falta</h2><button class="btn" data-action="close">Fechar</button></div><ul class="todo">'+TODO.map(t=>'<li>'+t+'</li>').join('')+'</ul><h2>O que já entrou</h2><ul class="todo feito">'+FEITO.map(t=>'<li>'+t+'</li>').join('')+'</ul></div></div>'}
+const TODO=['Neste dia: o que vocês fizeram um ano atrás','Avisos no celular','Sesc e casas de show nas sugestões do Descobrir','Comprimir os vídeos antes de subir, para caber mais','Tempos de deslocamento reais, e não por distância','Outros casais usando, cada um no seu espaço'];
+const FEITO=['Instalar no celular como aplicativo','Convite surpresa, na Agenda','Quanto gastamos, em cada rolê e na Agenda','Modo demonstração, com um casal inventado','Dia livre, na Agenda','Emenda e Plano B, dentro de cada rolê','Mapa que acende a cada bairro visitado','Modo sem energia','Feed com fotos, vídeos, curtidas e comentários','Edição de rolês','Mural livre, com lembranças, promessas de bar e cápsulas','Descobrir com agendas lidas direto dos sites','Lista A gente segue, para feiras e festivais','Importação dos Salvos do Google Maps','Galeria com 370 temas','Preencher um rolê pelo link do TikTok ou Instagram'];
+function openTodo(){$('#modal').innerHTML='<div class="ov" data-action="closeov"><div class="sheet" role="dialog" aria-modal="true" aria-label="O que ainda falta"><div class="row" style="margin:0;justify-content:space-between"><h2>* O que ainda falta</h2><button class="btn" data-action="close">Fechar</button></div>'+(APP?'':'<button class="btn" data-action="instalar" style="align-self:flex-start">Instalar no celular</button>')+'<ul class="todo">'+TODO.map(t=>'<li>'+t+'</li>').join('')+'</ul><h2>O que já entrou</h2><ul class="todo feito">'+FEITO.map(t=>'<li>'+t+'</li>').join('')+'</ul></div></div>'}
 
 // ---------- descobrir
 const hojeBR=()=>pad(today.getDate())+'/'+pad(today.getMonth()+1)+'/'+today.getFullYear();
@@ -1342,8 +1350,37 @@ if(DEMO){
   document.title='Nossos Rolês, demonstração';
   $('#aviso').innerHTML='<b>Demonstração.</b> '+P2+' e '+P1+' são inventados, e alguns lugares também. Mexa à vontade: nada é salvo, e tudo volta ao começo quando a página recarrega. <a style="color:inherit" href="'+esc(location.pathname)+'">Sair da demonstração</a>';
 }
+// ---------- instalar no celular
+const APP=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,IOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(/mac/i.test(navigator.platform)&&navigator.maxTouchPoints>1);
+let convInst=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();convInst=e;if(state.loaded&&state.view==='lista'&&!state.open&&!$('#modal').innerHTML)render()});
+addEventListener('appinstalled',()=>{convInst=null;LS.setItem('nr-inst','1');toast('Instalado! Procure o coração na tela inicial');if(!$('#modal').innerHTML)render()});
+if('serviceWorker' in navigator&&location.protocol==='https:'||location.hostname==='localhost')navigator.serviceWorker&&navigator.serviceWorker.register('sw.js').catch(()=>{});
+const celular=matchMedia('(pointer: coarse)').matches;
+function avisoInst(){
+  if(APP||!(convInst||celular))return '';let v=null;try{v=LS.getItem('nr-inst')}catch(e){}if(v)return '';
+  return '<div class="demo"><b>Coloque o app na tela inicial.</b> Ele abre direto, em tela cheia, como qualquer aplicativo.<div class="acts"><button class="btn primary" data-action="instalar">Instalar</button><button class="btn" data-action="instnao">Agora não</button></div></div>';
+}
+async function instalar(){
+  if(convInst){const e=convInst;convInst=null;e.prompt();const r=await e.userChoice.catch(()=>({}));if(r.outcome!=='accepted'){convInst=null;render()}return}
+  const p=IOS?['Abra esta página no <b>Safari</b>.','Toque em <b>Compartilhar</b>, o quadrado com a seta para cima.','Role e toque em <b>Adicionar à Tela de Início</b>.','Confirme em <b>Adicionar</b>.']:['Abra esta página no <b>Chrome</b>.','Toque no menu <b>⋮</b>, no canto de cima.','Toque em <b>Adicionar à tela inicial</b> ou <b>Instalar aplicativo</b>.','Confirme em <b>Instalar</b>.'];
+  $('#modal').innerHTML='<div class="ov" data-action="closeov"><div class="sheet" role="dialog" aria-modal="true" aria-label="Instalar"><div class="row" style="margin:0;justify-content:space-between"><h2>Instalar no celular</h2><button class="btn" data-action="close">Fechar</button></div><ol class="todo">'+p.map(x=>'<li>'+x+'</li>').join('')+'</ol><div class="note">'+(DEMO?'Vai instalar a demonstração, com o casal inventado.':IOS?'No iPhone, o app instalado pede o login de novo na primeira vez.':'Depois de instalar, dá para compartilhar um post do TikTok ou do Instagram direto para o app.')+'</div></div></div>';
+}
+// post compartilhado do TikTok ou Instagram (Android, com o app instalado)
+let recebido='';
+(()=>{const q=new URLSearchParams(location.search),t=['link','texto','titulo'].map(k=>q.get(k)||'').join(' ');if(!t.trim())return;
+  recebido=(t.match(/https:\/\/[^\s]+/)||[''])[0].slice(0,500);history.replaceState(null,'',location.pathname)})();
+function abreRecebido(){
+  if(!recebido)return;const u=recebido;recebido='';openAdd();$('#f-link').value=u;
+  $('#anote').textContent=/^https:\/\/([a-z]+\.)?(tiktok|instagram)\.com\//i.test(u)?'Link recebido. Toque em Preencher pelo link.':'Link recebido. Complete os dados do rolê.';
+}
+// instalado, o app pode ficar aberto por dias. Se virou o dia, começa de novo
+const virouDia=()=>{const d=new Date();if(iso(d)!==iso(today)&&!$('#modal').innerHTML&&!$('#main textarea:focus,#main input:focus')){location.reload();return true}return false};
+addEventListener('online',()=>{if(state.session)load()});
+
 // convite lacrado não avisa em tempo real, para não dar pista. Então o app confere ao voltar para a tela
-let vistoEm=Date.now();document.addEventListener('visibilitychange',()=>{if(document.hidden)vistoEm=Date.now();else if(state.session&&state.loaded&&Date.now()-vistoEm>6e4)debLoad()});
+const corTopo=()=>{const m=document.querySelector('meta[name=theme-color]');if(m)m.content=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()||'#FFF3F5'};
+let vistoEm=Date.now();document.addEventListener('visibilitychange',()=>{if(document.hidden)vistoEm=Date.now();else if(!virouDia()&&state.session&&state.loaded&&Date.now()-vistoEm>6e4)debLoad()});
 applyTheme(localTheme());
 async function init(){
   const {data}=await SB.auth.getSession();
@@ -1439,7 +1476,7 @@ async function saveHome(){
 }
 const gmapsView=i=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([i.name,i.place,i.bairro,'São Paulo'].filter(Boolean).join(' '));
 const gmapsGo=i=>'https://www.google.com/maps/dir/?api=1&travelmode=transit&destination='+(i.geo?i.lat+','+i.lng:encodeURIComponent([i.place||i.name,i.bairro,'São Paulo'].filter(Boolean).join(', ')));
-const linksHTML=i=>'<div class="mapbtns"><a class="btn primary" target="_blank" rel="noopener" href="'+gmapsGo(i)+'">Como chegar</a><a class="btn" target="_blank" rel="noopener" href="'+gmapsView(i)+'">Ver no Google Maps</a></div>';
+const linksHTML=i=>'<div class="mapbtns"><a class="btn primary" target="_blank" rel="noopener" href="'+gmapsGo(i)+'">Como chegar</a><a class="btn" target="_blank" rel="noopener" href="'+gmapsView(i)+'">Ver no Google Maps</a>'+(i.geo?'<a class="btn" target="_blank" rel="noopener" href="https://waze.com/ul?ll='+i.lat+','+i.lng+'&amp;navigate=yes">Ir de Waze</a>':'')+'</div>';
 const whenText=i=>i.date?fmtDate(i.date)+(i.time?' · '+i.time:''):(i.status==='fui'?'Sem data registrada':i.time||'Sem data marcada');
 const priceText=i=>i.price==='gratis'?'Grátis':i.price==='pago'?(i.priceVal?'R$ '+i.priceVal:'Pago'):'Preço a confirmar';
 const byId=id=>state.items.find(i=>i.id===id);
@@ -2007,7 +2044,7 @@ function render(){
   destroyMap();renderNav();const v=state.view;let h='';
   if(v==='mural')h=muralHTML();
   else if(v==='mapa'&&state.mapa==='luz')h=luzHTML();
-  else if(v==='lista'||v==='mapa'){h=(v==='mapa'?segMapa():'')+homeBanner()+(v==='lista'?surpHTML()+avisoLem()+avisoLivre()+remindersHTML():'')+filterHTML()+'<div id="results"></div>'+(v==='lista'?'<div class="row" style="margin-top:18px"><button class="btn" data-action="imp">Importar do Maps</button><button class="btn" data-action="export">Exportar dados</button></div>':'')}
+  else if(v==='lista'||v==='mapa'){h=(v==='mapa'?segMapa():'')+homeBanner()+(v==='lista'?avisoInst()+surpHTML()+avisoLem()+avisoLivre()+remindersHTML():'')+filterHTML()+'<div id="results"></div>'+(v==='lista'?'<div class="row" style="margin-top:18px"><button class="btn" data-action="imp">Importar do Maps</button><button class="btn" data-action="export">Exportar dados</button></div>':'')}
   else if(v==='feed')h=feedHTML();else if(v==='agenda')h=agendaHTML();else if(v==='descobrir')h=descobrirHTML();else h=sorteioHTML();
   $('#main').innerHTML=h;
   if(v==='mapa'&&state.mapa==='luz')drawLuz();else if(v==='lista'||v==='mapa'){mlabel();renderResults()}
@@ -2208,6 +2245,9 @@ document.addEventListener('click',e=>{
     case 'ndsair':state.nd=null;render();break;
     case 'ndlem':openLem();$('#l-txt').value='Noite de pizza em casa';break;
     case 'impf':imp.f=v;drawImp();break;
+    case 'instalar':instalar();break;
+    case 'instnao':LS.setItem('nr-inst','1');render();toast('Tudo bem. Fica guardado em "o que ainda falta", no fim da página');break;
+    case 'denovo':load();break;
     case 'surpnew':openSurp();break;
     case 'surprole':state.open=null;openSurp(null,id);break;
     case 'surpver':openSurp(state.surp.find(x=>x.id===id));break;

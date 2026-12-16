@@ -33,6 +33,8 @@ Diário do projeto. Se uma conversa se perder, comece por aqui.
 | Modo demonstração | Link com `?demo` no fim, ou o botão na tela de entrada. Casal inventado, tudo em memória, sem conexão com o Supabase |
 | Convite surpresa | Na Agenda ou dentro de um rolê "Quero ir". Quem recebe vê dia, hora e dica. O lugar fica trancado no banco até a hora escolhida, e abrir o convite põe o rolê na lista |
 | Quanto gastamos | Em cada rolê e na Agenda: total do mês, por tipo, por quem pagou e últimos 6 meses. Não calcula dívida entre os dois |
+| Instalar no celular | `manifest.json`, `sw.js` e `icones/`. Abre em tela cheia e mesmo com internet ruim. No Android, recebe posts compartilhados do TikTok e do Instagram. A demonstração instala como outro app (`manifest-demo.json`) |
+| Ir de Waze | Botão em cada rolê com posição conhecida |
 
 ## Decisões
 
@@ -42,6 +44,9 @@ Diário do projeto. Se uma conversa se perder, comece por aqui.
 - A chave do Supadata fica no segredo `SUPADATA_API_KEY` das Edge Functions. Nunca neste repositório, que é público.
 
 - Para mostrar o app, usar a demonstração. Nunca criar conta para outra pessoa: hoje, quem está logado vê e edita tudo.
+- O `sw.js` guarda só a casca do app. Dados, fotos e login nunca passam por ele. Se a casca mudar de formato, trocar `roles-1` por `roles-2`.
+- Toda função nova precisa aparecer também na demonstração (`demoSB`).
+- Moovit e Waze não dão tempo de viagem para apps pequenos. Para tempos reais de transporte público, o caminho é a Routes API do Google.
 - O Mural não espelha mais a Lista. Uma foto de um dia legal vale tanto quanto a de um rolê.
 - O mapa acende em vez de raspar. A versão raspadinha foi descartada.
 - Na emenda, o que importa é a distância, não a data. Muitos rolês, como cafés, nunca têm data.
@@ -51,12 +56,11 @@ Diário do projeto. Se uma conversa se perder, comece por aqui.
 ## O que falta
 
 - [ ] Neste dia: o que vocês fizeram um ano atrás
-- [ ] Avisos no celular, quando o app for instalável
+- [ ] Avisos no celular
 - [ ] Sesc e casas de show nas sugestões do Descobrir
 - [ ] Comprimir os vídeos antes de subir
 - [ ] Tempos de deslocamento reais, e não por distância
-- [ ] Decidir se outros casais vão poder usar, com um espaço separado para cada um
-- [ ] Instalar no celular como aplicativo
+- [ ] Outros casais usando, cada um no seu espaço (decidido que sim)
 
 ## Para refazer o banco
 

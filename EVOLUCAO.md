@@ -396,6 +396,6 @@ Faça a sua versão (16/12/2026): `faca-o-seu.html` é o passo a passo e `nossos
 
 Caderno em branco e porteiro (16/12/2026): migração `porteiro_copia_e_caderno_em_branco`. Os dados de teste foram para `interno.teste_*` e os arquivos seguem no armazenamento. `rolezinhos.distrito` diz onde a vila acende. Boas-vindas em `membros.boas_vindas`. `bloqueados` guarda quem perdeu acesso (sai de `membros`). `casais_ver`, `casal_mudar` e `convite_cancelar` só para o primeiro casal. `meu_uso` alimenta as barras e o aviso de 85%. `trazer_copia` importa o zip de Baixar uma cópia de tudo, sempre no casal de quem está logado.
 
-Mundo e Baixada (16/12/2026): sem migração. `rolezinhos.city` guarda `Nome, UF ou país|lat,lng`; `Grande SP` quer dizer em casa. Luzes tem três mapas: São Paulo por distrito, Baixada por bairro (123 bairros do IBGE, dentro do app) e Mundo por cidade (países do world-atlas, baixados só ao abrir). A janela da versão só abre para o primeiro casal; na base dos amigos fica desligada (`NOVIDADES=false`).
+Mundo (16/12/2026): sem migração. `rolezinhos.city` guarda `Nome, UF ou país|lat,lng`; `Grande SP` quer dizer em casa. Luzes tem dois mapas: São Paulo por distrito e Mundo por cidade (países do world-atlas, baixados só ao abrir; aproximar São Paulo mostra os distritos). A Baixada por bairro foi testada e retirada. A janela da versão só abre para o primeiro casal; na base dos amigos fica desligada (`NOVIDADES=false`).
 
 Descartado por agora: Sesc nas sugestões e trilha sonora da retrospectiva.

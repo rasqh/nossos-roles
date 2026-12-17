@@ -2481,7 +2481,7 @@ async function convCria(){
 // ---- senha nova: quem cuida do app gera um código, e ele só vale com o e-mail da conta
 let senhaCod=(()=>{const m=location.hash.match(/senha=([A-Z2-9]{12})/);if(m)history.replaceState(null,'',location.pathname+location.search);return m?m[1]:''})();
 // com o envio de e-mail ligado no Supabase, a pessoa resolve sozinha. Sem ele, vale o código gerado em Conta
-const EMAILOK=false;let senhaMail='';
+const EMAILOK=true;let senhaMail='';
 function renderSenhaMail(){
   $('#userbox').innerHTML='';$('#main').innerHTML='<div class="login"><h2>Criar senha nova</h2>'+(senhaMail?'<div class="note">Se '+esc(senhaMail)+' tiver conta, chega um código em instantes. Olhe também o spam.</div><label class="field" for="e-cod">Código do e-mail<input id="e-cod" type="text" inputmode="numeric" maxlength="12" autocomplete="one-time-code"></label><label class="field" for="n-senha">Senha nova, com 8 caracteres ou mais<input id="n-senha" type="password" autocomplete="new-password"></label><button class="btn primary" data-action="mailtroca" style="justify-content:center;padding:12px">Salvar e entrar</button>'
     :'<div class="note">Mandamos um código para o e-mail da sua conta.</div><label class="field" for="n-email">E-mail da conta<input id="n-email" type="email" autocomplete="username" inputmode="email"></label><button class="btn primary" data-action="mailmanda" style="justify-content:center;padding:12px">Mandar código</button>')

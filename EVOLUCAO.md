@@ -386,7 +386,7 @@ Senha nova por código (16/12/2026): migração `senha_nova_por_codigo` e ação
 
 Gostos (16/12/2026): migração `gostos_do_casal`, tabela `gostos` (uma linha por pessoa, com Sim, Não e texto livre). Lista `GOS` e função `pesos()` no `index.html`: Sim vale 2, Não vale -3, e o histórico (salvos, notas, dispensados) vai de -2,5 a 2,5. O Descobrir separa em A cara de vocês, Também está rolando e o que foge do gosto, que fica guardado atrás de um botão. O Pedir ao Claude tem estrutura fixa e recheio dos gostos.
 
-Senha por e-mail: ligada em 16/12/2026 (`EMAILOK=true`). O Supabase envia pelo Gmail do app, com código de 8 números que vale 1 hora. O código gerado em Perfil segue como plano B. Na base dos amigos vem desligada.
+Senha por e-mail: ligada em 16/12/2026 (`EMAILOK=true`). O Supabase envia pelo Gmail do app, com código de 8 números que vale 1 hora. O gerador de código em Perfil só aparece com `EMAILOK=false`. Na base dos amigos vem desligada.
 
 Convidar outro casal: só o primeiro casal (migração `convite_so_primeiro_casal`). Para os outros, o botão aparece desligado, com Em breve.
 

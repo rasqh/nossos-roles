@@ -416,4 +416,7 @@ Segunda leva da call (17/12/2026), migração `match_de_lugares`: tabela `paquer
 - Lugares: mapa com cartões por cima e Deslizar a dois, com match.
 - Doze temas novos, cada um com letra, forma e textura. `HERDA` leva quem usava um tema anterior ao mais parecido.
 
+- Deslizar a dois: escolher uma ou várias categorias (vêm misturadas), Pular, ver fotos no Maps, rever os dispensados e começar do zero.
+- Mapa de Lugares mais leve: cartão de uma linha, busca, filtros e pontos menores. Tocar no cartão abre os detalhes.
+
 Descartado por agora: Sesc nas sugestões e trilha sonora da retrospectiva.

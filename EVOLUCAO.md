@@ -408,4 +408,12 @@ Leva da call (17/12/2026), migração `festivais_e_escolha_de_agendas`: `rolezin
 - Testado e não dá: ler o texto de dentro das fotos de um carrossel; agendas de Ticket Sports, Shotgun, Meetup e AllEvents.
 - Em aberto: perfil de Vela.
 
+Segunda leva da call (17/12/2026), migração `match_de_lugares`: tabela `paqueras` (uma linha por pessoa e lugar).
+- Sininho: cada aviso tem chave (`avisosL`). Lidos em `nr-lidos`; dispensados em `nr-fora` e em `user_metadata.fora`, para valer nos dois aparelhos da pessoa.
+- Lista: Selecionar apaga vários (`msApaga`).
+- Texto das fotos: Tesseract no aparelho, com a foto em negativo do canal mínimo (`lerFoto`). `ler-link` devolve `fotos` e repassa uma foto quando o navegador não consegue buscar.
+- Perfis: linhas de `radar` com `tipo='perfil'`. O app mostra o mural oficial (embed) do TikTok e do Instagram. O robots.txt do TikTok não permite robô nesse mural, então não há leitura automática.
+- Lugares: mapa com cartões por cima e Deslizar a dois, com match.
+- Doze temas novos, cada um com letra, forma e textura. `HERDA` leva quem usava um tema anterior ao mais parecido.
+
 Descartado por agora: Sesc nas sugestões e trilha sonora da retrospectiva.

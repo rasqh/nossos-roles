@@ -59,7 +59,7 @@ h1,h2,h3{font-family:var(--display);font-weight:600;margin:0;text-wrap:balance}
 .whol{font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:4px;text-align:right}
 .ajuda{width:22px;height:22px;min-height:0;border-radius:50%;border:2px solid var(--line);background:var(--surface);color:var(--ink);font-weight:800;font-size:.78rem;line-height:1;padding:0;display:inline-grid;place-items:center;flex:none;position:relative;vertical-align:middle;cursor:help}.ajuda::after{content:"";position:absolute;inset:-11px}.sub .ajuda{margin-left:8px}h2 .ajuda{margin-left:8px}body.out .ajuda{display:none}
 #dica{position:fixed;z-index:200;width:min(340px,calc(100vw - 24px));max-height:min(62vh,460px);overflow:auto;background:var(--surface);color:var(--ink);border:2px solid var(--line);border-radius:14px;box-shadow:4px 4px 0 var(--line);padding:12px 14px;font-size:.88rem;line-height:1.4}#dica b{display:block;margin-top:8px}#dica b:first-child{margin:0;font-size:1rem}#dica ul{margin:4px 0 0;padding-left:18px}#dica li{margin:3px 0}
-.hm img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}.hm{overflow:hidden}.eubt{display:inline-flex;align-items:center;gap:8px;border:0;background:transparent;color:inherit;font:inherit;font-weight:800;padding:4px;cursor:pointer}.eubt .hm{width:38px;height:38px;font-size:1rem}.novo{font-style:normal;background:var(--accent);color:var(--accent-ink);border-radius:999px;min-width:20px;padding:1px 6px;font-size:.75rem;text-align:center}.perfil{display:flex;gap:14px;align-items:center}.perfil .hm{width:76px;height:76px;font-size:1.8rem;flex:none}
+.hm img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}.hm{overflow:hidden}.eubt{display:inline-flex;align-items:center;gap:8px;border:0;background:transparent;color:inherit;font:inherit;font-weight:800;padding:4px;cursor:pointer}.eubt .hm{width:38px;height:38px;font-size:1rem}.uso{height:10px;border:2px solid var(--line);border-radius:999px;background:var(--surface);overflow:hidden;margin-top:3px}.uso i{display:block;height:100%;background:var(--accent)}.novo{font-style:normal;background:var(--accent);color:var(--accent-ink);border-radius:999px;min-width:20px;padding:1px 6px;font-size:.75rem;text-align:center}.perfil{display:flex;gap:14px;align-items:center}.perfil .hm{width:76px;height:76px;font-size:1.8rem;flex:none}
 .gchips{display:flex;flex-wrap:wrap;gap:8px}.gchips .chip{padding:7px 12px;font-size:.86rem}.gh{font-size:.95rem;margin:4px 0 0}.sec{font-size:1.02rem;margin:16px 0 8px}.pq{font-size:.78rem;font-weight:800;color:var(--muted);display:flex;gap:5px;align-items:center;margin-top:4px}
 .demo{background:var(--sky);color:var(--ink);border:2px dashed var(--line);border-radius:12px;padding:8px 12px;font-size:.82rem;margin-bottom:12px}
 .rem{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
@@ -432,7 +432,7 @@ function demoSB(){
     auth:{getSession:async()=>({data:{session:{user:user()}}}),onAuthStateChange(){},updateUser:async o=>{Object.assign(meta[eu],o.data);return {error:null}},signOut:async()=>{location.href=location.pathname}}};
 }
 const SB=DEMO?demoSB():supabase.createClient('https://oqdirzumtwisqmvlaare.supabase.co','sb_publishable_uPHjYFqHPkKUEGqLIib3vA_BnKYElkq');
-let state={recados:[],agendas:[],agErr:'',gostos:[],gosErr:'',dfora:false,membros:[],eu:null,casal:null,so:false,semCasais:false,gmes:{y:new Date().getFullYear(),m:new Date().getMonth()},avOk:false,surp:[],lacr:[],surpErr:'',gastos:[],gasErr:'',livres:[],livErr:'',marcando:false,mapa:'pinos',nd:null,lem:[],tranc:[],lemErr:'',promId:null,aba:'sug',radar:[],radarErr:'',confirmRad:false,dq:'14',dgratis:false,dperto:false,dn:12,posts:[],drafts:{},confirmPost:null,feed:[],show18:false,homes:{},editHome:false,mapView:null,items:[],loaded:false,session:null,who:'',view:'lista',fopen:false,types:[],status:[],price:'',maxKm:40,sel:null,month:{y:today.getFullYear(),m:today.getMonth()},day:null,pick:null,open:null,confirmDel:null};
+let state={uso:null,recados:[],agendas:[],agErr:'',gostos:[],gosErr:'',dfora:false,membros:[],eu:null,casal:null,so:false,semCasais:false,gmes:{y:new Date().getFullYear(),m:new Date().getMonth()},avOk:false,surp:[],lacr:[],surpErr:'',gastos:[],gasErr:'',livres:[],livErr:'',marcando:false,mapa:'pinos',nd:null,lem:[],tranc:[],lemErr:'',promId:null,aba:'sug',radar:[],radarErr:'',confirmRad:false,dq:'14',dgratis:false,dperto:false,dn:12,posts:[],drafts:{},confirmPost:null,feed:[],show18:false,homes:{},editHome:false,mapView:null,items:[],loaded:false,session:null,who:'',view:'lista',fopen:false,types:[],status:[],price:'',maxKm:40,sel:null,month:{y:today.getFullYear(),m:today.getMonth()},day:null,pick:null,open:null,confirmDel:null};
 let tt;function toast(m){let el=$('#toast');if(!el){el=document.createElement('div');el.id='toast';el.className='toast';document.body.appendChild(el)}el.textContent=m;el.hidden=false;clearTimeout(tt);tt=setTimeout(()=>{el.hidden=true},3800)}
 const GEO={'pinheiros':[-23.5667,-46.6917],'vila madalena':[-23.5528,-46.6914],'consolação':[-23.5534,-46.6563],'consolacao':[-23.5534,-46.6563],'santa cecília':[-23.5393,-46.6522],'santa cecilia':[-23.5393,-46.6522],'barra funda':[-23.5266,-46.6665],'perdizes':[-23.5336,-46.6783],'morumbi':[-23.6,-46.723],'paulista':[-23.5614,-46.6559],'centro':[-23.5505,-46.6333],'bixiga':[-23.5565,-46.6469],'liberdade':[-23.5586,-46.635],'ibirapuera':[-23.5874,-46.6576],'vila mariana':[-23.589,-46.634],'cidade universitária':[-23.5614,-46.7316],'usp':[-23.5614,-46.7316],'guarulhos':[-23.4543,-46.5333],'santo andré':[-23.6639,-46.5383],'são bernardo':[-23.6914,-46.5646],'são caetano':[-23.6229,-46.5548]};
 function approx(row){const low=((row.bairro||'')+' '+(row.place||'')).toLowerCase();for(const b in GEO){if(low.includes(b))return GEO[b]}return [-23.5505,-46.6333]}
@@ -443,7 +443,7 @@ async function load(){
   if(r.error||a.error){toast(navigator.onLine===false?'Sem internet. Quando voltar, eu carrego.':'Não consegui carregar: '+(r.error||a.error).message);const el=$('#results');if(el&&!state.loaded)el.innerHTML='<div class="empty">Ainda não consegui carregar os rolês. <button class="btn" data-action="denovo">Tentar de novo</button></div>';return}
   const rat={};a.data.forEach(x=>{(rat[x.rolezinho_id]=rat[x.rolezinho_id]||{})[x.autor||'?']={n:x.nota||0,c:x.comentario||''}});
   const luzA=JSON.stringify(state.items.map(i=>[i.id,i.status,i.bairro,i.lat,i.lng]));
-  state.items=r.data.map(row=>{const ap=approx(row),gok=row.lat!=null&&row.lng!=null;return {id:row.id,name:row.name,type:row.type,status:row.status,date:row.data||undefined,time:row.horario||undefined,place:row.place||'',bairro:row.bairro||'',price:row.price,priceVal:row.price_val||'',link:row.link||'',tags:row.tags||[],lat:gok?+row.lat:ap[0],lng:gok?+row.lng:ap[1],geo:gok,criado:row.created_at,added:row.autor||'',planoB:row.plano_b||null,grupo:row.grupo||null,ratings:rat[row.id]||{}}});
+  state.items=r.data.map(row=>{const ap=approx(row),gok=row.lat!=null&&row.lng!=null;return {id:row.id,name:row.name,type:row.type,status:row.status,date:row.data||undefined,time:row.horario||undefined,place:row.place||'',bairro:row.bairro||'',price:row.price,priceVal:row.price_val||'',link:row.link||'',tags:row.tags||[],lat:gok?+row.lat:ap[0],lng:gok?+row.lng:ap[1],geo:gok,criado:row.created_at,added:row.autor||'',distrito:row.distrito||'',planoB:row.plano_b||null,grupo:row.grupo||null,ratings:rat[row.id]||{}}});
   state.homes={};((c&&c.data)||[]).forEach(x=>{if(x.lat!=null&&x.autor)state.homes[x.autor]={lat:+x.lat,lng:+x.lng,bairro:x.bairro||''}});
   state.feed=((fd&&fd.data)||[]);
   const lemA=JSON.stringify([state.lem,state.tranc]);state.lem=lm.data||[];state.tranc=lt.data||[];state.lemErr=(lm.error||lt.error||{}).message||'';
@@ -455,7 +455,7 @@ async function load(){
   if(ps.error||cm.error||ck.error)toast('Não consegui carregar o feed: '+(ps.error||cm.error||ck.error).message);
   else state.posts=ps.data.map(p=>Object.assign({},p,{coms:cm.data.filter(x=>x.post_id===p.id),likes:ck.data.filter(x=>x.post_id===p.id)}));
   await signAll(state.posts.flatMap(mediaOf).map(m=>m.path));
-  state.loaded=true;puxaRecados();
+  state.loaded=true;puxaRecados();puxaUso();
   if(state.view==='feed'&&before!==null&&before===state.posts.map(p=>p.id).join())state.posts.forEach(refreshFoot);else if(!(state.view==='mural'&&lemIgual)&&!(LZ&&luzA===JSON.stringify(state.items.map(i=>[i.id,i.status,i.bairro,i.lat,i.lng]))))render();
   geocodeMissing();
 }
@@ -487,14 +487,14 @@ const rosto=n=>{const m=state.membros.find(x=>x.nome===n),u=m&&m.foto&&urlOf(m.f
 function enter(n){
   state.who=n;applyTheme(currentTheme());
   caixa();
-  subscribe();render();load().then(()=>{if(irDepois){const v=irDepois;irDepois='';irPara(v)}abreRecebido()});
+  subscribe();render();load().then(()=>{if(irDepois){const v=irDepois;irDepois='';irPara(v)}abreRecebido();const e=state.eu;if(!DEMO&&state.loaded&&e&&'boas_vindas' in e&&!e.boas_vindas&&!$('#modal').innerHTML){openBoas();e.boas_vindas='1';SB.rpc('boas_vindas_ok')}});
 }
 async function onSession(s){
   state.session=s;document.body.classList.toggle('out',!s);
-  if(!s){state.who='';state.loaded=false;state.items=[];state.feed=[];state.posts=[];state.radar=[];state.livres=[];state.surp=[];state.lacr=[];state.gastos=[];state.gostos=[];state.recados=[];state.agendas=[];montaAgx();clearTimeout(surpT);state.lem=[];state.tranc=[];state.drafts={};state.homes={};for(const k in URLS)delete URLS[k];if(chan){SB.removeChannel(chan);chan=null}renderLogin();return}
+  if(!s){state.who='';state.loaded=false;state.items=[];state.feed=[];state.posts=[];state.radar=[];state.livres=[];state.surp=[];state.lacr=[];state.gastos=[];state.gostos=[];state.uso=null;state.recados=[];state.agendas=[];montaAgx();clearTimeout(surpT);state.lem=[];state.tranc=[];state.drafts={};state.homes={};for(const k in URLS)delete URLS[k];if(chan){SB.removeChannel(chan);chan=null}renderLogin();return}
   const nome=await achaCasal(s.user);if(state.session!==s)return;
   if(!nome&&state.semCasais){renderWho();return}
-  if(!nome){semCasal(nome);return}
+  if(!nome){semCasal(nome);if(nome==='')SB.rpc('estou_bloqueado').then(r=>{if(r.data===true&&state.session===s)$('#main').innerHTML='<div class="login"><h2>Este espaço está bloqueado</h2><div class="note">Quem cuida do app bloqueou a entrada deste casal. Se foi engano, fale com quem te convidou.</div><button class="btn primary" data-action="recarrega" style="justify-content:center;padding:12px">Tentar de novo</button></div>'});return}
   if(senhaCod)senhaCod='';
   if(conv){conv='';toast('Você já está em um casal. Para usar o convite, saia primeiro.')}
   enter(nome);
@@ -1078,21 +1078,21 @@ async function sendPost(){
   clearComp();state.view='feed';closeModal();toast('Postado!');await load();
 }
 const TODO=['Trilha sonora na retrospectiva','Programação do Sesc no Descobrir'];
-const FEITO=['Faça a sua versão: a base do app para copiar','Foto, apelido e configurações num lugar só','Feedback para quem faz o app','Ajuda no ? de cada parte','Incluir agendas no Descobrir','O que vocês curtem: Sim e Não que guiam o Descobrir','Cópia das fotos e vídeos, em Perfil','Senha nova por código','Um espaço para cada casal, com convite e vínculo de contas','Câmera na hora, no Mural e no Feed','Neste dia: o que vocês fizeram há meses e anos','Vídeos menores antes de subir','Retrospectiva do mês e do ano','Avisos no celular','Botão Rotas, com Google Maps, Waze, Moovit e Uber','Instalar no celular como aplicativo','Convite surpresa, com presente','Aba de gastos','Modo demonstração, com um casal inventado','Dia livre, na Agenda','Emenda e Plano B, dentro de cada rolê','Mapa que acende a cada bairro visitado','Modo sem energia','Feed com fotos, vídeos, curtidas e comentários','Edição de rolês','Mural livre, com lembranças, promessas de bar e cápsulas','Descobrir com agendas lidas direto dos sites','Lista A gente segue, para feiras e festivais','Importação dos Salvos do Google Maps','Galeria com 370 temas','Preencher um rolê pelo link do TikTok ou Instagram'];
+const FEITO=['Trazer uma cópia de outra versão do app','Boas-vindas para quem chega','Ver, bloquear e cancelar convites de casais','Lugares de vocês, para repetir com um toque','Vilas que acendem o distrito certo no mapa','Faça a sua versão: a base do app para copiar','Foto, apelido e configurações num lugar só','Feedback para quem faz o app','Ajuda no ? de cada parte','Incluir agendas no Descobrir','O que vocês curtem: Sim e Não que guiam o Descobrir','Cópia das fotos e vídeos, em Perfil','Senha nova por código','Um espaço para cada casal, com convite e vínculo de contas','Câmera na hora, no Mural e no Feed','Neste dia: o que vocês fizeram há meses e anos','Vídeos menores antes de subir','Retrospectiva do mês e do ano','Avisos no celular','Botão Rotas, com Google Maps, Waze, Moovit e Uber','Instalar no celular como aplicativo','Convite surpresa, com presente','Aba de gastos','Modo demonstração, com um casal inventado','Dia livre, na Agenda','Emenda e Plano B, dentro de cada rolê','Mapa que acende a cada bairro visitado','Modo sem energia','Feed com fotos, vídeos, curtidas e comentários','Edição de rolês','Mural livre, com lembranças, promessas de bar e cápsulas','Descobrir com agendas lidas direto dos sites','Lista A gente segue, para feiras e festivais','Importação dos Salvos do Google Maps','Galeria com 370 temas','Preencher um rolê pelo link do TikTok ou Instagram'];
 function openTodo(){$('#modal').innerHTML='<div class="ov" data-action="closeov"><div class="sheet" role="dialog" aria-modal="true" aria-label="O que ainda falta"><div class="row" style="margin:0;justify-content:space-between"><h2>* O que ainda falta</h2><button class="btn" data-action="close">Fechar</button></div>'+(APP?'':'<button class="btn" data-action="instalar" style="align-self:flex-start">Instalar no celular</button>')+'<ul class="todo">'+TODO.map(t=>'<li>'+t+'</li>').join('')+'</ul><h2>O que já entrou</h2><ul class="todo feito">'+FEITO.map(t=>'<li>'+t+'</li>').join('')+'</ul></div></div>'}
 
 // ---------- ajuda: o que cada parte faz, o que dá para fazer e o que não dá
 const AJ={
  feed:['Feed','O álbum de vocês: fotos e vídeos dos rolês, só para os dois.',['Juntar até 10 fotos e vídeos num post e ligar cada um a um rolê.','Curtir e comentar.','Tirar a foto na hora, pelo celular.'],['Cada vídeo pode ter até 50 MB. Os maiores passam por uma compressão no próprio aparelho, que pode demorar.','O espaço total para fotos e vídeos é limitado.']],
  lista:['Lista','Tudo que vocês querem fazer, já combinaram ou já foram.',['Filtrar por tipo, status, preço e distância.','Dar nota depois de ir. As notas ensinam o Descobrir.','Colar um link do TikTok ou Instagram para preencher um rolê.','Importar os Salvos do Google Maps.'],['A leitura de links tem um limite por mês e pode errar. Confira antes de salvar.','A distância é em linha reta, saindo do bairro de cada um.']],
- mapa:['Mapa','Os rolês de vocês no mapa de São Paulo.',['Ver o que fica perto do quê.','No modo Luzes, cada bairro visitado acende.'],['O lugar é achado pelo endereço. Sem endereço, o ponto é aproximado, pelo bairro.']],
+ mapa:['Mapa','Os rolês de vocês no mapa de São Paulo.',['Ver o que fica perto do quê.','No modo Luzes, cada distrito visitado acende. Vilas contam para o distrito onde ficam.'],['O lugar é achado pelo endereço. Sem endereço, o ponto é aproximado, pelo bairro.']],
  descobrir:['Descobrir','Sugestões lidas nas agendas dos lugares, com o que tem a cara de vocês na frente.',['Salvar com Quero ir ou dispensar com Não curto. As duas respostas ensinam o app.','Responder O que vocês curtem, com Sim e Não.','Incluir agendas de lugares que vocês gostam.'],['Mostra só os próximos 14 dias.','Depende do que cada lugar publica no site. Confira na fonte antes de sair.','Não lê Instagram nem sites que bloqueiam.']],
  rad:['A gente segue','Feiras, festivais e lugares que vocês acompanham e que mudam de data.',['Guardar o Instagram ou o site e anotar a próxima data.','Nos 14 dias antes, o evento aparece em Sugestões.'],['O app não descobre a data sozinho. Alguém precisa marcar.']],
  sorteio:['Sorteio','Para quando vocês não conseguem decidir.',['Sortear um rolê da lista Quero ir.','Sair da rotina, com um tipo que vocês quase não fazem.','Tô sem energia: uma opção só, perto e fácil, para hoje.'],['O sem energia precisa do bairro de cada um para calcular a distância.']],
  mural:['Mural','Um espaço livre para guardar lembranças.',['Escrever, gravar áudio, desenhar ou pôr foto e vídeo.','Fazer uma promessa com data para cobrar.','Criar uma cápsula, que só abre no dia escolhido.'],['Cápsula trancada não abre antes da data, nem para quem escreveu.']],
  agenda:['Agenda','O calendário de vocês dois.',['Ver os rolês marcados.','Marcar manhã, tarde ou noite livre. Quando os dois batem, o app mostra o que cabe no dia.'],['Não conversa com o Google Agenda.']],
  gastos:['Gastos','Quanto os rolês estão custando, sem cobrança de ninguém.',['Anotar um valor e uma categoria.','Ver o total do mês e dos últimos 6 meses.'],['Não se liga ao banco. Só conta o que vocês anotam.']],
- 'Perfil':['Perfil e configurações','Sua foto, o jeito do app e os dados de vocês.',['Trocar a foto, o apelido, o tema, os avisos e os gostos.','Mandar um feedback para quem faz o app.','Baixar uma cópia dos textos, das fotos e dos vídeos.'],['O apelido aparece no topo, no Feed e nos comentários. O nome segue assinando o resto, porque está em tudo o que você já guardou.','Cápsulas trancadas não entram na cópia.']],
+ 'Perfil':['Perfil e configurações','Sua foto, o jeito do app e os dados de vocês.',['Trocar a foto, o apelido, o tema, os avisos e os gostos.','Mandar um feedback para quem faz o app.','Ver quanto espaço e quantas leituras já usaram.','Baixar uma cópia de tudo, e trazer uma cópia de outra versão do app.'],['O apelido aparece no topo, no Feed e nos comentários. O nome segue assinando o resto, porque está em tudo o que você já guardou.','Cápsulas trancadas não entram na cópia.']],
  'Tema':['Tema','Muda as cores do app.',['Procurar entre centenas de paletas ou sortear uma.'],['Vale só para você. Seu par escolhe o dele.']],
  'Avisos':['Avisos','Recados no celular, mesmo com o app fechado.',['Lembrar do rolê de amanhã, de convite surpresa e de cápsula que destrancou.','Escolher se quer avisos do feed.'],['Cada aparelho precisa ser ligado uma vez.','No iPhone, só funciona com o app instalado na tela inicial.','Pode atrasar alguns minutos.']],
  'Gostos':['O que vocês curtem','Cada um marca seus Sim e seus Não, e isso guia o Descobrir e o pedido ao Claude.',['Ver no que vocês combinam.','Escrever o que não está na lista.','Mudar quando quiser.'],['Seu par vê as suas respostas.','O app reconhece pelo tipo e pelas palavras do evento, então às vezes erra.']],
@@ -1104,7 +1104,10 @@ const AJ={
  'Date surpresa':['Date surpresa','Você planeja, e a outra pessoa recebe só o dia, a hora e uma dica.',['Escolher quando o segredo abre.','Receber a resposta antes do dia.'],['Até a hora marcada, o lugar fica trancado no banco.','Cuidado com quem olha a sua tela.']],
  'Evento que a gente segue':['Seguir evento','Guarda uma feira ou festival que muda de data.',['Anotar o Instagram, o lugar e a próxima data.'],['A data precisa ser marcada por vocês.']],
  'Anotar gasto':['Anotar gasto','Registra um valor no mês.',['Escolher a categoria e o dia.'],['Não divide conta nem diz quem deve.']],
- 'Adicionar rolê':['Adicionar rolê','Guarda um lugar ou evento na Lista.',['Colar um link do TikTok ou Instagram para preencher sozinho.','Deixar sem data, se ainda for só vontade.'],['A leitura do link pode errar ou faltar informação.']],
+ 'Adicionar rolê':['Adicionar rolê','Guarda um lugar ou evento na Lista.',['Escolher em Lugares de vocês um lugar onde já foram, com tudo preenchido.','Escrever o nome da vila: o app acha em que distrito ela fica e acende no mapa. Dá para trocar.','Colar um link do TikTok ou Instagram para preencher sozinho.','Deixar sem data, se ainda for só vontade.'],['A leitura do link pode errar ou faltar informação.']],
+ 'Trazer uma cópia':['Trazer uma cópia','Recria aqui o que foi guardado em outra versão do app, ou numa cópia antiga.',['Trazer rolês, notas, posts, lembranças, gastos, gostos, fotos e vídeos.','Dizer quem é quem, se os nomes mudaram.'],['Só entra no espaço do casal que está usando o app agora.','Não altera o que já existe e não duplica.','Surpresas, cápsulas trancadas, agendas incluídas e avisos não vêm.']],
+ 'Casais':['Casais no app','Quem entrou por convite, e os convites ainda sem uso.',['Bloquear quem entrou sem vocês autorizarem e desbloquear se foi engano.','Cancelar um convite antes que alguém use.'],['Mostra só nomes, parte do e-mail e datas. O conteúdo é só do casal.','Para apagar de vez, precisa bloquear antes e esperar 7 dias.']],
+ 'Caixa de entrada':['Caixa de entrada','Recados de quem usa o app, só para vocês.',['Saber quando alguém novo entra.','Receber ideias, problemas e elogios.'],['Ainda não vira aviso no celular. Aparece um número em Perfil.']],
  role:['Dentro do rolê','Tudo sobre este rolê.',['Dar nota e comentar depois de ir.','Emendar: juntar com outro rolê perto, para fazer no mesmo dia.','Plano B: deixar uma opção reserva por perto.','Abrir a rota no Maps, Waze, Moovit ou Uber.'],['A emenda olha a distância, não o horário. Confira se dá tempo.']]
 };
 const ajBt=k=>'<button class="ajuda" data-action="ajuda" data-v="'+k+'" aria-label="Ajuda: '+AJ[k][0]+'" aria-expanded="false">?</button>';
@@ -1672,9 +1675,13 @@ async function del(){
   if(error){toast('Não consegui apagar: '+error.message);return}
   state.items=state.items.filter(x=>x.id!==i.id);closeModal();
 }
-async function saveAdd(){
+let addBusy=false;
+async function saveAdd(){if(addBusy)return;addBusy=true;try{await saveAdd2()}finally{addBusy=false}}
+async function saveAdd2(){
   const name=$('#f-name').value.trim();if(!name){$('#anote').textContent='Dê um nome ao rolê para salvar.';return}
   const row={name,type:$('#f-type').value,status:$('#f-status').value,data:$('#f-date').value||null,horario:$('#f-time').value.trim()||null,place:$('#f-place').value.trim()||null,bairro:$('#f-bairro').value.trim()||null,price:$('#f-price').value,price_val:$('#f-pval').value.trim()||null,link:$('#f-link').value.trim()||null};
+  if(!state.semCasais&&!AREAN[norm(row.bairro)]){if(row.bairro&&norm(row.bairro)!==distDe)await achaDist();row.distrito=row.bairro&&distV?distV:null}else if(!state.semCasais)row.distrito=null;
+  if(lugSel&&lugGeo&&!state.editing&&(row.place||'')===lugGeo.place&&(row.bairro||'')===lugGeo.bairro){row.lat=lugGeo.lat;row.lng=lugGeo.lng}
   const ed=state.editing?byId(state.editing):null;
   if(state.editing&&!ed){$('#anote').textContent='Esse rolê foi apagado.';return}
   if(ed){if((row.place||'')!==ed.place||(row.bairro||'')!==ed.bairro){row.lat=null;row.lng=null;gtried.delete(ed.id);gsave()}}
@@ -1686,9 +1693,59 @@ async function saveAdd(){
   if(!ed)state.view='lista';closeModal();toast(prom?'Promessa cumprida. Bora!':ed?'Rolê atualizado':'Rolê salvo');await load();
 }
 async function dadosTodos(){
-  const [r,a,p,c,lb,ga,go]=await Promise.all(['rolezinhos','avaliacoes','posts','comentarios','lembrancas','gastos','gostos'].map(t=>SB.from(t).select('*')));
-  if([r,a,p,c,lb,ga,go].some(x=>x.error))return null;
-  return {exportado_em:new Date().toISOString(),rolezinhos:r.data,avaliacoes:a.data,posts:p.data,comentarios:c.data,lembrancas:lb.data,gastos:ga.data,gostos:go.data};
+  const [r,a,p,c,lb,ga,go,ra,ca,li,cu]=await Promise.all(['rolezinhos','avaliacoes','posts','comentarios','lembrancas','gastos','gostos','radar','casas','livres','curtidas'].map(t=>SB.from(t).select('*')));
+  if([r,a,p,c,lb,ga,go,ra,ca,li,cu].some(x=>x.error))return null;
+  return {exportado_em:new Date().toISOString(),rolezinhos:r.data,avaliacoes:a.data,posts:p.data,comentarios:c.data,lembrancas:lb.data,gastos:ga.data,gostos:go.data,radar:ra.data,casas:ca.data,livres:li.data,curtidas:cu.data,app:'nossos-roles',pessoas:PEOPLE.filter(Boolean)};
+}
+// ---- trazer uma cópia: de outra versão do app, ou de uma cópia antiga. Entra só no casal de quem está logado
+async function zipLista(f){ // lê o índice do zip sem carregar tudo na memória
+  const fim=new DataView(await f.slice(Math.max(0,f.size-66000)).arrayBuffer());let e=-1;for(let i=fim.byteLength-22;i>=0;i--)if(fim.getUint32(i,true)===0x06054b50){e=i;break}if(e<0)throw new Error('zip');
+  const n=fim.getUint16(e+10,true),b=await f.slice(fim.getUint32(e+16,true),fim.getUint32(e+16,true)+fim.getUint32(e+12,true)).arrayBuffer(),d=new DataView(b),td=new TextDecoder(),o=[];let p=0;
+  for(let k=0;k<n;k++){if(p+46>b.byteLength||d.getUint32(p,true)!==0x02014b50)throw new Error('zip');
+    const m=d.getUint16(p+10,true),cs=d.getUint32(p+20,true),us=d.getUint32(p+24,true),nl=d.getUint16(p+28,true),lo=d.getUint32(p+42,true),nome=td.decode(new Uint8Array(b,p+46,nl));p+=46+nl+d.getUint16(p+30,true)+d.getUint16(p+32,true);
+    if((m===0||m===8)&&!/\/$/.test(nome))o.push({nome,tam:us,blob:async()=>{const h=new DataView(await f.slice(lo,lo+30).arrayBuffer()),a=lo+30+h.getUint16(26,true)+h.getUint16(28,true),r=f.slice(a,a+cs);return m===8?new Response(r.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob():r}})}
+  return o;
+}
+let tz=null,tzBusy=false;
+function openTrazer(){
+  tz=null;$('#modal').innerHTML='<div class="ov"><div class="sheet" id="trazer" role="dialog" aria-modal="true" aria-label="Trazer uma cópia"><div class="row" style="margin:0;justify-content:space-between"><h2>Trazer uma cópia</h2><button class="btn" data-action="close">Fechar</button></div><div class="note">Escolha o zip que saiu de <b>Baixar uma cópia de tudo</b>, deste app ou de outra versão dele. Se veio em partes, escolha todas juntas.</div><label class="field" for="t-file">Arquivo da cópia<input id="t-file" type="file" accept=".zip,.json" multiple></label><div id="t-res"></div><div class="note" id="t-note" role="status"></div></div></div>';
+}
+async function trazLer(fs){
+  const n=$('#t-note'),r=$('#t-res');if(!fs.length||tzBusy)return;n.textContent='Lendo…';r.innerHTML='';tz=null;
+  try{
+    let d=null;const arq={};
+    for(const f of fs){if(/\.json$/i.test(f.name)){d=JSON.parse(await f.text());continue}
+      for(const x of await zipLista(f)){if(/(^|\/)nossos-roles\.json$/.test(x.nome)){if(x.tam>2e7)throw new Error('grande');d=JSON.parse(await (await x.blob()).text())}else arq[x.nome]=x}}
+    if(!d||!Array.isArray(d.rolezinhos)){n.textContent='Não achei os dados nessa cópia. Se ela veio em partes, escolha também a primeira.';return}
+    const ls=['rolezinhos','avaliacoes','posts','comentarios','lembrancas','gastos','gostos','radar','casas','livres','curtidas'];ls.forEach(k=>{if(!Array.isArray(d[k]))d[k]=[]});
+    const de=[...new Set(ls.flatMap(k=>d[k].map(x=>x&&x.autor)).filter(x=>typeof x==='string'&&x).concat(Array.isArray(d.pessoas)?d.pessoas:[]))].slice(0,6),aqui=state.membros.map(m=>m.nome);
+    const precisa=[...new Set(d.posts.flatMap(p=>mediaOf(p).map(m=>m.path)).map(p=>'fotos|'+p).concat(d.lembrancas.map(x=>x.path).filter(Boolean).map(p=>'lembrancas|'+p)))].map(x=>{const i=x.indexOf('|');return {balde:x.slice(0,i),path:x.slice(i+1)}});
+    precisa.forEach(x=>{const nm=(d.arquivos||{})[x.path];x.z=nm&&arq[nm]});const sem=precisa.filter(x=>!x.z).length,mb=Math.round(precisa.reduce((t,x)=>t+(x.z?x.z.tam:0),0)/1048576),livre=state.uso?state.uso.mb_max-state.uso.mb:null;
+    tz={d,precisa,de};n.textContent='';
+    const li=(q,u,v)=>q?q+' '+(q===1?u:v):'',igual=x=>aqui.find(y=>norm(y)===norm(x))||'';
+    r.innerHTML='<div class="pitem" style="background:var(--c4);color:var(--chip-ink)"><b>Nesta cópia</b><span>'+([li(d.rolezinhos.length,'rolê','rolês'),li(d.posts.length,'post','posts'),li(d.lembrancas.length,'lembrança','lembranças'),li(d.gastos.length,'gasto','gastos'),li(precisa.length-sem,'arquivo','arquivos')+(mb?' ('+mb+' MB)':'')].filter(Boolean).join(', ')||'Nada')+'</span></div>'
+      +(sem?'<div class="note"><b>Faltam '+sem+' fotos ou vídeos.</b> Eles não vêm se você continuar. Confira se escolheu todas as partes.</div>':'')+(livre!=null&&mb>livre?'<div class="note"><b>Não cabe tudo:</b> há '+Math.max(0,livre)+' MB livres aqui.</div>':'')
+      +(de.length?'<h3 class="gh">Quem é quem</h3>'+de.map((x,i)=>'<label class="field" for="t-q'+i+'">'+esc(x)+' na cópia é<select id="t-q'+i+'"><option value="">Não está aqui</option>'+aqui.map(y=>'<option'+(y===igual(x)?' selected':'')+'>'+esc(y)+'</option>').join('')+'</select></label>').join('')+(aqui.length<2?'<div class="note">Chame seu par antes de trazer, para as notas dele ou dela virem também.</div>':''):'')
+      +'<div class="note">Tudo entra no espaço de <b>'+aqui.map(esc).join(' e ')+'</b>. O que já existe aqui não muda, e trazer duas vezes não duplica.</div><button class="btn primary" data-action="trazvai" style="justify-content:center;padding:12px;width:100%">Trazer para cá</button>';
+  }catch(e){n.textContent='Não consegui ler esse arquivo. Escolha o zip do jeito que foi baixado.'}
+}
+async function trazVai(){
+  if(!tz||tzBusy)return;const n=$('#t-note'),nomes={},us=[];for(let i=0;i<tz.de.length;i++){const v=$('#t-q'+i).value;if(v){if(us.includes(v)){n.textContent='Cada nome da cópia precisa ser de uma pessoa diferente.';return}us.push(v);nomes[tz.de[i]]=v}}
+  tzBusy=true;const quem=state.session.user.id,diz=t=>{const e=$('#t-note');if(e)e.textContent=t};
+  try{
+    const novo={};let falha=0,k=0;const l=tz.precisa.filter(x=>x.z);
+    for(const x of l){diz('Enviando '+(++k)+' de '+l.length+'. Deixe o app aberto.');
+      const ext=((x.path.match(/\.([a-z0-9]{2,5})$/i)||[])[1]||'bin').toLowerCase(),tipo={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',gif:'image/gif',mp4:'video/mp4',mov:'video/quicktime',webm:x.balde==='lembrancas'?'audio/webm':'video/webm',m4v:'video/mp4',m4a:'audio/mp4',weba:'audio/webm',ogg:'audio/ogg',mp3:'audio/mpeg',aac:'audio/aac'}[ext]||'application/octet-stream',p=quem+'/imp-'+x.path.split('/').pop().replace(/[^A-Za-z0-9._-]/g,'').slice(-80);
+      if(!state.session||state.session.user.id!==quem)throw new Error('conta'); // trocou de conta no meio: para tudo
+      const b=new Blob([await x.z.blob()],{type:tipo}),{error}=await SB.storage.from(x.balde).upload(p,b,{contentType:tipo});
+      if(error&&!/exist|duplicate/i.test(error.message||''))falha++;else novo[x.balde+'|'+x.path]=p}
+    diz('Guardando…');const d=Object.assign({},tz.d);delete d.arquivos;
+    d.posts=d.posts.map(p=>{const m=mediaOf(p).map(x=>({path:novo['fotos|'+x.path],rolezinho_id:x.role||null})).filter(x=>x.path);return m.length?Object.assign({},p,{path:m[0].path,midias:m}):null}).filter(Boolean);
+    d.lembrancas=d.lembrancas.map(x=>!x.path?x:novo['lembrancas|'+x.path]?Object.assign({},x,{path:novo['lembrancas|'+x.path]}):x.texto?Object.assign({},x,{path:null,midia:null}):null).filter(Boolean);
+    if(!state.session||state.session.user.id!==quem)throw new Error('conta');
+    const {data,error}=await SB.rpc('trazer_copia',{d,nomes});if(error)throw error;
+    tz=null;await load();const e=$('#t-res');if(e)e.innerHTML='<div class="pitem" style="background:var(--c4);color:var(--chip-ink)"><b>Pronto, veio tudo para cá!</b><span>'+data.roles+' rolês, '+data.notas+' notas, '+data.posts+' posts, '+data.lembrancas+' lembranças e '+data.gastos+' gastos novos.</span></div>'+(falha?'<div class="note"><b>'+falha+(falha===1?' arquivo não veio':' arquivos não vieram')+'</b>, por falta de espaço ou de internet. Pode trazer de novo: só entra o que falta.</div>':'')+'<button class="btn primary" data-action="close" style="justify-content:center;padding:12px;width:100%">Ver o caderno</button>';diz('');
+  }catch(e){diz(e.message==='conta'?'A conta mudou no meio do caminho, então parei.':'Não consegui trazer: '+(e.message||'tente de novo'))}finally{tzBusy=false}
 }
 async function exportData(){
   const d=await dadosTodos();if(!d){toast('Não consegui exportar.');return}
@@ -1716,7 +1773,7 @@ async function baixaFotos(){
     const bota=(balde,path,pasta,quando,txt)=>{const ext=(path.match(/\.([a-z0-9]{2,5})$/i)||['','bin'])[1].toLowerCase(),base=pasta+'/'+iso(new Date(quando))+(limpo(txt)?' '+limpo(txt):'');let n=base+'.'+ext,i=2;while(ja.has(n))n=base+' ('+(i++)+').'+ext;ja.add(n);l.push({balde,path,nome:n,quando})};
     d.posts.forEach(p=>mediaOf(p).forEach(m=>m.path&&bota('fotos',m.path,'Feed',p.created_at,p.legenda)));
     d.lembrancas.forEach(x=>x.path&&bota('lembrancas',x.path,'Mural',x.created_at,x.texto));
-    if(!l.length){diz('Ainda não há fotos nem vídeos para baixar.');return}
+    d.arquivos=Object.fromEntries(l.map(f=>[f.path,f.nome]));
     const solta=z=>{const u=URL.createObjectURL(z.fecha()),nome='nossos-roles-fotos-'+iso(new Date())+(fotosUrls.length?'-parte-'+(fotosUrls.length+1):'')+'.zip';fotosUrls.push({u,nome});const a=document.createElement('a');a.href=u;a.download=nome;document.body.appendChild(a);a.click();a.remove()};
     let z=zipNovo(),falta=0;await z.poe('nossos-roles.json',new Blob([JSON.stringify(d,null,2)]));
     for(let i=0;i<l.length;i++){diz('Baixando '+(i+1)+' de '+l.length+'. Deixe o app aberto.');const f=l[i];let b=null;
@@ -1724,7 +1781,7 @@ async function baixaFotos(){
       if(!b){falta++;continue}
       if(z.n&&z.tam+b.size>PARTE){solta(z);z=zipNovo()}await z.poe(f.nome,b,f.quando)}
     if(z.n)solta(z);
-    const ok=l.length-falta;diz((ok===1?'1 arquivo':ok+' arquivos')+' na cópia.'+(falta?' Atenção: '+falta+(falta===1?' não veio':' não vieram')+'. Tente de novo com internet melhor.':'')+(state.tranc&&state.tranc.length?' Cápsulas trancadas ficam de fora até a data.':'')+' Se o download não começou, toque abaixo.');
+    const ok=l.length-falta;diz((ok===1?'1 arquivo':ok+' arquivos')+' na cópia, com os textos.'+(falta?' Atenção: '+falta+(falta===1?' não veio':' não vieram')+'. Tente de novo com internet melhor.':'')+(state.tranc&&state.tranc.length?' Cápsulas trancadas e surpresas ficam de fora.':'')+' Se o download não começou, toque abaixo.');
     const e=$('#fres');if(e)e.innerHTML=fotosUrls.map((x,i)=>'<a class="btn" href="'+x.u+'" download="'+x.nome+'">Salvar'+(fotosUrls.length>1?' parte '+(i+1):' arquivo')+'</a>').join('');
   }catch(e){diz('Não consegui terminar a cópia. Tente de novo.')}finally{fotosBusy=false}
 }
@@ -1828,7 +1885,8 @@ const AREAS=[["Pirituba",0,"~wAxw@?ABE@A@C@?D?DB?@HFAH?@LD@?@@@?B?@@@?@?JB@?@?B@
 const dentro=(la,ln,a)=>a.r.some(p=>{let d=false;for(let i=0,j=p.length-1;i<p.length;j=i++)if((p[i][0]>la)!==(p[j][0]>la)&&ln<(p[j][1]-p[i][1])*(la-p[i][0])/(p[j][0]-p[i][0])+p[i][1])d=!d;return d});
 const AREAN=Object.fromEntries(AREAS.map(a=>[norm(a.n),a]));
 function areaDe(i){
-  // vale primeiro o bairro que a pessoa escreveu, depois a posição no mapa
+  // vale primeiro o que a pessoa confirmou, depois o bairro que escreveu e a posição no mapa
+  if(i.distrito&&AREAN[norm(i.distrito)])return AREAN[norm(i.distrito)];
   const b=norm(i.bairro);if(AREAN[b])return AREAN[b];
   if(i.geo){const a=AREAS.find(a=>dentro(i.lat,i.lng,a));if(a)return a}
   if(!b)return null;
@@ -1840,7 +1898,7 @@ const segMapa=()=>'<div class="seg" role="group" aria-label="Tipo de mapa" style
 function luzHTML(){
   if(!state.loaded)return segMapa()+'<div class="empty">Carregando…</div>';
   const {on,quase,sem}=luzes(),n=Object.keys(on),d=n.filter(x=>!AREAN[norm(x)].cid).length,c=n.length-d,prox=Object.keys(quase).filter(x=>!on[x]);
-  return segMapa()+'<div style="margin-bottom:10px"><h2 style="font-size:1.3rem">'+(n.length?d+' de 96 bairros acesos':'A cidade está apagada')+'</h2><div class="note">'+(n.length?(c?'E '+c+(c===1?' cidade vizinha acesa. ':' cidades vizinhas acesas. '):''):'O primeiro rolê que vocês marcarem como Já fui acende a primeira luz. ')+'Cada rolê no mesmo lugar deixa a luz mais forte.</div></div><div class="mapwrap"><div id="luz" role="region" aria-label="Mapa das luzes"></div></div>'
+  return segMapa()+'<div style="margin-bottom:10px"><h2 style="font-size:1.3rem">'+(n.length?d+' de 96 distritos acesos':'A cidade está apagada')+'</h2><div class="note">'+(n.length?(c?'E '+c+(c===1?' cidade vizinha acesa. ':' cidades vizinhas acesas. '):''):'O primeiro rolê que vocês marcarem como Já fui acende a primeira luz. ')+'Cada rolê no mesmo lugar deixa a luz mais forte.</div></div><div class="mapwrap"><div id="luz" role="region" aria-label="Mapa das luzes"></div></div>'
   +(n.length?'<div class="row" style="margin-top:12px">'+n.sort().map(x=>'<button class="chip" data-action="luzver" data-v="'+esc(x)+'"><span class="dot" style="background:#FFD76A"></span>'+esc(x)+(on[x].length>1?' '+on[x].length:'')+'</button>').join('')+'</div>':'')
   +(prox.length?'<p class="note" style="margin-top:10px">Quase acendendo: '+prox.sort().map(esc).join(', ')+'. Vocês já têm rolê salvo por lá.</p>':'')
   +(sem.length?'<p class="note">Sem bairro para acender: '+sem.map(i=>esc(i.name)).join(', ')+'. Edite o rolê e coloque o bairro.</p>':'');
@@ -2540,10 +2598,10 @@ function openConta(){
   const c=state.casal,eu=state.eu,ad=eu&&eu.admin,h=(t,x)=>'<h3 style="font-size:1.05rem">'+t+'</h3>'+x,tf=eu&&'foto' in eu,b=(a,i,t)=>'<button class="btn" data-action="'+a+'">'+ic(i)+t+'</button>';
   $('#modal').innerHTML='<div class="ov" data-action="closeov"><div class="sheet" id="contas" role="dialog" aria-modal="true" aria-label="Perfil"><div class="row" style="margin:0;justify-content:space-between"><h2>Perfil</h2><button class="btn" data-action="close">Fechar</button></div>'
   +'<div class="perfil">'+rosto(state.who)+'<div style="min-width:0"><b style="font-size:1.1rem">'+esc(apel(state.who))+'</b>'+(apel(state.who)!==state.who?' <span class="note">'+esc(state.who)+'</span>':'')+'<div class="note" style="overflow-wrap:anywhere">'+esc((state.session.user||{}).email||'')+'</div>'+(tf?'<div class="acts" style="margin:6px 0 0"><button class="btn" data-action="apelver">'+(eu.apelido?'Mudar apelido':'Pôr apelido')+'</button><button class="btn" data-action="fotoperfil">'+ic('cam')+(eu.foto?'Trocar foto':'Colocar foto')+'</button>'+(eu.foto?'<button class="linkb" data-action="fototira">Tirar</button>':'')+'</div><input id="pf-file" type="file" accept="image/*" hidden><div id="apelbox" hidden><label class="field" for="pf-apel">Apelido<input id="pf-apel" type="text" maxlength="20" value="'+esc(eu.apelido||'')+'" placeholder="Como você quer aparecer"></label><button class="btn primary" data-action="apelsalva" style="margin-top:6px">Salvar apelido</button></div><div class="note" id="pfnote" role="status"></div>':'')+'</div></div>'
-  +h('Configurações','<div class="acts" style="margin:0">'+b('theme','star','Tema')+(state.avOk?b('avver','bell','Avisos'):'')+(state.gosErr||state.semCasais?'':b('gosto','heart','Nossos gostos'))+(state.agErr||state.semCasais?'':b('agfolha','cal','Agendas'))+(tf?(c&&c.protegido?b('caixa','mail','Caixa de entrada'+(state.recados.some(r=>!r.lido)?' ('+state.recados.filter(r=>!r.lido).length+')':'')):'')+b('recado','heart','Dar um feedback')+b('faca','gift','Faça a sua versão'):'')+'</div>')
+  +h('Configurações','<div class="acts" style="margin:0">'+b('theme','star','Tema')+(state.avOk?b('avver','bell','Avisos'):'')+(state.gosErr||state.semCasais?'':b('gosto','heart','Nossos gostos'))+(state.agErr||state.semCasais?'':b('agfolha','cal','Agendas'))+(tf?(c&&c.protegido?b('caixa','mail','Caixa de entrada'+(state.recados.some(r=>!r.lido)?' ('+state.recados.filter(r=>!r.lido).length+')':'')):'')+b('recado','heart','Dar um feedback')+b('faca','gift','Faça a sua versão')+b('boas','heart','Como o app funciona'):'')+'</div>')
   +(state.semCasais?'':h('Vocês','<div class="pitem"><b>'+(state.so?esc(apel(state.who)):esc(apel(P1))+' e '+esc(apel(P2)))+'</b><span class="note">'+(state.so?'Falta o seu par':'Só vocês dois veem este espaço')+'</span></div>'+(state.so?'<button class="btn primary" data-action="convgera" data-v="par" style="align-self:flex-start">'+ic('heart')+'Chamar meu par</button>'+vincForm():''))
-  +(ad||c&&c.protegido?h('Outros casais','<div class="note">Cria um espaço novo, separado do de vocês. Você não vê o que tem nele pelo app.</div><button class="btn" data-action="convgera" data-v="casal" style="align-self:flex-start">'+ic('plus')+'Convidar outro casal</button>'+(ad&&!EMAILOK?'<details><summary class="note">Alguém esqueceu a senha?</summary><div style="display:flex;flex-direction:column;gap:10px;margin-top:8px"><label class="field" for="s-mail">E-mail da conta dessa pessoa<input id="s-mail" type="email" inputmode="email" autocomplete="off"></label><button class="btn" data-action="senhagera" style="align-self:flex-start">Gerar código</button><div class="note" id="snote" role="status"></div><div id="senhares"></div></div></details>':'')):c?h('Outros casais','<button class="btn" disabled style="align-self:flex-start;opacity:.55;cursor:default">'+ic('plus')+'Convidar outro casal</button><div class="note">Em breve.</div>'):'')+'<div id="convres"></div>')
-  +h('Seus dados','<div class="acts" style="margin:0"><button class="btn" data-action="export">Exportar dados</button><button class="btn" data-action="baixafotos">Baixar fotos e vídeos</button></div><div class="note" id="fnote" role="status"></div><div class="acts" id="fres" style="margin:0"></div>'+(c&&!c.protegido?'<details><summary class="note">Sobre os dados e como apagar</summary><div style="display:flex;flex-direction:column;gap:10px;margin-top:8px"><div>'+PRIVA+'</div>'+(c.apagar_em?'':'<button class="btn" data-action="apagapede" style="align-self:flex-start">Apagar tudo</button>')+'</div></details>':''))
+  +(ad||c&&c.protegido?h('Outros casais','<div class="note">Cria um espaço novo, separado do de vocês. Você não vê o que tem nele pelo app.</div><label class="field" for="cv-para">Para quem é o convite?<input id="cv-para" type="text" maxlength="60" placeholder="Só vocês veem este nome"></label><div class="acts" style="margin:0"><button class="btn" data-action="convgera" data-v="casal">'+ic('plus')+'Convidar outro casal</button>'+(DEMO?'':'<button class="btn" data-action="casais">Ver casais</button>')+'</div>'+(ad&&!EMAILOK?'<details><summary class="note">Alguém esqueceu a senha?</summary><div style="display:flex;flex-direction:column;gap:10px;margin-top:8px"><label class="field" for="s-mail">E-mail da conta dessa pessoa<input id="s-mail" type="email" inputmode="email" autocomplete="off"></label><button class="btn" data-action="senhagera" style="align-self:flex-start">Gerar código</button><div class="note" id="snote" role="status"></div><div id="senhares"></div></div></details>':'')):c?h('Outros casais','<button class="btn" disabled style="align-self:flex-start;opacity:.55;cursor:default">'+ic('plus')+'Convidar outro casal</button><div class="note">Em breve.</div>'):'')+'<div id="convres"></div>')
+  +h('Seus dados',usoBarras()+'<div class="acts" style="margin:0"><button class="btn" data-action="export">Exportar dados</button><button class="btn" data-action="baixafotos">Baixar uma cópia de tudo</button>'+(DEMO||state.semCasais?'':'<button class="btn" data-action="trazer">Trazer uma cópia</button>')+'</div><div class="note" id="fnote" role="status"></div><div class="acts" id="fres" style="margin:0"></div>'+(c&&!c.protegido?'<details><summary class="note">Sobre os dados e como apagar</summary><div style="display:flex;flex-direction:column;gap:10px;margin-top:8px"><div>'+PRIVA+'</div>'+(c.apagar_em?'':'<button class="btn" data-action="apagapede" style="align-self:flex-start">Apagar tudo</button>')+'</div></details>':''))
   +'<a class="note" href="termos.html" target="_blank" rel="noopener">Termos de uso e privacidade</a><button class="btn" data-action="logout" style="justify-content:center">Sair deste aparelho</button><div class="note" id="cnote" role="status"></div></div></div>';
 }
 async function apelSalva(){
@@ -2552,10 +2610,23 @@ async function apelSalva(){
   await achaCasal(state.session.user);caixa();render();openConta();toast(x?'Apelido salvo':'Apelido tirado');
 }
 // ---------- recados para quem faz o app
+// ---------- quanto já usaram. Perto do fim, o app avisa e mostra o caminho da versão própria
+const DIY='faca-o-seu.html';
+async function puxaUso(){if(state.semCasais||DEMO)return;const {data,error}=await SB.rpc('meu_uso');if(error||!data)return;const a=JSON.stringify(state.uso);state.uso=data;if(a!==JSON.stringify(data)&&state.view==='lista'&&!$('#modal').innerHTML&&usoAviso())render()}
+const usoChave=k=>'nr-uso-'+k+'-'+iso(today).slice(0,7);
+function usoAviso(){
+  const u=state.uso;if(!u)return '';const k=[u.mb_pct>=85&&'esp',u.ler_pct>=85&&'ler'].filter(Boolean).filter(x=>{try{return !LS.getItem(usoChave(x))}catch(e){return true}});if(!k.length)return '';
+  const q=k.length>1?'O espaço e as leituras de link':k[0]==='esp'?'O espaço para fotos e vídeos':'As leituras de link deste mês',pl=k.length>1||k[0]==='ler';
+  return '<div class="demo"><b>'+q+(pl?' estão':' está')+' chegando ao fim.</b> Que tal montar a sua própria versão do app, com tudo só para vocês? É de graça, tem passo a passo, e dá para levar tudo o que vocês já guardaram: baixe uma cópia em Perfil e traga para a versão nova.'+(k.includes('esp')?' Para liberar espaço agora, apague vídeos antigos.':' As leituras voltam no começo do mês.')+'<div class="acts"><a class="btn primary" target="_blank" rel="noopener" href="'+DIY+'">Fazer a minha versão</a><button class="btn" data-action="usonao" data-v="'+k.join()+'">Agora não</button></div></div>';
+}
+function usoBarras(){
+  const u=state.uso;if(!u)return '';const b=(t,p,x)=>'<div><div class="row" style="margin:0;justify-content:space-between"><span class="note">'+t+'</span><span class="note">'+x+'</span></div><div class="uso" role="progressbar" aria-label="'+t+'" aria-valuenow="'+Math.min(100,p)+'" aria-valuemin="0" aria-valuemax="100"><i style="width:'+Math.min(100,Math.max(p,1))+'%"></i></div></div>';
+  return b('Fotos e vídeos',u.mb_pct,u.mb+' de '+u.mb_max+' MB')+b('Leituras de link neste mês',u.ler_pct,u.ler+' de '+u.ler_max);
+}
 async function puxaRecados(){if(!state.casal||!state.casal.protegido)return;const {data,error}=await SB.rpc('recados_ver');if(error)return;const a=state.recados.filter(r=>!r.lido).length;state.recados=data||[];if(a!==state.recados.filter(r=>!r.lido).length)caixa()}
-const RTIPO={ideia:'Ideia',problema:'Problema',elogio:'Elogio',melhoria:'Melhoria na versão própria'};let recT='ideia',recBusy=false;
+const RTIPO={ideia:'Ideia',problema:'Problema',elogio:'Elogio',melhoria:'Melhoria na versão própria',chegada:'Gente nova'};let recT='ideia',recBusy=false;
 function openRecado(){
-  recT='ideia';$('#modal').innerHTML='<div class="ov" data-action="closeov"><div class="sheet" role="dialog" aria-modal="true" aria-label="Feedback"><div class="row" style="margin:0;justify-content:space-between"><h2>Dar um feedback</h2><button class="btn" data-action="close">Fechar</button></div><div class="note">Conte o que travou, o que faltou ou o que você amou. Vai com o seu nome para quem faz o app.</div><div class="chips">'+Object.keys(RTIPO).filter(k=>k!=='melhoria').map(k=>'<button class="chip" data-action="rectipo" data-v="'+k+'" aria-pressed="'+(k===recT)+'">'+RTIPO[k]+'</button>').join('')+'</div><label class="field" for="rec-x">Seu recado<textarea id="rec-x" rows="5" maxlength="1000"></textarea></label><button class="btn primary" data-action="recmanda" style="justify-content:center;padding:12px">Enviar</button><div class="note" id="recnote" role="status"></div></div></div>';
+  recT='ideia';$('#modal').innerHTML='<div class="ov" data-action="closeov"><div class="sheet" role="dialog" aria-modal="true" aria-label="Feedback"><div class="row" style="margin:0;justify-content:space-between"><h2>Dar um feedback</h2><button class="btn" data-action="close">Fechar</button></div><div class="note">Conte o que travou, o que faltou ou o que você amou. Vai com o seu nome para quem faz o app.</div><div class="chips">'+Object.keys(RTIPO).filter(k=>k!=='melhoria'&&k!=='chegada').map(k=>'<button class="chip" data-action="rectipo" data-v="'+k+'" aria-pressed="'+(k===recT)+'">'+RTIPO[k]+'</button>').join('')+'</div><label class="field" for="rec-x">Seu recado<textarea id="rec-x" rows="5" maxlength="1000"></textarea></label><button class="btn primary" data-action="recmanda" style="justify-content:center;padding:12px">Enviar</button><div class="note" id="recnote" role="status"></div></div></div>';
 }
 async function recManda(){
   if(recBusy)return;const n=$('#recnote'),x=val('#rec-x');if(!x){n.textContent='Escreva alguma coisa antes de enviar.';return}
@@ -2572,7 +2643,7 @@ function openFaca(){
   +'<h3 class="gh">Não esqueça de compartilhar com Henrique e Verônica as melhorias que pensou para a sua versão do aplicativo!</h3><label class="field" for="rec-x">O que você mudou, ou quer mudar?<textarea id="rec-x" rows="4" maxlength="1000" placeholder="Pode colar o link da sua versão"></textarea></label><button class="btn primary" data-action="recmanda" style="justify-content:center;padding:12px">Enviar</button><div class="note" id="recnote" role="status"></div></div></div>';
 }
 function openCaixa(){
-  const l=state.recados;$('#modal').innerHTML='<div class="ov" data-action="closeov"><div class="sheet" id="caixa" role="dialog" aria-modal="true" aria-label="Caixa de entrada"><div class="row" style="margin:0;justify-content:space-between"><h2>Caixa de entrada</h2><button class="btn" data-action="close">Fechar</button></div>'+(l.length?l.map(r=>'<div class="pitem"><b>'+(r.lido?'':'<i class="novo">novo</i> ')+RTIPO[r.tipo]+' de '+esc(r.autor)+'</b><span style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(r.texto)+'</span><span class="note">'+esc(new Date(r.criado_em).toLocaleString('pt-BR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+(r.contexto?' · '+r.contexto:''))+'</span><div class="acts" style="margin:0"><button class="btn" data-action="recmuda" data-id="'+r.id+'" data-v="'+(r.lido?'novo':'lido')+'">'+(r.lido?'Marcar como novo':'Marcar como lido')+'</button><button class="btn" data-action="recmuda" data-id="'+r.id+'" data-v="apagar">Apagar</button></div></div>').join(''):'<div class="empty">Nenhum recado ainda.</div>')+'</div></div>';
+  const l=state.recados;$('#modal').innerHTML='<div class="ov" data-action="closeov"><div class="sheet" id="caixa" role="dialog" aria-modal="true" aria-label="Caixa de entrada"><div class="row" style="margin:0;justify-content:space-between"><h2>Caixa de entrada</h2><button class="btn" data-action="close">Fechar</button></div>'+(l.length?l.map(r=>'<div class="pitem"><b>'+(r.lido?'':'<i class="novo">novo</i> ')+(RTIPO[r.tipo]||'Recado')+(r.tipo==='chegada'?'':' de '+esc(r.autor))+'</b><span style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(r.texto)+'</span><span class="note">'+esc(new Date(r.criado_em).toLocaleString('pt-BR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+(r.contexto?' · '+r.contexto:''))+'</span><div class="acts" style="margin:0">'+(r.tipo==='chegada'?'<button class="btn" data-action="casais">Ver casais</button>':'')+'<button class="btn" data-action="recmuda" data-id="'+r.id+'" data-v="'+(r.lido?'novo':'lido')+'">'+(r.lido?'Marcar como novo':'Marcar como lido')+'</button><button class="btn" data-action="recmuda" data-id="'+r.id+'" data-v="apagar">Apagar</button></div></div>').join(''):'<div class="empty">Nenhum recado ainda.</div>')+'</div></div>';
 }
 async function recMuda(id,v,btn){
   if(v==='apagar'&&!btn.dataset.ok){btn.dataset.ok=1;btn.textContent='Apagar mesmo?';return}
@@ -2591,8 +2662,31 @@ async function fotoGrava(p){
   if(velha)await SB.storage.from('fotos').remove([velha]);
   await achaCasal(state.session.user);caixa();render();openConta();toast(p?'Foto salva':'Foto tirada');
 }
+function openBoas(){
+  const li=(i,t,x)=>'<div class="pitem" style="flex-direction:row;align-items:flex-start;gap:10px">'+ic(i)+'<div><b>'+t+'</b><div class="note">'+x+'</div></div></div>';
+  $('#modal').innerHTML='<div class="ov" data-action="closeov"><div class="sheet" id="boas" role="dialog" aria-modal="true" aria-label="Boas-vindas"><div class="row" style="margin:0;justify-content:space-between"><h2>Boas-vindas, '+esc(apel(state.who))+'!</h2><button class="btn" data-action="close">Fechar</button></div>'
+  +'<div>Este é o caderno de rolês de vocês dois. Só vocês veem o que guardarem aqui.</div>'
+  +li('list','Lista','Tudo que vocês querem fazer, já combinaram ou já foram.')+li('compass','Descobrir','Sugestões de rolês. Quanto mais vocês usam, mais ele acerta.')+li('cam','Feed e Mural','Fotos, vídeos, promessas e cápsulas que só abrem no dia.')+li('cal','Agenda e Mapa','Marque os dias livres e veja a cidade acender.')+li('gift','Presente roxo','Prepare uma surpresa sem a outra pessoa descobrir.')
+  +'<div class="note">Ficou na dúvida? Toque no <b>?</b> de cada tela. Em Perfil dá para mandar um feedback.</div>'
+  +(state.so?'<button class="btn primary" data-action="conta" style="justify-content:center;padding:12px">Chamar meu par</button>':'')+(state.gosErr||meuGosto()?'':'<button class="btn'+(state.so?'':' primary')+'" data-action="gosto" style="justify-content:center;padding:12px">Contar o que eu curto</button>')+'<button class="btn" data-action="close" style="justify-content:center;padding:12px">Começar a usar</button></div></div>';
+}
+// ---------- quem entra no app. Só o primeiro casal vê: nomes, parte do e-mail e quando entrou, nunca o conteúdo
+async function openCasais(){
+  const {data,error}=await SB.rpc('casais_ver');if(error||!data){toast('Não consegui carregar os casais.');return}
+  const b=(id,v,t)=>'<button class="btn" data-action="casalmuda" data-id="'+id+'" data-v="'+v+'">'+t+'</button>',q=x=>fmtDate(iso(new Date(x)));
+  $('#modal').innerHTML='<div class="ov" data-action="closeov"><div class="sheet" id="casais" role="dialog" aria-modal="true" aria-label="Casais"><div class="row" style="margin:0;justify-content:space-between"><h2>Casais no app</h2><button class="btn" data-action="close">Fechar</button></div>'
+  +(data.casais.length?data.casais.map(c=>'<div class="pitem"'+(c.bloqueado?' style="border-style:dashed"':'')+'><b>'+(c.gente||[]).map(g=>esc(g.nome)).join(' e ')+(c.bloqueado?' · bloqueado':'')+'</b><span class="note">'+(c.gente||[]).map(g=>esc(g.email)).join(', ')+'<br>Desde '+q(c.desde)+(c.para?' · convite para '+esc(c.para):'')+((c.gente||[]).length<2?' · sem par':'')+(c.apagar_em?'<br>Será apagado em '+q(c.apagar_em):'')+'</span><div class="acts" style="margin:0">'+(c.bloqueado?b(c.id,'liberar','Desbloquear')+(c.apagar_em?b(c.id,'desistir','Não apagar mais'):b(c.id,'apagar','Apagar em 7 dias')):b(c.id,'bloquear','Bloquear'))+'</div></div>').join(''):'<div class="empty">Nenhum outro casal entrou ainda.</div>')
+  +(data.convites.length?'<h3 class="gh">Convites em aberto</h3>'+data.convites.map(c=>'<div class="pitem"><b>'+(c.para?'Para '+esc(c.para):'Sem nome')+'</b><span class="note">Criado por '+esc(c.de||'')+' · vale até '+q(c.expira)+'</span><div class="acts" style="margin:0">'+b(c.codigo,'cancelar','Cancelar convite')+'</div></div>').join(''):'')
+  +'<div class="note">Quem é bloqueado perde o acesso na hora, e nada é apagado até vocês mandarem.</div></div></div>';
+}
+const CPERG={bloquear:'Bloquear os dois?',apagar:'Apagar tudo em 7 dias?',cancelar:'Cancelar mesmo?'};
+async function casalMuda(id,v,btn){
+  if(CPERG[v]&&!btn.dataset.ok){btn.dataset.ok=1;btn.textContent=CPERG[v];return}
+  const {data,error}=v==='cancelar'?await SB.rpc('convite_cancelar',{cod:id}):await SB.rpc('casal_mudar',{qual:id,acao:v});
+  toast(error||!data?'Não deu certo. Atualizei a lista.':{bloquear:'Casal bloqueado',liberar:'Casal desbloqueado',apagar:'Será apagado em 7 dias',desistir:'Não será mais apagado',cancelar:'Convite cancelado'}[v]);openCasais();
+}
 async function convGera(t){
-  const n=$('#cnote');n.textContent='Criando o convite…';const {data,error}=await SB.rpc('criar_convite',{t});if(error||!data){n.textContent='Não consegui: '+((error&&error.message)||'tente de novo');return}
+  const n=$('#cnote'),nota=t==='casal'?val('#cv-para'):'';n.textContent='Criando o convite…';const {data,error}=await SB.rpc('criar_convite',nota?{t,nota}:{t});if(error||!data){n.textContent='Não consegui: '+((error&&error.message)||'tente de novo');return}
   n.textContent='';const url=location.origin+location.pathname+'#convite='+data,tx=t==='par'?'Vem comigo pro Nossos Rolês, o nosso caderno de rolês: ':'Um convite para vocês dois usarem o Nossos Rolês: ';
   $('#convres').innerHTML='<div class="pitem" style="background:var(--c2);color:var(--chip-ink)"><b style="font-size:1.3rem;letter-spacing:.08em">'+data.replace(/(.{4})(?=.)/g,'$1 ')+'</b><span>'+(DEMO?'Na demonstração, este convite é só um exemplo.':'Vale 7 dias e para uma pessoa só. Mande apenas para quem você conhece.')+'</span><div class="acts" style="margin:0"><button class="btn" data-action="convmanda" data-v="'+esc(tx+url)+'">Mandar convite</button></div></div>';
 }
@@ -2679,7 +2773,7 @@ function render(){
   destroyMap();renderNav();presente();const v=state.view;let h='';{const k=ajTab(),e=$('#ajtab');if(e&&e.dataset.k!==k){e.dataset.k=k;e.innerHTML=AJ[k]?ajBt(k):''}}
   if(v==='mural')h=muralHTML();
   else if(v==='mapa'&&state.mapa==='luz')h=luzHTML();
-  else if(v==='lista'||v==='mapa'){h=(v==='mapa'?segMapa():'')+homeBanner()+(v==='lista'?avisoCasal()+gostoAviso(true)+avisoInst()+avisoAv()+avisoRetro()+nesteDiaHTML()+avisoLem()+avisoLivre()+remindersHTML():'')+filterHTML()+'<div id="results"></div>'+(v==='lista'?'<div class="row" style="margin-top:18px"><button class="btn" data-action="imp">Importar do Maps</button><button class="btn" data-action="export">Exportar dados</button></div>':'')}
+  else if(v==='lista'||v==='mapa'){h=(v==='mapa'?segMapa():'')+homeBanner()+(v==='lista'?avisoCasal()+usoAviso()+gostoAviso(true)+avisoInst()+avisoAv()+avisoRetro()+nesteDiaHTML()+avisoLem()+avisoLivre()+remindersHTML():'')+filterHTML()+'<div id="results"></div>'+(v==='lista'?'<div class="row" style="margin-top:18px"><button class="btn" data-action="imp">Importar do Maps</button><button class="btn" data-action="export">Exportar dados</button></div>':'')}
   else if(v==='feed')h=feedHTML();else if(v==='agenda')h=agendaHTML();else if(v==='descobrir')h=descobrirHTML();else if(v==='gastos')h=gastosHTML();else h=abasHTML()+sorteioHTML();
   $('#main').innerHTML=h;
   if(v==='mapa'&&state.mapa==='luz')drawLuz();else if(v==='lista'||v==='mapa'){mlabel();renderResults()}
@@ -2687,7 +2781,7 @@ function render(){
 function renderResults(){
   const el=$('#results');if(!el)return;if(!state.loaded){el.innerHTML='<div class="empty">Carregando os rolês…</div>';return}const v=state.view,list=state.items.filter(pass);
   const c=$('#count');if(c)c.textContent=list.length+(list.length===1?' rolê':' rolês');
-  if(v==='lista')el.innerHTML=list.length?'<div class="list">'+list.map(cardHTML).join('')+'</div>':'<div class="empty">Nenhum rolê com esses filtros. Aumente a distância ou limpe os filtros.</div>';
+  if(v==='lista')el.innerHTML=list.length?'<div class="list">'+list.map(cardHTML).join('')+'</div>':(state.loaded&&!state.items.length?'<div class="empty">O caderno está em branco. Toque no + e guarde o primeiro rolê.</div>':'<div class="empty">Nenhum rolê com esses filtros. Aumente a distância ou limpe os filtros.</div>');
   else if(v==='mapa'){if(!(LM&&$('#lmap')))el.innerHTML=mapHTML();drawMap(list)}
 }
 
@@ -2711,7 +2805,7 @@ function openDetail(id){
   }
   const pt=pertoHTML(i);if(pt)h+='<div class="rate" id="perto">'+pt+'</div>';
   const ph=photosOf(i.id);
-  h+='<div class="rate">'+(ph.length?'<div class="strip">'+ph.map(m=>mediaTag(m.path)).join('')+'</div>':'')+'<div class="acts" style="margin:0"><button class="btn" data-action="edit">Editar</button><button class="btn" data-action="postrole" data-id="'+i.id+'">'+ic('cam')+'Postar foto</button>'+(i.status==='quero'&&!state.surpErr?'<button class="btn" data-action="surprole" data-id="'+i.id+'">'+ic('mail')+'Fazer surpresa com esse</button>':'')+'<button class="btn" data-action="del">'+(state.confirmDel===i.id?'Confirmar: apagar para os dois':'Apagar rolê')+'</button></div></div></div></div>';
+  h+='<div class="rate">'+(ph.length?'<div class="strip">'+ph.map(m=>mediaTag(m.path)).join('')+'</div>':'')+'<div class="acts" style="margin:0">'+(i.status==='fui'?'<button class="btn primary" data-action="denovorole">Ir de novo</button>':'')+'<button class="btn" data-action="edit">Editar</button><button class="btn" data-action="postrole" data-id="'+i.id+'">'+ic('cam')+'Postar foto</button>'+(i.status==='quero'&&!state.surpErr?'<button class="btn" data-action="surprole" data-id="'+i.id+'">'+ic('mail')+'Fazer surpresa com esse</button>':'')+'<button class="btn" data-action="del">'+(state.confirmDel===i.id?'Confirmar: apagar para os dois':'Apagar rolê')+'</button></div></div></div></div>';
   state.open=i.id;$('#modal').innerHTML=h;
 }
 function closeModal(){sf=null;RT=null;limpaLem();state.promId=null;clearComp();if(!impBusy)imp=null;state.editing=null;state.open=null;state.confirmDel=null;$('#modal').innerHTML='';render()}
@@ -2719,19 +2813,64 @@ function closeModal(){sf=null;RT=null;limpaLem();state.promId=null;clearComp();i
 function openEdit(){
   const i=byId(state.open);if(!i)return;openAdd(i);
   const set=(k,v)=>{$('#f-'+k).value=v||''};
-  set('link',i.link);set('name',i.name);set('type',i.type);set('status',i.status);set('date',i.date);set('time',i.time);set('place',i.place);set('bairro',i.bairro);set('price',i.price||'?');set('pval',i.priceVal);
+  set('link',i.link);set('name',i.name);set('type',i.type);set('status',i.status);set('date',i.date);set('time',i.time);set('place',i.place);set('bairro',i.bairro);set('price',i.price||'?');set('pval',i.priceVal);if(distV)desDist();
 }
 function openAdd(ed){
   state.editing=ed?ed.id:null;lkAte='';
   $('#modal').innerHTML='<div class="ov"><div class="sheet" role="dialog" aria-modal="true" aria-label="'+(ed?'Editar':'Adicionar')+' rolê"><div class="row" style="margin:0;justify-content:space-between"><h2>'+(ed?'Editar rolê':'Novo achado')+'</h2><button class="btn" data-action="close">Fechar</button></div>'
   +'<label class="field" for="f-link">Link do Instagram ou TikTok<input id="f-link" type="url" placeholder="Cole o link do post"></label>'
   +(ed?'<div class="note" id="anote" role="status"></div>':'<button class="btn primary" data-action="lerlink" id="f-ler" style="justify-content:center">Preencher pelo link</button><div class="note" id="anote" role="status">O app lê a legenda e, se faltar o lugar ou a data, assiste ao vídeo.*</div><div id="f-vid" hidden><button class="btn" data-action="lervideo">Completar com o vídeo</button></div><details><summary class="note">Prefiro colar a legenda</summary><label class="field" for="f-cap" style="margin-top:8px">Legenda do post<textarea id="f-cap" rows="4"></textarea></label><button class="btn" data-action="analyze" style="margin-top:8px">Analisar legenda</button></details>')
-  +'<label class="field" for="f-name">Nome<input id="f-name" type="text"></label>'
+  +(ed?'':'<div id="f-lug"></div>')+'<label class="field" for="f-name">Nome<input id="f-name" type="text" autocomplete="off"></label>'
   +'<div class="grid2"><label class="field" for="f-type">Tipo<select id="f-type">'+TYPES.map(t=>'<option value="'+t.id+'">'+t.l+'</option>').join('')+'</select></label><label class="field" for="f-status">Status<select id="f-status"><option value="quero">Quero ir</option><option value="combinado">Combinado</option><option value="fui">Já fui</option></select></label></div>'
   +'<div class="grid2"><label class="field" for="f-date">Data<input id="f-date" type="date"></label><label class="field" for="f-time">Horário<input id="f-time" type="text" placeholder="19h"></label></div>'
-  +'<div class="grid2"><label class="field" for="f-place">Local<input id="f-place" type="text"></label><label class="field" for="f-bairro">Bairro<input id="f-bairro" type="text"></label></div>'
+  +'<div class="grid2"><label class="field" for="f-place">Local<input id="f-place" type="text" autocomplete="off"></label><label class="field" for="f-bairro">Bairro<input id="f-bairro" type="text" list="f-bairros" autocomplete="off"></label></div><datalist id="f-bairros">'+bairrosUsados().map(b=>'<option value="'+esc(b)+'">').join('')+'</datalist><div id="f-dist"></div>'
   +'<div class="grid2"><label class="field" for="f-price">Preço<select id="f-price"><option value="?">A confirmar</option><option value="gratis">Grátis</option><option value="pago">Pago</option></select></label><label class="field" for="f-pval">Valor (R$)<input id="f-pval" type="text" inputmode="decimal"></label></div>'
   +'<button class="btn primary" data-action="saveadd" style="justify-content:center;padding:12px">'+(ed?'Salvar mudanças':'Salvar no caderno')+'</button></div></div>';
+  lugSel=null;distV=ed?ed.distrito:'';distDe=ed?norm(ed.bairro):'';if(!ed)desLugares();
+}
+// ---------- lugares de vocês: o que já entrou no caderno volta com um toque
+const PONTO=['bar','cafe','parque','sebo','brecho'];let lugSel=null,lugV=[];
+function lugares(){
+  const g={};
+  state.items.forEach(i=>{
+    const casa=PONTO.includes(i.type);if(!casa&&!i.place)return;
+    const k=casa?'n'+norm(i.name):'l'+norm(i.place),d=i.date||String(i.criado||'').slice(0,10),x=g[k]||(g[k]={k,casa,nome:casa?i.name:i.place,n:0,d:'',place:'',bairro:'',geo:false});
+    x.n++;if(d>=x.d){x.d=d;x.i=i;x.type=i.type;x.price=i.price;x.pv=i.priceVal}
+    // completa com o que algum dos rolês souber do lugar
+    if(i.place&&!x.place)x.place=i.place;if(i.bairro&&!x.bairro){x.bairro=i.bairro;x.distrito=i.distrito}if(i.geo&&!x.geo){x.geo=true;x.lat=i.lat;x.lng=i.lng}
+  });
+  return Object.values(g).sort((a,b)=>b.n-a.n||b.d.localeCompare(a.d));
+}
+function desLugares(){
+  const e=$('#f-lug');if(!e)return;const q=[val('#f-name'),val('#f-place')].map(norm).filter(x=>x.length>1),t=lugares();
+  lugV=(q.length&&!lugSel?t.filter(x=>q.some(y=>norm(x.nome).includes(y)||norm(x.place).includes(y))):t).slice(0,6);
+  e.innerHTML=lugV.length?'<div class="note" style="margin-bottom:6px">Lugares de vocês</div><div class="gchips">'+lugV.map((x,n)=>'<button class="chip" data-action="lugpega" data-v="'+n+'" aria-pressed="'+(lugSel===x.k)+'">'+esc(x.nome.length>34?x.nome.slice(0,32)+'…':x.nome)+(x.n>1?' · '+x.n+'x':'')+'</button>').join('')+'</div>':'';
+}
+function lugPega(n){
+  const x=lugV[n];if(!x)return;lugSel=x.k;const p=(k,v)=>{$('#f-'+k).value=v||''};
+  if(x.casa){p('name',x.nome);p('type',x.type);p('price',x.price||'?');p('pval',x.pv)}
+  p('place',x.place);p('bairro',x.bairro);lugGeo=x.geo?{lat:x.lat,lng:x.lng,place:x.place,bairro:x.bairro}:null;distV=x.distrito||'';distDe=norm(x.bairro);desDist();desLugares();
+  if(!x.casa)$('#f-name').focus();
+}
+let lugGeo=null;
+function deNovo(){
+  const i=byId(state.open);if(!i)return;openAdd();const k=(PONTO.includes(i.type)?'n'+norm(i.name):'l'+norm(i.place)),t=lugares(),x=t.find(y=>y.k===k);
+  if(x){lugV=[x];lugPega(0)}$('#f-name').value=i.name;$('#f-type').value=i.type;$('#f-status').value='combinado';$('#f-date').focus();
+}
+// ---------- bairro: uma vila acende o distrito onde ela fica
+const bairrosUsados=()=>[...new Set(state.items.map(i=>i.bairro).filter(Boolean).concat(AREAS.map(a=>a.n)))];
+let distV='',distDe='',distT,distN=0;
+function desDist(busca){
+  const e=$('#f-dist'),b=val('#f-bairro');if(!e)return;if(!b||AREAN[norm(b)]){e.innerHTML='';return}
+  e.innerHTML=busca?'<div class="note">Procurando '+esc(b)+' no mapa…</div>':'<label class="field" for="f-distrito">No mapa das luzes, '+esc(b)+' acende<select id="f-distrito"><option value="">'+(distV?'Deixar o app decidir':'Não achei. Escolha, se quiser')+'</option>'+AREAS.map(a=>a.n).sort((x,y)=>x.localeCompare(y)).map(n=>'<option'+(n===distV?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select></label>';
+}
+async function achaDist(){
+  const b=val('#f-bairro'),k=norm(b);if(k===distDe)return;distDe=k;distV='';const n=++distN;
+  if(!k||AREAN[k]){desDist();return}
+  const ja=state.items.find(i=>norm(i.bairro)===k&&i.distrito),g=GEO[b.toLowerCase()];
+  if(ja)distV=ja.distrito;
+  else{desDist(true);const p=g?{lat:g[0],lng:g[1]}:await nominatim(b+', São Paulo, Brasil');if(n!==distN)return;distV=p?(AREAS.find(a=>dentro(p.lat,p.lng,a))||{}).n||'':''}
+  desDist();
 }
 // ---------- ler a legenda
 const MES={jan:1,fev:2,mar:3,abr:4,mai:5,jun:6,jul:7,ago:8,set:9,out:10,nov:11,dez:12};
@@ -2855,6 +2994,8 @@ document.addEventListener('click',e=>{
     case 'mailtroca':mailTroca();break;
     case 'senhasalva':senhaSalva();break;
     case 'senhagera':senhaGera();break;
+    case 'trazer':openTrazer();break;
+    case 'trazvai':trazVai();break;
     case 'baixafotos':baixaFotos();break;
     case 'convcria':convCria();break;
     case 'convgera':convGera(v);break;
@@ -2888,6 +3029,10 @@ document.addEventListener('click',e=>{
     case 'apelver':$('#apelbox').hidden=false;$('#pf-apel').focus();break;
     case 'apelsalva':apelSalva();break;
     case 'recado':openRecado();break;
+    case 'boas':openBoas();break;
+    case 'casais':openCasais();break;
+    case 'usonao':v.split(',').forEach(k=>{try{LS.setItem(usoChave(k),'1')}catch(e){}});render();break;
+    case 'casalmuda':casalMuda(id,v,el);break;
     case 'faca':openFaca();break;
     case 'rectipo':recT=v;el.parentElement.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===el));break;
     case 'recmanda':recManda();break;
@@ -2916,7 +3061,7 @@ document.addEventListener('click',e=>{
     case 'imptodos':{const l=imp.ls[+el.dataset.n],v=l.its.filter(x=>!x.dup&&impVe(x)),on=!v.every(x=>x.sel);v.forEach(x=>{x.sel=on});l.ab=true;drawImp();break}
     case 'mapa':state.mapa=v;state.sel=null;render();break;
     case 'luzver':verLuz(v);break;
-    case 'luzadd':openAdd();$('#f-bairro').value=v;break;
+    case 'luzadd':openAdd();$('#f-bairro').value=v;distDe=norm(v);break;
     case 'nd':state.nd={de:'c'};render();break;
     case 'ndde':state.nd={de:v};render();break;
     case 'ndbora':ndBora();break;
@@ -3005,6 +3150,8 @@ document.addEventListener('click',e=>{
     case 'delpost':delPost(id,el);break;
     case 'todo':openTodo();break;
     case 'analyze':analyze();break;
+    case 'lugpega':lugPega(+v);break;
+    case 'denovorole':deNovo();break;
     case 'lerlink':lerLink();break;
     case 'lervideo':lerLink(true);break;
     case 'saveadd':saveAdd();break;
@@ -3018,8 +3165,8 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&$('#modal').innerHTML)closeModal();
   if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('g[data-action]')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}
 });
-document.addEventListener('change',e=>{if(e.target.id==='pf-file')fotoPerfil(e.target.files[0])});
-document.addEventListener('input',e=>{if(/^f-(name|type|date|time|place|bairro|price|pval)$/.test(e.target.id))e.target.dataset.mao=1;if(e.target.id==='g-q'){gal.q=e.target.value;gal.n=24;drawGal();return}if(e.target.id==='i-q'&&imp){imp.q=e.target.value;drawImp();return}if(e.target.dataset&&e.target.dataset.draft)state.drafts[e.target.dataset.draft]=e.target.value;if(e.target.id==='maxmin'){state.maxKm=+e.target.value;mlabel();renderResults()}});
+document.addEventListener('change',e=>{if(e.target.id==='t-file')trazLer([...e.target.files]);if(e.target.id==='f-bairro')achaDist();if(e.target.id==='f-distrito')distV=e.target.value;if(e.target.id==='pf-file')fotoPerfil(e.target.files[0])});
+document.addEventListener('input',e=>{if(e.target.id==='f-name'||e.target.id==='f-place'){lugSel=null;desLugares()}if(/^f-(name|type|date|time|place|bairro|price|pval)$/.test(e.target.id))e.target.dataset.mao=1;if(e.target.id==='g-q'){gal.q=e.target.value;gal.n=24;drawGal();return}if(e.target.id==='i-q'&&imp){imp.q=e.target.value;drawImp();return}if(e.target.dataset&&e.target.dataset.draft)state.drafts[e.target.dataset.draft]=e.target.value;if(e.target.id==='maxmin'){state.maxKm=+e.target.value;mlabel();renderResults()}});
 document.addEventListener('toggle',e=>{const d=e.target;if(imp&&!imp.q&&d.dataset&&d.dataset.l&&imp.ls[d.dataset.l])imp.ls[d.dataset.l].ab=d.open},true);
 document.addEventListener('change',async e=>{
   if(e.target.id==='av-feed'){const f=e.target.checked;if(!DEMO)avSub().then(x=>x&&SB.from('aparelhos').select('endpoint').eq('endpoint',x.endpoint).then(({data})=>data&&data[0]&&avGrava(x,f))).catch(()=>toast('Não consegui salvar essa opção'));return}

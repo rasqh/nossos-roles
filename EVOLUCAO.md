@@ -394,4 +394,6 @@ Perfil, agendas e recados (16/12/2026): migração `perfil_agendas_recados`. Fot
 
 Faça a sua versão (16/12/2026): `faca-o-seu.html` é o passo a passo e `nossos-roles-base.zip` é a base para os amigos copiarem, com banco vazio e sem endereço, chave ou dado nosso. Licença PolyForm Noncommercial: pode copiar e mudar, não pode vender. A base é gerada a partir dos arquivos do app: ao mudar o app, gerar de novo.
 
+Caderno em branco e porteiro (16/12/2026): migração `porteiro_copia_e_caderno_em_branco`. Os dados de teste foram para `interno.teste_*` e os arquivos seguem no armazenamento. `rolezinhos.distrito` diz onde a vila acende. Boas-vindas em `membros.boas_vindas`. `bloqueados` guarda quem perdeu acesso (sai de `membros`). `casais_ver`, `casal_mudar` e `convite_cancelar` só para o primeiro casal. `meu_uso` alimenta as barras e o aviso de 85%. `trazer_copia` importa o zip de Baixar uma cópia de tudo, sempre no casal de quem está logado.
+
 Descartado por agora: Sesc nas sugestões e trilha sonora da retrospectiva.

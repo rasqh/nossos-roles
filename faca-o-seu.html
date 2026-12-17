@@ -11,6 +11,16 @@ blockquote{margin:12px 0;padding:12px 16px;background:var(--s);border:2px dashed
 <h1>Faça a sua versão do Nossos Rolês</h1>
 <p>O Nossos Rolês é um caderno de rolês a dois, criado por Henrique e Verônica. Esta é a <strong>base</strong> dele: o app inteiro, com o banco vazio, para você copiar, mudar e chamar de seu. É de graça, e não é preciso pedir autorização. Só há uma condição: <strong>não vale vender nem cobrar pelo uso</strong>.</p>
 <p><strong>A sua versão é só sua.</strong> Ela fica na sua conta e no seu banco. Nada dela passa pelo app original, e nenhum dado de lá vem junto.</p>
+<h2>O que o app já faz</h2>
+<ul>
+<li><strong>Lista e mapa:</strong> lugares para ir, notas, rotas e um mapa que acende a cada distrito visitado. Vila conta para o distrito onde fica.</li>
+<li><strong>Lugares de vocês:</strong> aquele bar de sempre volta com um toque, com tudo preenchido.</li>
+<li><strong>Descobrir:</strong> lê agendas de lugares, aprende com os Sim e os Não de cada um e aceita agendas novas.</li>
+<li><strong>Feed e Mural:</strong> fotos, vídeos, áudios, promessas e cápsulas que só abrem no dia.</li>
+<li><strong>A dois:</strong> dias livres, convite surpresa, gastos, retrospectiva e avisos no celular.</li>
+<li><strong>Para quem chega:</strong> convite, boas-vindas com explicação, ajuda no "?" de cada tela e feedback.</li>
+<li><strong>Para quem cuida:</strong> caixa de entrada, aviso de quem entrou, bloqueio e cancelamento de convites.</li>
+</ul>
 <p class="bts"><a class="bt p" href="nossos-roles-base.zip" download>Baixar a base (.zip)</a><a class="bt" href="./?demo">Ver demonstração</a><button class="bt" id="m">Mandar para um amigo</button></p><h2>O que você vai usar</h2>
 <div class="tb"><table>
 <thead>
@@ -118,7 +128,24 @@ blockquote{margin:12px 0;padding:12px 16px;background:var(--s);border:2px dashed
 <li>Em <strong>Perfil</strong>, toque em <strong>Chamar meu par</strong> e mande o convite.</li>
 <li>No celular, use <strong>Instalar</strong> ou <strong>Adicionar à tela inicial</strong> e ligue os avisos em Perfil.</li>
 </ol>
-<h3>6. Antes de convidar outras pessoas</h3>
+<h3>6. Traga o que vocês já guardaram</h3>
+<p>Já usam o app em outro lugar? Dá para se mudar sem perder nada:</p>
+<ol>
+<li>No app antigo, em <strong>Perfil</strong>, toque em <strong>Baixar uma cópia de tudo</strong>. Se vier em partes, guarde todas.</li>
+<li>No novo, entrem <strong>os dois</strong> primeiro.</li>
+<li>Em <strong>Perfil &gt; Trazer uma cópia</strong>, escolha o zip, ou todas as partes juntas, e diga quem é quem.</li>
+</ol>
+<p>Vêm rolês, notas, posts, lembranças, gastos, gostos, fotos e vídeos. <strong>Não vêm</strong> surpresas, cápsulas trancadas, agendas incluídas e avisos ligados. Só depois de conferir tudo no novo, apague o espaço antigo.</p>
+<h3>7. Cuide de quem entra</h3>
+<p>Vocês são o primeiro casal, e só vocês veem estas partes, em <strong>Perfil</strong>:</p>
+<ul>
+<li><strong>Convidar outro casal:</strong> escreva para quem é. Se o convite for repassado, você percebe.</li>
+<li><strong>Caixa de entrada:</strong> avisa quando alguém entra e guarda os feedbacks.</li>
+<li><strong>Ver casais:</strong> mostra nomes, parte do e-mail e a data. Dá para cancelar um convite sem uso, <strong>bloquear</strong> um casal na hora e desbloquear se foi engano.</li>
+<li><strong>Apagar:</strong> só depois de bloquear, e com 7 dias para desistir.</li>
+</ul>
+<p>Vocês têm 720 MB para fotos e vídeos. Os outros casais dividem 200 MB, até 60 MB cada. Com 85% usado, o app avisa. Para mudar, procure por <code>720</code>, <code>200</code> e <code>60</code> no <code>banco.sql</code> antes de rodar.</p>
+<h3>8. Antes de convidar outras pessoas</h3>
 <p>Leia e adapte o <code>termos.html</code>. Ele é um modelo e fala no nome de quem cuida do app, que agora é você. Guardar dados dos outros é responsabilidade sua.</p>
 <h2>Deixe com a sua cara</h2>
 <p>Tudo isto está no <code>site/index.html</code>. Use a busca do editor:</p>
@@ -153,6 +180,14 @@ blockquote{margin:12px 0;padding:12px 16px;background:var(--s);border:2px dashed
 <tr>
 <td>Os textos de ajuda</td>
 <td><code>const AJ=</code></td>
+</tr>
+<tr>
+<td>A mensagem de boas-vindas</td>
+<td><code>function openBoas</code></td>
+</tr>
+<tr>
+<td>Os tipos que viram "Lugares de vocês"</td>
+<td><code>const PONTO=</code></td>
 </tr>
 <tr>
 <td>Os nomes da demonstração</td>

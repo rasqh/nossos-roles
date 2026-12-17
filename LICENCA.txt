@@ -142,6 +142,8 @@ of your licenses.
 PARTES DE OUTROS AUTORES, COM LICENÇA PRÓPRIA
 Estas partes seguem as regras delas, e não as de cima:
 - Mediabunny (lib/), licença MPL-2.0: https://mediabunny.dev
-- Paletas do projeto tinted-theming, licença MIT: https://github.com/tinted-theming/schemes
+- Fontes Fredoka, Nunito, Archivo e Modak, licença SIL Open Font, carregadas da internet
 - supabase-js (MIT), Leaflet (BSD-2-Clause) e web-push (MPL-2.0), carregados da internet
 - Mapas: dados do OpenStreetMap, com o crédito mantido no mapa
+- Lugares (lugares.json): © colaboradores do OpenStreetMap, licença ODbL, https://www.openstreetmap.org/copyright
+- Contornos: distritos de São Paulo (GeoSampa), cidades vizinhas (IBGE), países (Natural Earth, pelo world-atlas, licença ISC)

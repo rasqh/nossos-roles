@@ -398,4 +398,14 @@ Caderno em branco e porteiro (16/12/2026): migração `porteiro_copia_e_caderno_
 
 Mundo (16/12/2026): sem migração. `rolezinhos.city` guarda `Nome, UF ou país|lat,lng`; `Grande SP` quer dizer em casa. Luzes tem dois mapas: São Paulo por distrito e Mundo por cidade (países do world-atlas, baixados só ao abrir; aproximar São Paulo mostra os distritos). A Baixada por bairro foi testada e retirada. A janela da versão só abre para o primeiro casal; na base dos amigos fica desligada (`NOVIDADES=false`).
 
+Leva da call (17/12/2026), migração `festivais_e_escolha_de_agendas`: `rolezinhos.data_fim`, `radar.fim`, `casais.agendas_fora` e a função `agendas_escolher`.
+- Agenda só mostra `combinado` com dia e hora, ou `fui`. Horário é `HH:MM` ou `HH:MM às HH:MM`; texto antigo é lido por `horas()`.
+- O + abre Novo achado (quero ir) e Novo rolê (combinado). Post com vários 📍 vira lista; em Dicas de um post, vira guia em Lugares.
+- Descobrir tem Eventos e Lugares. Lugares lê `lugares.json`, gerado do OpenStreetMap em 17/12/2026. Para renovar: consultar o Overpass, filtrar e trocar o arquivo.
+- Sininho na Lista reúne os avisos (`avisosL`). Só o pedido de apagar tudo continua à vista.
+- Doze temas em `TEMAS`, com `temaVars` pintando tudo. Saíram as 370 paletas. Tema antigo volta ao original.
+- Vídeo: até 1280 px e 2,5 Mbps, cerca de 19 MB por minuto; teto de 50 MB por arquivo e uns 11 minutos.
+- Testado e não dá: ler o texto de dentro das fotos de um carrossel; agendas de Ticket Sports, Shotgun, Meetup e AllEvents.
+- Em aberto: perfil de Vela.
+
 Descartado por agora: Sesc nas sugestões e trilha sonora da retrospectiva.

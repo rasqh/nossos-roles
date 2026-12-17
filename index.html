@@ -57,7 +57,7 @@ h1,h2,h3{font-family:var(--display);font-weight:600;margin:0;text-wrap:balance}
 .who button{border:0;background:transparent;padding:6px 12px;font-weight:800;font-size:.8rem}
 .who button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
 .whol{font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:4px;text-align:right}
-.ajuda{width:22px;height:22px;min-height:0;border-radius:50%;border:2px solid var(--line);background:var(--surface);color:var(--ink);font-weight:800;font-size:.78rem;line-height:1;padding:0;display:inline-grid;place-items:center;flex:none;position:relative;vertical-align:middle;cursor:help}.ajuda::after{content:"";position:absolute;inset:-11px}.sub .ajuda{margin-left:8px}h2 .ajuda{margin-left:8px}body.out .ajuda{display:none}
+.ajuda{width:22px;height:22px;min-height:0;border-radius:50%;border:2px solid var(--line);background:var(--surface);color:var(--ink);font-weight:800;font-size:.78rem;line-height:1;padding:0;display:inline-grid;place-items:center;flex:none;position:relative;vertical-align:middle;cursor:help;font-family:var(--text)!important;font-style:normal;letter-spacing:0;-webkit-text-stroke:0;text-shadow:none}.ajuda::after{content:"";position:absolute;inset:-11px}.sub .ajuda{margin-left:8px}h2 .ajuda{margin-left:8px}body.out .ajuda{display:none}
 #dica{position:fixed;z-index:200;width:min(340px,calc(100vw - 24px));max-height:min(62vh,460px);overflow:auto;background:var(--surface);color:var(--ink);border:2px solid var(--line);border-radius:14px;box-shadow:4px 4px 0 var(--line);padding:12px 14px;font-size:.88rem;line-height:1.4}#dica b{display:block;margin-top:8px}#dica b:first-child{margin:0;font-size:1rem}#dica ul{margin:4px 0 0;padding-left:18px}#dica li{margin:3px 0}
 .hm img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}.hm{overflow:hidden}.eubt{display:inline-flex;align-items:center;gap:8px;border:0;background:transparent;color:inherit;font:inherit;font-weight:800;padding:4px;cursor:pointer}.eubt .hm{width:38px;height:38px;font-size:1rem}.uso{height:10px;border:2px solid var(--line);border-radius:999px;background:var(--surface);overflow:hidden;margin-top:3px}.uso i{display:block;height:100%;background:var(--accent)}.novo{font-style:normal;background:var(--accent);color:var(--accent-ink);border-radius:999px;min-width:20px;padding:1px 6px;font-size:.75rem;text-align:center}.perfil{display:flex;gap:14px;align-items:center}.perfil .hm{width:76px;height:76px;font-size:1.8rem;flex:none}
 .gchips{display:flex;flex-wrap:wrap;gap:8px}.gchips .chip{padding:7px 12px;font-size:.86rem}.gh{font-size:.95rem;margin:4px 0 0}.sec{font-size:1.02rem;margin:16px 0 8px}.pq{font-size:.78rem;font-weight:800;color:var(--muted);display:flex;gap:5px;align-items:center;margin-top:4px}
@@ -3044,25 +3044,35 @@ function lerLista(c){
 }
 let lkAte='',lkDias='',listaP=null,lkBusy=false;
 let OCR=null;
+// dois ou três leitores ao mesmo tempo, conforme o aparelho
 const ocrMotor=()=>OCR||(OCR=(async()=>{
   if(!window.Tesseract)await new Promise((ok,no)=>{const e=document.createElement('script');e.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';e.onload=ok;e.onerror=no;document.head.appendChild(e)});
-  const w=await Tesseract.createWorker('por');await w.setParameters({tessedit_pageseg_mode:'11'});return w})().catch(e=>{OCR=null;throw e}));
+  const um=async()=>{const w=await Tesseract.createWorker('por');await w.setParameters({tessedit_pageseg_mode:'11'});return w},n=Math.max(1,Math.min(celular?2:3,(navigator.hardwareConcurrency||2)-1));return Promise.all(Array.from({length:n},um))})().catch(e=>{OCR=null;throw e}));
 async function pegaFoto(u){try{const r=await fetch(u);if(r.ok)return await r.blob()}catch(e){}const {data}=await SB.functions.invoke('ler-link',{body:{foto:u}});if(data instanceof Blob)return data;throw new Error('foto')}
-// devolve as linhas legíveis, de cima para baixo: [texto, altura de 0 a 1]
-async function lerFoto(u){
-  const w=await ocrMotor(),bm=await createImageBitmap(await pegaFoto(u)),k=Math.min(1.6,1800/bm.width),c=document.createElement('canvas');c.width=bm.width*k;c.height=bm.height*k;
-  const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(bm,0,0,c.width,c.height);const d=x.getImageData(0,0,c.width,c.height),p=d.data;
-  for(let i=0;i<p.length;i+=4)p[i]=p[i+1]=p[i+2]=255-Math.min(p[i],p[i+1],p[i+2]); // letra branca em cima de foto vira letra preta
-  x.putImageData(d,0,0);const r=await w.recognize(c,{},{text:true,blocks:true}),o=[];(r.data.blocks||[]).forEach(b=>b.paragraphs.forEach(q=>q.lines.forEach(l=>{const t=l.text.replace(/[|_~©®»«*=<>{}\[\]\\]+/g,' ').replace(/\s+/g,' ').trim();if(l.confidence>68&&(t.match(/\p{L}/gu)||[]).length>3)o.push([t,l.bbox.y0/c.height])})));return o.sort((a,b)=>a[1]-b[1]);
+// a mesma foto é lida duas vezes: só a letra clara e só a letra escura. Cada linha: [texto, altura de 0 a 1, c ou e]
+async function lerFoto(u,w){
+  const bm=await createImageBitmap(await pegaFoto(u)),k=Math.min(1.25,1400/bm.width),o=[];
+  for(const m of ['c','e']){
+    const c=document.createElement('canvas');c.width=bm.width*k;c.height=bm.height*k;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(bm,0,0,c.width,c.height);const d=x.getImageData(0,0,c.width,c.height),p=d.data;
+    for(let i=0;i<p.length;i+=4){const a=Math.min(p[i],p[i+1],p[i+2]),b=Math.max(p[i],p[i+1],p[i+2]);p[i]=p[i+1]=p[i+2]=m==='c'?(a>205?255-(a-205)*5.1:255):b<150?b:a>190?255:b}
+    x.putImageData(d,0,0);const r=await w.recognize(c,{},{text:true,blocks:true});(r.data.blocks||[]).forEach(b=>b.paragraphs.forEach(q=>q.lines.forEach(l=>{const t=l.text.replace(/[|_~©®”“"'‘’»«*=+<>{}\[\]\\]+/g,' ').replace(/\s+/g,' ').trim(),y=l.bbox.y0/c.height;if(l.confidence>70&&(t.match(/\p{L}/gu)||[]).length>3&&!o.some(z=>Math.abs(z[1]-y)<.012&&norm(z[0])===norm(t)))o.push([t,y,m])})));
+  }
+  return o.sort((a,b)=>a[1]-b[1]);
 }
-async function lerFotos(us,diz,vivo){const o=[];for(let n=0;n<us.length;n++){if(!vivo())break;diz('Lendo o texto das fotos… '+(n+1)+' de '+us.length+'.');try{o.push(await lerFoto(us[n]))}catch(e){if(!OCR)throw new Error('O leitor de fotos não carregou.');o.push([])}}return o}
+async function lerFotos(us,diz,vivo){
+  const o=us.map(()=>[]),f=us.map((u,n)=>n);let ok=0;diz('Preparando o leitor de fotos…');let W;try{W=await ocrMotor()}catch(e){throw new Error('O leitor de fotos não carregou.')}
+  await Promise.all(W.map(async w=>{while(f.length&&vivo()){const n=f.shift();try{o[n]=await lerFoto(us[n],w)}catch(e){}diz('Lendo o texto das fotos… '+(++ok)+' de '+us.length+'.')}}));return o;
+}
 // de uma foto do carrossel: nome, dica, bairro e rua
 function daFoto(L){
-  const tudo=L.map(l=>l[0]).join(' '),o={},b=AREAS.filter(a=>!a.cid).map(a=>a.n).concat(Object.keys(GEO).filter(x=>x.length>5)).find(n=>new RegExp('(^|[^a-z])'+semAc(n)+'($|[^a-z])').test(semAc(tudo)));if(b)o.bairro=b.replace(/(^|\s)\S/g,x=>x.toUpperCase());
-  const r=tudo.match(/(?:\bR\.|\bRua|\bAv\.?|\bAvenida|\bPra[çc]a|\bAlameda|\bAl\.|\bLargo|\bTravessa)\s+[\p{L}][\p{L}'. ]{2,48}?,?\s*\d{1,5}\b/u);if(r)o.onde=r[0].replace(/\s+/g,' ').replace(/\s+(\d+)$/,', $1').replace(/,,/,',');
-  const cima=L.filter(l=>l[1]<.46),par=cima.findIndex(l=>/\(/.test(l[0])),m=L.find(l=>l[1]>.4&&l[0]===l[0].toUpperCase()&&/\p{L}{3,}.*\p{L}{3,}/u.test(l[0])&&!/SAVE|POPULAR|OPEN|ABERTO/.test(l[0]));
-  o.nome=(m?m[0].toLowerCase().replace(/(^|\s)(\p{L})/gu,(x,a,l)=>a+l.toUpperCase()).replace(/ (D[aeo]s?|E) /g,x=>x.toLowerCase()):(cima[0]||[''])[0].replace(/\(.*$/,'')).replace(/^\W*\d{0,2}\W+(?=\p{L})/u,'').trim().slice(0,60);
-  o.dica=cima.slice(Math.max(1,par+1)).map(l=>l[0]).filter(t=>/^[\p{Ll}\d]/u.test(t)).join(' ').replace(/\s+/g,' ').slice(0,150);return o;
+  const tudo=L.map(l=>l[0]).join(' ').replace(/\s+/g,' '),o={},bs=AREAS.filter(a=>!a.cid).map(a=>a.n).concat(Object.keys(GEO).filter(x=>x.length>5),Object.keys(BAIRROS).filter(x=>x.length>5),['vila buarque','higienópolis','jardim paulista','vila nova conceição','cerqueira césar']),cap=b=>b.replace(/(^|\s)\S/g,x=>x.toUpperCase()),ache=t=>{const x=semAc(t);return bs.map(b=>[b,x.search(new RegExp('(^|[^a-z])'+semAc(b)+'($|[^a-z])'))]).filter(y=>y[1]>=0).sort((a,b)=>a[1]-b[1]||b[0].length-a[0].length)[0]};
+  const r=tudo.match(/(?:\bR\.|\bRua|\bAv\.?|\bAvenida|\bPra[çc]a|\bAlameda|\bAl\.|\bLargo|\bTravessa)\s+[\p{L}][\p{L}'. ]{2,48}?,?\s*\d{1,5}\b/u)||tudo.match(/\b\p{Lu}[\p{L}.]+(?:\s[\p{L}.]+){0,4},\s*\d{1,5}(?=\s*-\s*\p{Lu})/u);
+  if(r)o.onde=r[0].replace(/,?\s*(\d+)$/,', $1');
+  // o bairro certo vem entre parênteses no título ou logo depois do número. Nome solto no desenho do mapa não vale
+  const par=(tudo.match(/\(([^)]{4,40})\)/)||[])[1],b=(par&&ache(par))||(r&&ache(tudo.slice(r.index+r[0].length,r.index+r[0].length+34)));if(b)o.bairro=cap(b[0]);
+  const cima=L.filter(l=>l[1]<.46&&(l[2]||'c')==='c'),pi=cima.findIndex(l=>/\(/.test(l[0])),m=L.find(l=>l[1]>.55&&l[0]===l[0].toUpperCase()&&/\p{L}{3,}.*\p{L}{3,}/u.test(l[0])&&!/SAVE|POPULAR|OPEN|ABERTO/.test(l[0]));
+  o.nome=(pi>=0?cima[pi][0].replace(/\(.*$/,''):m?m[0].toLowerCase().replace(/(^|\s)(\p{L})/gu,(x,a,l)=>a+l.toUpperCase()).replace(/ (D[aeo]s?|E) /g,x=>x.toLowerCase()):(cima[0]||[''])[0]).replace(/^\W*\d{0,2}\W+(?=\p{L})/u,'').replace(/[\s\-–,.]+$/,'').trim().slice(0,60);
+  o.dica=cima.slice(Math.max(1,pi+1)).map(l=>l[0]).filter(t=>/^[\p{Ll}\d]/u.test(t)).join(' ').replace(/\s+/g,' ').slice(0,150);return o;
 }
 // junta o que a legenda disse com o que está nas fotos
 function casaFotos(fs){

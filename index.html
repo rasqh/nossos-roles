@@ -199,7 +199,7 @@ body.out .nav,body.out .fab,body.out #presente,body.out .ver{display:none}
 .ov.leve{background:rgba(20,10,25,.35);align-items:flex-end;justify-content:flex-end}.mais{margin:0 max(16px,env(safe-area-inset-right,0px)) calc(142px + env(safe-area-inset-bottom,0px)) 16px;background:var(--surface);border:2px solid var(--line);border-radius:18px;box-shadow:3px 3px 0 var(--line);padding:8px;display:flex;flex-direction:column;gap:4px;width:min(320px,calc(100vw - 32px))}
 .mais button{display:flex;gap:12px;align-items:center;text-align:left;border:0;background:transparent;border-radius:12px;padding:10px;width:100%}.mais button:hover,.mais button:focus-visible{background:var(--soft)}.mais b{display:block;font-size:1rem}.mais small{color:var(--muted);font-size:.8rem;line-height:1.3;display:block}.mais .tile{width:44px;height:44px;background:var(--c2);flex:none}.mais button+button .tile{background:var(--c3)}.mais .tile .ic{width:24px;height:24px}
 .linha{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}.toast button{border:0;background:transparent;color:inherit;font:inherit;text-decoration:underline;margin-left:10px;padding:4px}
-.desliza{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding:2px 16px 6px}.desliza::-webkit-scrollbar{display:none}.desliza .chip{flex:none}
+.desliza{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding:2px 16px 6px}.desliza::-webkit-scrollbar{display:none}.desliza .chip{flex:none}.desliza{user-select:none;-webkit-user-select:none}.desliza.arrasta{scroll-snap-type:none;cursor:grabbing}
 .cartas{scroll-snap-type:x mandatory;scroll-padding-left:16px;padding-top:12px;align-items:stretch}.cartas>.role{flex:0 0 min(86%,360px);scroll-snap-align:start}
 #lgmap{position:relative;z-index:0;height:min(44vh,400px);min-height:260px;width:100%}#lgaqui{position:absolute;z-index:1;left:50%;top:10px;transform:translateX(-50%);padding:7px 14px}
 .lgpin span{width:36px;height:36px;border-radius:50% 50% 50% 8px;border:2px solid var(--chip-ink);display:grid;place-items:center;color:var(--chip-ink);box-shadow:2px 2px 0 rgba(0,0,0,.35);transition:transform .15s;transform-origin:50% 60%}.lgpin .ic{width:20px;height:20px}.lgpin.on span{transform:scale(1.35);outline:3px solid var(--accent)}
@@ -1127,7 +1127,7 @@ function lugaresHTML(){
   +'<div class="desliza" style="margin-bottom:10px">'+LGC.map(x=>ch('lgcat',x[0],lg.cat===x[0],x[1])).join('')+'</div>'
   +(lg.erro?'<div class="empty">Não consegui carregar os lugares. <button class="btn" data-action="lgdenovo">Tentar de novo</button></div>':!LGJ?'<div class="empty">Carregando os lugares…</div>'
   :'<div class="mapwrap" style="position:relative"><div id="lgmap" role="region" aria-label="Mapa dos lugares"></div><button class="btn mini" id="lgaqui" data-action="lgaqui" hidden>Buscar nesta área</button></div>'
-  +(l.length?'<div class="desliza cartas" id="lgcar">'+l.map(feedCard).join('')+'</div><div class="acts" style="justify-content:space-between;margin-top:4px"><span class="note" id="lgn" role="status"></span><button class="btn" data-action="lgmais">Mostrar outros</button></div>':'<div class="empty" style="margin-top:10px">Nada novo por aqui. Mude o lugar ou o tipo.<div class="acts" style="justify-content:center"><button class="btn" data-action="lgmais">Voltar ao começo</button></div></div>'))
+  +(l.length?'<div class="desliza cartas" id="lgcar">'+l.map(feedCard).join('')+'</div><div class="acts" style="justify-content:space-between;margin-top:4px"><span class="row" style="margin:0"><button class="btn mini" data-action="lgpasso" data-v="-1" aria-label="Lugar anterior">‹</button><span class="note" id="lgn" role="status"></span><button class="btn mini" data-action="lgpasso" data-v="1" aria-label="Próximo lugar">›</button></span><button class="btn" data-action="lgmais">Mostrar outros</button></div>':'<div class="empty" style="margin-top:10px">Nada novo por aqui. Mude o lugar ou o tipo.<div class="acts" style="justify-content:center"><button class="btn" data-action="lgmais">Voltar ao começo</button></div></div>'))
   +'<p class="note" style="margin-top:12px">Lugares do OpenStreetMap, feito por voluntários: pode ter lugar que fechou. Confira antes de sair.</p>'+(dispensados().length?'<button class="btn" data-action="dispver">Dispensados ('+dispensados().length+')</button>':'');
 }
 function drawLugares(){
@@ -2997,6 +2997,7 @@ document.addEventListener('click',e=>{
     case 'dq':state.dq=v;state.dn=12;render();break;
     case 'guia':openGuia(v);break;
     case 'guiaquer':guiaQuer(+el.dataset.n);break;
+    case 'lgpasso':lgVai(Math.max(0,Math.min(LGM.length-1,lg.i+ +v)),true);break;
     case 'lgde':lg.de=v;lg.onde=false;lgZera();render();break;
     case 'lgonde':lg.onde=!lg.onde;render();if(lg.onde)$('#lg-q').focus();break;
     case 'lgbusca':lgBusca();break;
@@ -3123,6 +3124,12 @@ document.addEventListener('click',e=>{
     case 'saveadd':saveAdd();break;
   }
 });
+// no computador, as faixas que deslizam também se arrastam com o mouse
+let arr=null;
+document.addEventListener('mousedown',e=>{const d=e.button===0&&e.target.closest('.desliza');if(d&&!e.target.closest('input'))arr={d,x:e.clientX,s:d.scrollLeft,foi:false}});
+document.addEventListener('mousemove',e=>{if(!arr)return;const n=e.clientX-arr.x;if(!arr.foi&&Math.abs(n)<6)return;arr.foi=true;e.preventDefault();arr.d.classList.add('arrasta');arr.d.scrollLeft=arr.s-n});
+document.addEventListener('mouseup',()=>{if(!arr)return;const a=arr;arr=null;a.d.classList.remove('arrasta');if(a.foi){const p=ev=>{ev.stopPropagation();ev.preventDefault()};document.addEventListener('click',p,{capture:true,once:true});setTimeout(()=>document.removeEventListener('click',p,true),50)}});
+document.addEventListener('dragstart',e=>{if(e.target.closest&&e.target.closest('.desliza'))e.preventDefault()});
 document.addEventListener('keydown',e=>{
   if(RT&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){rtVai(e.key==='ArrowRight'?1:-1);return}
   if(e.key==='Enter'&&e.target.id&&e.target.id.indexOf('l-')===0){doLogin();return}

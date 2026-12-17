@@ -1922,13 +1922,21 @@ const segLuz=()=>'<div class="chips" role="group" aria-label="Parte do mapa" sty
 function luzHTML(){
   if(!state.loaded)return segMapa()+'<div class="empty">Carregando…</div>';
   const v=state.luzv,w=v==='mundo'?luzMundo():luzes(),{on,quase,sem}=w,meu=x=>v==='mundo'||!!(AREAN[norm(x)]||{}).z===(v==='bai'),n=Object.keys(on).filter(meu),prox=Object.keys(quase).filter(x=>!on[x]&&meu(x)),curto=x=>v==='bai'?x:x.replace(/, SP$/,'');let t,x;
-  if(v==='mundo'){const ps=new Set(n.map(pais)).size;t=n.length?n.length+(n.length===1?' cidade acesa':' cidades acesas')+(ps>1?', em '+ps+' países':''):'O mundo está apagado';x='Fora de São Paulo e da Baixada, cada cidade é uma luz.'+(n.length?'':' Ao guardar um rolê, abra "É fora da Grande São Paulo?" e escreva a cidade.')}
+  if(v==='mundo'){const ps=new Set(n.map(pais)).size;t=n.length?n.length+(n.length===1?' cidade acesa':' cidades acesas')+(ps>1?', em '+ps+' países':''):'O mundo está apagado';x='Fora de São Paulo e da Baixada, cada cidade é uma luz.'+(n.length?'':' Aproxime São Paulo para ver os distritos. Ao guardar um rolê, abra "É fora da Grande São Paulo?" e escreva a cidade.')}
   else if(v==='bai'){t=n.length?n.length+' de '+BAI.length+' bairros acesos':'A Baixada está apagada';x='Santos, Guarujá e São Vicente, bairro por bairro.'}
   else{const d=n.filter(y=>!AREAN[norm(y)].cid).length,c=n.length-d;t=n.length?d+' de 96 distritos acesos':'A cidade está apagada';x=n.length?(c?'E '+c+(c===1?' cidade vizinha acesa. ':' cidades vizinhas acesas. '):''):'O primeiro rolê que vocês marcarem como Já fui acende a primeira luz. '}
   return segMapa()+segLuz()+'<div style="margin-bottom:10px"><h2 style="font-size:1.3rem">'+t+'</h2><div class="note">'+x+(v==='mundo'?' ':v==='bai'?' ':'')+'Cada rolê no mesmo lugar deixa a luz mais forte.</div></div><div class="mapwrap"><div id="luz" role="region" aria-label="Mapa das luzes"></div></div>'
   +(n.length?'<div class="row" style="margin-top:12px">'+n.sort().map(y=>'<button class="chip" data-action="luzver" data-v="'+esc(y)+'"><span class="dot" style="background:#FFD76A"></span>'+esc(curto(y))+(on[y].length>1?' '+on[y].length:'')+'</button>').join('')+'</div>':'')
   +(prox.length?'<p class="note" style="margin-top:10px">Quase acendendo: '+prox.sort().map(y=>esc(curto(y))).join(', ')+'. Vocês já têm rolê salvo por lá.</p>':'')
   +(v!=='bai'&&sem.length?'<p class="note">'+(v==='sp'?'Sem bairro para acender: ':'Não achei a cidade de: ')+sem.map(i=>esc(i.name)).join(', ')+'. '+(v==='sp'?'Edite o rolê e coloque o bairro.':'Edite o rolê e confira o nome da cidade.')+'</p>':'');
+}
+function pintaAreas(A,onde,on,quase,novas){
+  // as acesas por último, para o brilho ficar por cima
+  A.slice().sort((a,b)=>((on[a.n]||[]).length?1:0)-((on[b.n]||[]).length?1:0)).forEach(a=>{
+    const k=Math.min(3,(on[a.n]||[]).length),q=quase[a.n];
+    const p=L.polygon(a.r,k?{color:'#FFF3C4',weight:1,fillColor:['','#E9A93A','#FFC94D','#FFE08A'][k],fillOpacity:1,className:'luz'+k+(novas.includes(a.n)?' acende':'')}:{color:q?'#C79A45':'#5A66A3',weight:q?1.5:1,dashArray:q?'4 4':null,fillColor:a.cid?'#10142A':'#1B2245',fillOpacity:1,className:'area'}).on('click',()=>verLuz(a.n)).addTo(onde);
+    if(k)p.bindTooltip(esc(a.s),{permanent:true,direction:'center',className:'luznome'});
+  });
 }
 function drawLuz(){
   const el=$('#luz');if(!el)return;
@@ -1938,12 +1946,7 @@ function drawLuz(){
   if(v==='mundo'){drawMundo(el,vi,guarda);return}
   const {on,quase}=luzes(),A=v==='bai'?BAI:SPA,acesas=Object.keys(on).filter(x=>A.includes(AREAN[norm(x)])),novas=vi?acesas.filter(x=>!vi.includes(x)):[];
   LZ=L.map(el,{zoomSnap:.25,minZoom:8.5,maxZoom:15,attributionControl:true});LZ.attributionControl.setPrefix(false);LZ.attributionControl.addAttribution(v==='bai'?'Bairros: IBGE':'Bairros: GeoSampa. Cidades: IBGE');
-  // as acesas por último, para o brilho ficar por cima
-  A.slice().sort((a,b)=>((on[a.n]||[]).length?1:0)-((on[b.n]||[]).length?1:0)).forEach(a=>{
-    const k=Math.min(3,(on[a.n]||[]).length),q=quase[a.n];
-    const p=L.polygon(a.r,k?{color:'#FFF3C4',weight:1,fillColor:['','#E9A93A','#FFC94D','#FFE08A'][k],fillOpacity:1,className:'luz'+k+(novas.includes(a.n)?' acende':'')}:{color:q?'#C79A45':'#2C345A',weight:q?1.5:.8,dashArray:q?'4 4':null,fillColor:a.cid?'#10142A':'#171D3A',fillOpacity:1}).on('click',()=>verLuz(a.n)).addTo(LZ);
-    if(k)p.bindTooltip(esc(a.s),{permanent:true,direction:'center',className:'luznome'});
-  });
+  pintaAreas(A,LZ,on,quase,novas);
   const nomes=()=>el.querySelectorAll('.luznome').forEach(x=>{x.style.display=LZ&&LZ.getZoom()>=(v==='bai'?12.5:11)?'':'none'});
   const cap=L.latLngBounds(v==='bai'?BAI.filter(a=>a.m==='Santos'&&a.r[0][0][0]<-23.93||a.m!=='Santos'&&/Pitangueiras|Enseada|Itararé|Centro|Gonzaguinha|Tombo/.test(a.s)).flatMap(a=>a.r.flat()):SPA.filter(a=>!a.cid&&!/^(Marsilac|Parelheiros|Grajaú)$/.test(a.n)).flatMap(a=>a.r.flat()));
   LZ.fitBounds(cap,{padding:[6,6],animate:false});LZ.setMaxBounds(L.latLngBounds(A.flatMap(a=>a.r.flat())).pad(.15));LZ.on('zoomend',nomes);nomes();
@@ -1957,7 +1960,7 @@ async function pegaMundo(){
   return MUNDO=t.objects.countries.geometries.filter(g=>g.id!=='010').map(g=>({r:(g.type==='Polygon'?[g.arcs]:g.arcs).map(p=>vira(anel(p[0])))}));
 }
 function drawMundo(el,vi,guarda){
-  const {on,quase,pos}=luzMundo(),mapa=LZ=L.map(el,{zoomSnap:.25,minZoom:.75,maxZoom:10,attributionControl:true,maxBounds:[[-75,-200],[85,200]]});mapa.attributionControl.setPrefix(false);mapa.attributionControl.addAttribution('Países: Natural Earth. Cidades: OpenStreetMap');
+  const {on,quase,pos}=luzMundo(),mapa=LZ=L.map(el,{zoomSnap:.25,minZoom:.75,maxZoom:15,attributionControl:true,maxBounds:[[-75,-200],[85,200]]});mapa.attributionControl.setPrefix(false);mapa.attributionControl.addAttribution('Países: Natural Earth. Cidades: OpenStreetMap');
   const ns=[...new Set(Object.keys(on).concat(Object.keys(quase)))].filter(n=>pos[n]),ac=Object.keys(on).filter(n=>pos[n]),pts=(ac.length?ac:ns).map(n=>pos[n]);
   if(pts.length>1||pts.length&&!/^São Paulo/.test((ac.length?ac:ns)[0]))mapa.fitBounds(pts,{padding:[50,50],maxZoom:5,animate:false});else mapa.setView([5,-30],1.25);
   const baixo=n=>ac.some(m=>m!==n&&Math.abs(pos[m][1]-pos[n][1])<3&&pos[m][0]>pos[n][0]&&pos[m][0]-pos[n][0]<2);
@@ -1967,9 +1970,19 @@ function drawMundo(el,vi,guarda){
     L.circleMarker(pos[n],k?{radius:4+k*2,color:'#FFF3C4',weight:1.5,fillColor:['','#E9A93A','#FFC94D','#FFE08A'][k],fillOpacity:1,className:'luz'+k+(nova?' acende':''),interactive:false}:{radius:5,color:'#C79A45',weight:1.5,dashArray:'3 3',fill:false,interactive:false}).addTo(luz);
     const t=L.circleMarker(pos[n],{radius:18,stroke:false,fillOpacity:0}).on('click',()=>verLuz(n)).addTo(luz);if(k)t.bindTooltip(esc(n.split(',')[0]),{permanent:true,direction:baixo(n)?'bottom':'top',offset:[0,baixo(n)?6:-6],className:'luzcid'});
   });
+  // São Paulo aparece mesmo apagada: tocar nela, ou aproximar, abre os distritos e a Baixada
+  if(!ns.some(n=>/^São Paulo/.test(n)))L.circleMarker([-23.5505,-46.6333],{radius:6,color:'#A9B4E8',weight:1.5,fillColor:'#1B2245',fillOpacity:1}).bindTooltip('São Paulo',{permanent:true,direction:'top',offset:[0,-6],className:'luzcid'}).on('click',()=>mapa.setView([-23.62,-46.63],10)).addTo(luz);
+  const perto=L.layerGroup(),w=luzes();let feito=false;
+  const troca=()=>{const z=mapa.getZoom(),p=z>=7.5;
+    if(p&&!mapa.hasLayer(perto)){perto.addTo(mapa);if(!feito){feito=true;pintaAreas(AREAS,perto,w.on,w.quase,[])}}
+    if(!p&&mapa.hasLayer(perto))mapa.removeLayer(perto);
+    chao.eachLayer(l=>l.setStyle({fillColor:p?'#0D1020':l.options.cor,color:p?'#2C345A':l.options.linha}));
+    luz.eachLayer(l=>{const c=l.getLatLng(),dela=c.lat<-23.5&&c.lat>-24.05&&c.lng<-46.2&&c.lng>-46.7;if(dela){const e=l.getElement();if(e)e.style.display=p?'none':'';if(l.getTooltip()){const t=l.getTooltip().getElement();if(t)t.style.display=p?'none':''}}});
+    el.querySelectorAll('.luznome').forEach(x=>{x.style.display=z>=11?'':'none'})};
+  mapa.on('zoomend',troca);troca();
   setTimeout(()=>{if(LZ)LZ.invalidateSize()},60);guarda(ac);
-  pegaMundo().then(m=>{if(LZ!==mapa)return;const cs=ac.map(n=>pos[n]);m.forEach(g=>{const a=cs.some(c=>dentro(c[0],c[1],g));L.polygon(g.r,{color:a?'#8A7440':'#2C345A',weight:.8,fillColor:a?'#3A3420':'#171D3A',fillOpacity:1,interactive:false}).addTo(chao)})
-    luz.eachLayer(l=>l.bringToFront&&l.bringToFront())}).catch(()=>{});
+  pegaMundo().then(m=>{if(LZ!==mapa)return;const cs=ac.map(n=>pos[n]);m.forEach(g=>{const a=cs.some(c=>dentro(c[0],c[1],g));L.polygon(g.r,{color:a?'#8A7440':'#4A558C',weight:.8,fillColor:a?'#3A3420':'#171D3A',cor:a?'#3A3420':'#171D3A',linha:a?'#8A7440':'#4A558C',fillOpacity:1,interactive:false}).addTo(chao)});troca()
+    perto.eachLayer(l=>l.bringToFront());luz.eachLayer(l=>l.bringToFront&&l.bringToFront())}).catch(()=>{});
 }
 function verLuz(n){
   const a=luzes(),w=luzMundo(),l=a.on[n]||w.on[n]||[],q=a.quase[n]||w.quase[n]||[],ph=l.flatMap(i=>photosOf(i.id));

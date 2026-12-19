@@ -419,4 +419,6 @@ Segunda leva da call (17/12/2026), migração `match_de_lugares`: tabela `paquer
 - Deslizar a dois: escolher uma ou várias categorias (vêm misturadas), Pular, ver fotos no Maps, rever os dispensados e começar do zero.
 - Mapa de Lugares mais leve: cartão de uma linha, busca, filtros e pontos menores. Tocar no cartão abre os detalhes.
 
+- Dispensar, entre Quero ir e Não curto: tira da frente o evento que só não dá no dia, sem contar contra o gosto. Dispensados separa os dois.
+
 Descartado por agora: Sesc nas sugestões e trilha sonora da retrospectiva.

@@ -211,6 +211,7 @@ body.out .nav,body.out .fab,body.out #presente,body.out .ver{display:none}
 .lgpe{position:absolute;z-index:2;left:0;right:0;bottom:22px;pointer-events:none}.lgpe>*{pointer-events:auto}.lgpe .desliza{margin:0;align-items:flex-end}.lgtela .lgbusca{padding:4px 12px;font-size:.84rem;box-shadow:none;border-width:1.5px}.lgtela .chip{padding:2px 9px;font-size:.74rem;border-width:1.5px}.lgtela .desliza{gap:6px}
 .lgpe .cartas{gap:10px}.lgpe .cartas>.lgc{flex:0 0 min(74%,290px);display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:16px;border-width:1.5px;box-shadow:0 2px 8px rgba(0,0,0,.25);transform:none}.lgc .tile{width:34px;height:34px;border-radius:10px;flex:none;border-width:1.5px}.lgc .tile .ic{width:19px;height:19px}
 .lgab{flex:1;min-width:0;display:flex;gap:9px;align-items:center;text-align:left;border:0;background:transparent;color:inherit;padding:0}.lgab>span:last-child{min-width:0;flex:1}.role .lgab h3{font-size:.92rem!important;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block!important}.lgab small{display:block;font-size:.72rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acts.tri{flex-wrap:nowrap;gap:6px}.acts.tri .btn{flex:0 1 auto;min-width:0;justify-content:center;white-space:nowrap;padding-inline:11px;font-size:.84rem}@media(max-width:380px){.acts.tri{gap:4px}.acts.tri .btn{padding-inline:7px;font-size:.78rem}}
 .rd{width:32px;height:32px;flex:none;border-radius:50%;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font-size:1.15rem;line-height:1;display:grid;place-items:center;padding:0;position:relative}.rd::after{content:"";position:absolute;inset:-6px -2px}.rd .ic{width:16px;height:16px}.rd.s{background:var(--accent);color:var(--accent-ink)}.lgtela .leaflet-control-attribution{font-size:9px}
 .leaflet-tile-pane{filter:var(--mapa,grayscale(.75) contrast(.92) brightness(1.06))}
 .deslbt{width:100%;display:flex;gap:14px;align-items:center;text-align:left;background:var(--accent);color:var(--accent-ink);border:2px solid var(--line);border-radius:16px;padding:7px 14px;margin-bottom:10px;box-shadow:3px 3px 0 var(--line)}.deslbt>.ic{width:26px;height:26px;fill:currentColor}.deslbt b{display:block;font-family:var(--display);font-size:1.02rem;font-weight:600;line-height:1.15}.deslbt small{font-size:.78rem;line-height:1.2;display:block}
@@ -876,7 +877,7 @@ const AJ={
  feed:['Feed','O álbum de vocês: fotos e vídeos dos rolês, só para os dois.',['Juntar até 10 fotos e vídeos num post e ligar cada um a um rolê.','Curtir e comentar.','Tirar a foto na hora, pelo celular.'],['Cada vídeo pode ter até 50 MB. Os maiores passam por uma compressão no próprio aparelho, que pode demorar.','O espaço total para fotos e vídeos é limitado.']],
  lista:['Lista','Tudo que vocês querem fazer, já combinaram ou já foram.',['Filtrar por tipo, status, preço e distância.','Dar nota depois de ir. As notas ensinam o Descobrir.','Abrir o sininho: o que está chegando, o que já passou e o que falta completar. O × dispensa o aviso.','Tocar em Selecionar para apagar vários de uma vez.','Importar os Salvos do Google Maps.'],['A leitura de links tem um limite por mês e pode errar. Confira antes de salvar.','A distância é em linha reta, saindo do bairro de cada um.']],
  mapa:['Mapa','Os rolês de vocês no mapa de São Paulo.',['Ver o que fica perto do quê.','No modo Luzes, São Paulo acende por distrito. Vilas contam para o distrito onde ficam.','Em Mundo, cada cidade onde vocês foram é uma luz.'],['O lugar é achado pelo endereço. Sem endereço, o ponto é aproximado, pelo bairro.']],
- descobrir:['Descobrir','Sugestões lidas nas agendas dos lugares, com o que tem a cara de vocês na frente.',['Salvar com Quero ir ou dispensar com Não curto. Errou? Toque em Desfazer, ou abra Dispensados.','Filtrar por dia, preço, distância e tipo.','Responder O que vocês curtem, com Sim e Não.','Escolher quais agendas o app lê, e incluir outras.'],['Mostra só os próximos 14 dias.','Depende do que cada lugar publica no site. Confira na fonte antes de sair.','Não lê sites que bloqueiam.']],
+ descobrir:['Descobrir','Sugestões lidas nas agendas dos lugares, com o que tem a cara de vocês na frente.',['Quero ir salva. Dispensar tira da frente quando só não dá no dia. Não curto ensina o app a sugerir menos daquilo. Errou? Toque em Desfazer, ou abra Dispensados.','Filtrar por dia, preço, distância e tipo.','Responder O que vocês curtem, com Sim e Não.','Escolher quais agendas o app lê, e incluir outras.'],['Mostra só os próximos 14 dias.','Depende do que cada lugar publica no site. Confira na fonte antes de sair.','Não lê sites que bloqueiam.']],
  lug:['Lugares','Bares, restaurantes, cafés e passeios perto de vocês, e guias com roteiro pronto.',['Deslizar a dois: direita curte, esquerda dispensa. Quando os dois curtem o mesmo lugar, dá match e ele vai para a Lista.','Escolher as categorias antes de deslizar, pular o que não conhece, rever os dispensados ou começar do zero.','Arrastar os cartões ou tocar num ponto do mapa.','Ver perto de um, do outro ou no meio do caminho.','Arrastar o mapa e buscar naquela área.','Abrir um guia e guardar o roteiro.','Colar um post com lista de lugares, que vira um guia.'],['Não tem nota nem preço. Para avaliações, abra a rota no Google Maps.','A lista vem do OpenStreetMap e pode ter lugar que fechou.']],
  rad:['Seguindo','Perfis que dão dica de rolê, e feiras e festivais que mudam de data.',['Ver os posts mais novos de um perfil do Instagram ou TikTok sem sair do app.','Copiar o link de um post e trazer as dicas.','Guardar o Instagram ou o site e anotar a próxima data, de um ou vários dias.','Depois que a edição passa, o sininho da Lista pergunta pela próxima.','Nos 14 dias antes, o evento aparece em Sugestões.'],['Se o evento aparecer numa agenda que o app lê, ele acha a data nova. Se só sair no Instagram, alguém precisa marcar.']],
  sorteio:['Sorteio','Para quando vocês não conseguem decidir.',['Sortear um rolê da lista Quero ir.','Sair da rotina, com um tipo que vocês quase não fazem.','Tô sem energia: uma opção só, perto e fácil, para hoje.'],['O sem energia precisa do bairro de cada um para calcular a distância.']],
@@ -928,7 +929,7 @@ function feedPrompt(){
   const {w}=pesos(),n=f=>GOS.filter(g=>f(w[g.id])).map(g=>g.l.toLowerCase().replace(/\bmpb\b/,'MPB')).join(', '),nomes=f=>state.items.filter(f).slice(0,12).map(i=>i.name).join('; '),tx=k=>state.gostos.map(g=>g[k]).filter(Boolean).join('; ');
   const per=state.dq==='hoje'?'hoje, '+hojeBR():state.dq==='fds'?'o fim de semana de '+periodo().map(d=>d.split('-').reverse().join('/')).join(' a '):'os próximos 14 dias, a partir de '+hojeBR(),dois=state.gostos.length>1;
   const L=[[dois?'Nós dois curtimos':'A gente curte',n(x=>dois?x.sim.length>1:x.sim.length&&!x.nao.length)],['Só um de nós curte',dois&&n(x=>x.sim.length===1&&!x.nao.length)],['Também amamos',tx('mais')],['Evite',n(x=>x.nao.length)],['Não pode ter',tx('menos')],
-    ['Pelo histórico, combina com a gente',n(x=>!x.sim.length&&!x.nao.length&&x.h>=1)],['Rolês que a gente amou',nomes(i=>Object.values(i.ratings).some(r=>r.n>=4))],['Rolês de que não gostamos',nomes(i=>Object.values(i.ratings).some(r=>r.n&&r.n<=2))],['Sugestões que já dispensamos',state.feed.filter(f=>f.status==='descartado').slice(-8).map(f=>f.titulo).join('; ')],['Não repita',nomes(i=>i.status!=='fui')]].filter(x=>x[1]).map(x=>x[0]+': '+x[1]+'.');
+    ['Pelo histórico, combina com a gente',n(x=>!x.sim.length&&!x.nao.length&&x.h>=1)],['Rolês que a gente amou',nomes(i=>Object.values(i.ratings).some(r=>r.n>=4))],['Rolês de que não gostamos',nomes(i=>Object.values(i.ratings).some(r=>r.n&&r.n<=2))],['Sugestões que não curtimos',state.feed.filter(f=>f.status==='descartado').slice(-8).map(f=>f.titulo).join('; ')],['Não repita',nomes(i=>i.status!=='fui')]].filter(x=>x[1]).map(x=>x[0]+': '+x[1]+'.');
   const sabe=state.gostos.length||L.some(x=>/amou|histórico/.test(x));
   const abre=askPdf?'O arquivo em anexo é a programação de um lugar ou evento em São Paulo. Leia tudo e escolha até 20 eventos para '+per+(state.dgratis?', só gratuitos':'')+'. ':'Ache 5 rolês em São Paulo para '+per+(state.dgratis?', só gratuitos':'')+'. ';
   return abre+(askPdf?(sabe?'Dê preferência ao que tem a nossa cara.':'Varie os tipos.'):sabe?'Escolha 4 que tenham a nossa cara e 1 surpresa, diferente do que a gente costuma fazer, mas sem cair no que é para evitar.':'Varie bastante os tipos de rolê.')+(L.length?'\n\n'+L.join('\n'):'')
@@ -1035,7 +1036,7 @@ function pesos(){
 function gostoDe(f){
   const {w}=pesos(),l=toca(f).map(id=>({id,v:w[id].v})).sort((a,b)=>b.v-a.v);if(!l.length)return {s:0,pq:''};
   const bom=l.filter(x=>x.v>0),ruim=l[l.length-1],s=(bom[0]?bom[0].v:0)+bom.slice(1).reduce((t,x)=>t+Math.min(.5,x.v*.2),0)+Math.min(0,ruim.v),m=s>0?bom[0]:ruim,x=w[m.id],n=GO[m.id].l;
-  const pq=s>=1.5?(x.sim.length>1?'Vocês dois curtem: ':x.sim.length?x.sim[0]+' curte: ':'Parecido com o que vocês salvam: ')+n:s<=-1.5?(x.nao.length?x.nao.join(' e ')+(x.nao.length>1?' disseram':' disse')+' não para: ':'Vocês costumam dispensar: ')+n:'';
+  const pq=s>=1.5?(x.sim.length>1?'Vocês dois curtem: ':x.sim.length?x.sim[0]+' curte: ':'Parecido com o que vocês salvam: ')+n:s<=-1.5?(x.nao.length?x.nao.join(' e ')+(x.nao.length>1?' disseram':' disse')+' não para: ':'Vocês não costumam curtir: ')+n:'';
   return {s,pq};
 }
 let gq=null;
@@ -1045,7 +1046,7 @@ function gostoAviso(lista){
     return '<div class="demo"><b>O que vocês curtem?</b> Marque seus Sim e seus Não. O Descobrir passa a puxar para o lado de vocês.<div class="acts"><button class="btn primary" data-action="gosto">Responder</button>'+(lista?'<button class="btn" data-action="gostonao">Depois</button>':'')+'</div></div>'}
   if(lista)return '';
   const p=pesos(),n=(k,u,v)=>k?k+' '+(k===1?u:v):'',o=state.so||state.gostos.length>1?'':'<b>Falta '+esc(outro())+' responder.</b> ';
-  return '<div class="demo">'+o+'Aprendendo com '+[n(state.gostos.reduce((t,g)=>t+g.sim.length+g.nao.length,0),'gosto','gostos'),n(state.items.length,'rolê','rolês'),n(p.notas,'nota','notas'),n(p.disp,'dispensado','dispensados')].filter(Boolean).join(', ').replace(/, ([^,]*)$/,' e $1')+'.<div class="acts"><button class="btn" data-action="gosto">Nossos gostos</button></div></div>';
+  return '<div class="demo">'+o+'Aprendendo com '+[n(state.gostos.reduce((t,g)=>t+g.sim.length+g.nao.length,0),'gosto','gostos'),n(state.items.length,'rolê','rolês'),n(p.notas,'nota','notas'),n(p.disp,'não curto','não curto')].filter(Boolean).join(', ').replace(/, ([^,]*)$/,' e $1')+'.<div class="acts"><button class="btn" data-action="gosto">Nossos gostos</button></div></div>';
 }
 const gfolha=h=>{$('#modal').innerHTML='<div class="ov" data-action="closeov"><div class="sheet" id="gostos" role="dialog" aria-modal="true" aria-label="Gostos">'+h+'</div></div>'};
 function openGosto(){
@@ -1475,7 +1476,7 @@ function feedCard(f){
   const pr=f.preco==='gratis'?'Grátis':f.preco==='pago'?(f.preco_val?'R$ '+esc(f.preco_val):'Pago'):'Preço a confirmar';
   const gl={name:f.titulo,place:f.endereco||f.lugar,bairro:f.bairro,geo:f.lat!=null,lat:f.lat,lng:f.lng};
   const tg=x=>'<span class="tag" style="background:var(--surface);border:1.5px solid var(--line);color:var(--ink)">'+x+'</span>';
-  return '<div class="role" style="cursor:default"><span class="tile" style="background:var(--c'+t.c+')">'+ic(t.i)+'</span><span style="min-width:0"><h3>'+esc(f.titulo)+'</h3>'+(f.pq?'<div class="pq">'+ic(f.s>0?'heart':'bell')+esc(f.pq)+'</div>':'')+'<div class="meta">'+when+'</div><div class="row"><span class="tag" style="background:var(--c'+t.c+')">'+(f.rot||t.l)+'</span>'+(f.rot?'':tg(pr))+(ing?tg(ing):'')+(f.adulto?tg('+18'):'')+siteTag(f.link)+'</div>'+rotas(gl,esc([f.lugar,f.bairro].filter(Boolean).join(', ')||'Lugar a confirmar'))+(f.descricao?'<div class="fdesc">'+esc(f.descricao)+(f.fonte&&f.fonte[0]==='@'?' ('+esc(f.fonte)+')':'')+'</div>':'')+'<div class="acts"><button class="btn" data-action="feedyes" '+id+'>Quero ir</button><button class="btn" data-action="feedno" '+id+'>Não curto</button></div></span></div>';
+  return '<div class="role" style="cursor:default"><span class="tile" style="background:var(--c'+t.c+')">'+ic(t.i)+'</span><span style="min-width:0"><h3>'+esc(f.titulo)+'</h3>'+(f.pq?'<div class="pq">'+ic(f.s>0?'heart':'bell')+esc(f.pq)+'</div>':'')+'<div class="meta">'+when+'</div><div class="row"><span class="tag" style="background:var(--c'+t.c+')">'+(f.rot||t.l)+'</span>'+(f.rot?'':tg(pr))+(ing?tg(ing):'')+(f.adulto?tg('+18'):'')+siteTag(f.link)+'</div>'+rotas(gl,esc([f.lugar,f.bairro].filter(Boolean).join(', ')||'Lugar a confirmar'))+(f.descricao?'<div class="fdesc">'+esc(f.descricao)+(f.fonte&&f.fonte[0]==='@'?' ('+esc(f.fonte)+')':'')+'</div>':'')+'<div class="acts tri"><button class="btn" data-action="feedyes" '+id+'>Quero ir</button>'+(f.data||(f.dias&&f.dias.length)?'<button class="btn" data-action="feedpas" '+id+'>Dispensar</button>':'')+'<button class="btn" data-action="feedno" '+id+'>Não curto</button></div></span></div>';
 }
 // marca no banco, para a sugestão sumir para os dois. Guarda o último dia, senão ela voltaria no dia seguinte
 const marcaAg=(f,status)=>SB.from('feed').insert({titulo:f.titulo,tipo:f.tipo,data:f.dias?f.dias[f.dias.length-1]:null,horario:f.horario||null,lugar:f.lugar,bairro:f.bairro,endereco:f.endereco,preco:f.preco,preco_val:f.preco_val,link:f.link,fonte:f.fonte,adulto:false,autor:state.who,status}).select().single();
@@ -1524,15 +1525,16 @@ async function feedYes(id,k){
   if(!k)await SB.from('feed').update({status:'salvo'}).eq('id',id);else await marcaAg(f,'salvo');
   toast(row.data_fim?'Salvo na Lista, de '+faixaTxt(row.data,row.data_fim):f.mais?'Salvo para '+fmtDate(f.data)+'. Dá pra mudar o dia em Editar.':'Salvo na Lista, em Quero ir');await load();guiaDeNovo()}finally{fBusy.delete(k||id)}
 }
-async function feedNo(id,k){
+// Não curto ensina o gosto. Dispensar só tira esta data da frente, sem contar contra
+async function feedNo(id,k,pas){
   const f=achaF(id,k);if(!f||fBusy.has(k||id))return;if($('#lgdet'))closeModal();fBusy.add(k||id);try{
-  const {data,error}=k?await marcaAg(f,'descartado'):await SB.from('feed').update({status:'descartado'}).eq('id',id);
+  const st=pas?'dispensado':'descartado',{data,error}=k?await marcaAg(f,st):await SB.from('feed').update({status:st}).eq('id',id);
   if(error){toast('Não consegui salvar: '+error.message);return}
-  await load();const q=k?data&&data.id:id;toast('Dispensado: '+(f.titulo.length>28?f.titulo.slice(0,26)+'…':f.titulo),q?()=>voltaF(q):null);guiaDeNovo();}finally{fBusy.delete(k||id)}
+  await load();const q=k?data&&data.id:id;toast((pas?'Dispensado: ':'Não curto: ')+(f.titulo.length>28?f.titulo.slice(0,26)+'…':f.titulo),q?()=>voltaF(q):null);guiaDeNovo();}finally{fBusy.delete(k||id)}
 }
 
 // dispensou sem querer? Volta
-const dispensados=()=>state.feed.filter(f=>f.status==='descartado'&&(!f.data||f.data>=iso(today))).sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||''))).slice(0,60);
+const dispensados=()=>state.feed.filter(f=>(f.status==='descartado'||f.status==='dispensado')&&(!f.data||f.data>=iso(today))).sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||''))).slice(0,60);
 async function voltaF(id){
   const f=state.feed.find(x=>x.id===id);if(!f)return;const n=norm(f.titulo),ag=AG.it.concat(AGX).some(x=>norm(x.titulo)===n)||state.radar.some(r=>norm(r.nome)===n)||(LGJ||[]).some(x=>norm(x[0])===n);
   // o que veio de uma agenda reaparece sozinho quando a marca some; o resto volta a ser sugestão nova
@@ -1540,7 +1542,8 @@ async function voltaF(id){
   toast(error?'Não consegui trazer de volta: '+error.message:'De volta ao Descobrir');await load();if($('#dispens'))openDisp();
 }
 function openDisp(){
-  const l=dispensados();$('#modal').innerHTML='<div class="ov" data-action="closeov"><div class="sheet" id="dispens" role="dialog" aria-modal="true" aria-label="Dispensados"><div class="row" style="margin:0;justify-content:space-between"><h2>Dispensados</h2><button class="btn" data-action="close">Fechar</button></div>'+(l.length?'<div class="note">O que vocês marcaram com Não curto e ainda não passou.</div>'+l.map(f=>'<div class="liga"><span><b>'+esc(f.titulo)+'</b><br><span class="note">'+esc([f.data&&'até '+fmtDate(f.data),f.lugar].filter(Boolean).join(' · '))+'</span></span><button class="btn mini" data-action="volta" data-id="'+f.id+'">Trazer de volta</button></div>').join(''):'<div class="empty">Nada dispensado.</div>')+'</div></div>';
+  const l=dispensados(),g=(st,t,n)=>{const x=l.filter(f=>f.status===st);return x.length?'<h3 class="gh">'+t+'</h3><div class="note">'+n+'</div>'+x.map(f=>'<div class="liga"><span><b>'+esc(f.titulo)+'</b><br><span class="note">'+esc([f.data&&'até '+fmtDate(f.data),f.lugar].filter(Boolean).join(' · '))+'</span></span><button class="btn mini" data-action="volta" data-id="'+f.id+'">Trazer de volta</button></div>').join(''):''};
+  $('#modal').innerHTML='<div class="ov" data-action="closeov"><div class="sheet" id="dispens" role="dialog" aria-modal="true" aria-label="Dispensados"><div class="row" style="margin:0;justify-content:space-between"><h2>Dispensados</h2><button class="btn" data-action="close">Fechar</button></div>'+(l.length?g('dispensado','Só não vai dar','Saíram da frente, mas não contam contra o gosto de vocês.')+g('descartado','Não curto','O app usa para sugerir menos coisas parecidas.'):'<div class="empty">Nada dispensado.</div>')+'</div></div>';
 }
 if(DEMO){
   document.title='Nossos Rolês, demonstração';
@@ -3382,6 +3385,7 @@ document.addEventListener('click',e=>{
     case 'radsave':saveRadar();break;
     case 'raddel':delRadar(el);break;
     case 'radyes':radarYes(id);break;
+    case 'feedpas':feedNo(id,el.dataset.k,1);break;
     case 'feedno':feedNo(id,el.dataset.k);break;
     case 'toggle18':state.show18=!state.show18;render();break;
     case 'edithome':state.editHome=true;render();break;

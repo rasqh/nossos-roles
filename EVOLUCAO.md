@@ -421,4 +421,12 @@ Segunda leva da call (17/12/2026), migração `match_de_lugares`: tabela `paquer
 
 - Dispensar, entre Quero ir e Não curto: tira da frente o evento que só não dá no dia, sem contar contra o gosto. Dispensados separa os dois.
 
+- **Regra da casa: celular primeiro.** O app é mais usado no telefone. Toda tela nova é desenhada e conferida em 360 e 390 px, nos 12 temas, antes de olhar no PC (pedido da Verônica).
+- Visual de celular: cabeçalho em uma linha, letras de título menores por tema, cartões mais baixos, campos com 16 px (o iPhone não dá zoom), mapa que mede o espaço que sobra.
+- Etiquetas com a mesma altura, letra e borda. Câmera num botão só, Galeria com ícone.
+- Dispensar em tudo, inclusive lugares. No cartão pequeno do mapa, o × dispensa.
+- Ver a demo, em Configurações, com o tema de quem abriu. Na folha de temas, o tema em uso não vaza mais para as amostras.
+
+- Versão mobile, em Configurações no PC: o app num celular ao lado da versão de PC, em três tamanhos, com os dados de verdade ou a demo. Só aparece para o primeiro casal.
+
 Descartado por agora: Sesc nas sugestões e trilha sonora da retrospectiva.

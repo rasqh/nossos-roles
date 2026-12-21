@@ -429,4 +429,8 @@ Segunda leva da call (17/12/2026), migração `match_de_lugares`: tabela `paquer
 
 - Versão mobile, em Configurações no PC: o app num celular ao lado da versão de PC, em três tamanhos, com os dados de verdade ou a demo. Só aparece para o primeiro casal.
 
+- Sorveteria como tipo próprio (e nos Lugares). O nome sugere o tipo: Soft, Gelato, Açaí viram sorveteria; Horto vira parque.
+- Sobre o lugar: uma frase em cada achado, para saber qual é qual. Vem da legenda do post, do OpenStreetMap ou da Wikipédia; sem achar, oferece pesquisar no Google. Nos achados antigos, o botão Buscar descrição.
+- Selecionar no Feed e no Mural, para apagar vários de uma vez. Cada um apaga o que postou.
+
 Descartado por agora: Sesc nas sugestões e trilha sonora da retrospectiva.

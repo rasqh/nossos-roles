@@ -439,4 +439,6 @@ Segunda leva da call (17/12/2026), migração `match_de_lugares`: tabela `paquer
 - Mandar para alguém: ícone no detalhe do rolê. Vai só o cartão (nome, data, descrição, lugar e mapa), nada de notas, gastos ou quem salvou.
 - Regra mantida: nada de botão novo à toa. Busca atrás de uma lupa, avisos pelo sininho, gestos no lugar de botões.
 
+- Lista com abas Tudo, Eventos e Lugares (evento = tem dia ou é de agenda). Lembra a última aba.
+
 Descartado por agora: Sesc nas sugestões e trilha sonora da retrospectiva.

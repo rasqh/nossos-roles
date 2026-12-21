@@ -433,4 +433,10 @@ Segunda leva da call (17/12/2026), migração `match_de_lugares`: tabela `paquer
 - Sobre o lugar: uma frase em cada achado, para saber qual é qual. Vem da legenda do post, do OpenStreetMap ou da Wikipédia; sem achar, oferece pesquisar no Google. Nos achados antigos, o botão Buscar descrição.
 - Selecionar no Feed e no Mural, para apagar vários de uma vez. Cada um apaga o que postou.
 
+- Lista: deslizar o cartão (direita Já fui, esquerda tira, os dois com Desfazer; tirar só apaga depois de 6 s). Lupa com busca (nome, bairro, descrição, sem acento) e Perto de mim, pela localização do celular.
+- Abre na hora: a última carga fica guardada no aparelho e aparece antes do banco responder, inclusive sem sinal. Sair apaga a cópia.
+- Sininho: "como foi?" logo depois do rolê (nota e foto) e faxina do que está salvo há 4 meses ou mais, com Tirar em dois toques.
+- Mandar para alguém: ícone no detalhe do rolê. Vai só o cartão (nome, data, descrição, lugar e mapa), nada de notas, gastos ou quem salvou.
+- Regra mantida: nada de botão novo à toa. Busca atrás de uma lupa, avisos pelo sininho, gestos no lugar de botões.
+
 Descartado por agora: Sesc nas sugestões e trilha sonora da retrospectiva.
